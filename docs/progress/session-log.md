@@ -222,3 +222,63 @@
 - Kiểm tra: backend 1803 test đạt; frontend typecheck/lint/build đạt; E2E cục bộ 120/122 (2 lỗi do DB e2e dùng lại: kỳ lương trùng 409, lịch sử xuất kho chỉ hiện 10 dòng — CI dùng DB mới).
 - Kịch bản demo mục ① cập nhật theo 4 bước (bản docx/pdf trong out-demo chưa xuất lại).
 - Tiếp theo: người dùng yêu cầu thì mở PR → 10 check → gộp → deploy VPS, rồi `bash scripts/demo-profiles-vps.sh`.
+
+## 27/11/2026 — Gộp PR #119 vào main
+
+- PR #119 (đặt lịch 4 bước, hồ sơ và đánh giá bác sĩ, rà soát i18n) CI 10/10 xanh lần đầu, gộp squash: main = a2bf897.
+- Chờ người dùng deploy trên VPS rồi chạy `bash scripts/demo-profiles-vps.sh`; kiểm tra `/health` commit = a2bf897.
+
+## 27/11/2026 — Báo cáo: bổ sung đặt lịch 4 bước, hồ sơ và đánh giá bác sĩ, kiểm tra khóa i18n
+
+- Ch.2: Bảng 2.4 sửa LH-04, thêm LH-09 (đánh giá bác sĩ) → 35 yêu cầu; Hình 2.6 thêm use case "Xem hồ sơ và đánh giá của bác sĩ" (extend) và "Đánh giá bác sĩ sau lượt khám".
+- Ch.3: Bảng 3.1 (staff + dentist-reviews 17, booking 40, patient-history 4, tổng 343), 24 module, 71 bảng/44 enum/53 migration; 3.2.2 bảng `dentist_reviews`; 3.3.2 thêm 2 đoạn (luồng 4 bước, quy tắc đánh giá).
+- Ch.4: 4.4 kiểm tra khóa i18n; 4.5.1 + Hình 4.2 chụp lại (3 màn hình điện thoại: dịch vụ, bác sĩ, hồ sơ); 4.5.5 đánh giá sau lượt khám.
+- Ch.5: đơn vị 1.803 ca/92 tệp (chạy 27/11), Bảng 5.6 tổng 2.038 (LH 625, QT 189, hạ tầng 77), Hình 5.1 vẽ lại; thêm KT-LH-10. Mục 5.2.4 độ bao phủ giữ số đo 17/11. Phụ lục B thêm LH-09; Tóm tắt, Mở đầu, Kết luận cập nhật số.
+- Dựng: 117 trang PDF (Mở đầu 1 … Phụ lục 96). Cần graphviz + plantuml.jar (scratchpad) + matplotlib/python-docx cho python3.13.
+
+## 28/11/2026 — Dò lỗi tự động toàn bộ giao diện và API
+
+- Công cụ (scratchpad, không commit): dò 57 trang × 3 vai trò × sáng/tối × máy tính/điện thoại (console, HTTP lỗi, khóa thô, chữ Anh sót, tràn ngang, nền trắng ở dark mode); dò hộp thoại (bấm nút Thêm/Sửa…, kiểm nhãn, *, placeholder, nút ngoài màn hình, gửi rỗng); dò API 144 GET + 199 route ghi với tham số/dữ liệu sai (0 lỗi 500); thử đặt lịch công khai với dữ liệu biên (đều bị chặn đúng); bản tiếng Anh tìm chữ Việt sót.
+- Đã sửa: dark mode (lớp CSS dự phòng cho 352 chỗ thiếu `dark:`, `keep-light` cho QR/logo/bảng nhiệt); hóa đơn tràn ngang trên điện thoại; trang công khai gọi /auth/refresh → 401 khi chưa đăng nhập; nút Lưu/Hủy của hộp thoại dài nằm dưới mép (sticky); thông báo kiểm tra trường của trình duyệt bằng tiếng Anh → theo ngôn ngữ app; placeholder cho form nhân viên, dịch vụ, nhóm, mẫu khám, tiền sử; nhãn cho ô ghi chú, giới tính; i18n cho 9 màn hình còn chữ cứng; giờ theo múi giờ phòng khám ở trang dời lịch và trang liên kết lịch hẹn của bệnh nhân.
+- Kiểm tra: frontend typecheck/lint đạt; E2E 120/122 (2 lỗi cũ do DB e2e cục bộ dùng lại).
+- Chưa làm: KpiThresholdSettings/FinancialPanels song ngữ viết tay (chạy đúng, chưa qua i18n); test flow-inventory-stock-out đếm 10 dòng hiển thị (sẽ hỏng khi DB có >10 phiếu).
+
+## 28/11/2026 — Quy chuẩn mật khẩu, i18n KPI/tài chính, test kho
+
+- Mật khẩu: đăng nhập yêu cầu ≥6 còn đặt/đổi yêu cầu ≥8 → gom về `backend/src/auth/password-policy.ts` (8–128) + `frontend/src/lib/passwordPolicy.ts`; đăng nhập chỉ kiểm không rỗng, ≤128; trang đặt lại mật khẩu kiểm đủ quy tắc (chữ + số) trước khi gửi; bỏ `password` không dùng ở CreateUserDto. Test `password-policy.spec.ts`.
+- i18n: KpiThresholdSettings, FinancialPanels (bỏ kiểu `en ? … : …`).
+- E2E flow-inventory-stock-out: đếm phiếu theo `total` của API (trang chỉ hiện 20 dòng mới nhất); đạt 14 → 15.
+- Kiểm tra: backend 1.806 test, frontend typecheck/lint/build đạt; E2E liên quan đạt.
+
+## 28/11/2026 — Rà lỗi đợt 2 + cập nhật báo cáo
+
+- Lỗi tìm và sửa: thông báo kiểm tra mặc định của class-validator bằng tiếng Anh đến tay người dùng → `common/validation-messages.ts` (exceptionFactory, nhãn tiếng Việt cho trường); ~80 thông báo lỗi tiếng Anh trong service (nhân viên, lương, ca, chi phí, đồng thuận, quyền…) → tiếng Việt; 9 nút chỉ có biểu tượng thiếu aria-label; test kỳ lương và đăng ký ca tự tránh ngày đã có khi chạy lại.
+- Dò lại giao diện với lễ tân/bác sĩ trên điện thoại (sáng/tối) và hộp thoại: không còn lỗi thật (các mục còn lại là nút trong vùng cuộn, menu ngôn ngữ đang đóng, lỗi do bộ dò cố ý gửi form trống).
+- Kiểm tra: backend 1.808 test (94 tệp), API 113/113 (test:isolated); frontend typecheck/lint đạt; E2E 121/122 rồi 2 test sửa đạt lại.
+- Báo cáo: 3.4.1 quy tắc mật khẩu chung (+ trích [argon2]); 4.4 thông báo lỗi theo ngôn ngữ, múi giờ phòng khám, chế độ tối, nút cố định trong hộp thoại; 5.1/5.2.3 số liệu (2.043 ca, Hình 5.1 vẽ lại); KT-BM-12; 5.3.2 kiểm thử dữ liệu sai trên 343 API; 5.3.3 rà soát giao diện tự động; Phụ lục B. 120 trang PDF (đúng giới hạn).
+
+## 28/11/2026 — Rà soát toàn bộ giao diện (đo WCAG + xem ảnh từng trang)
+
+- Công cụ (scratchpad): audit2.cjs đo tương phản chữ/nền theo WCAG AA, chữ bị cắt, vùng chạm < 24px trên điện thoại, ảnh hỏng, chữ < 11px, tràn ngang, lỗi console; chụp ảnh 57 trang × (máy tính/điện thoại × sáng/tối) + trang công khai, xem bằng mắt.
+- Trước sửa: 984 lỗi tương phản, 202 vùng chạm nhỏ, 880 chữ 10px. Sau sửa: 0 (lần đo cuối máy tính + điện thoại + công khai: 0 mục).
+- Đã sửa: màu chữ phụ/số tiền/nút (Button danger/success, nền brand-500 → 600), màu chế độ tối cho chữ -500/-600; thống nhất màu nhấn (primary = brand); vùng chạm link trên điện thoại; nhật ký kiểm toán có nhãn cho mọi mã hành động/đối tượng (từ điển danh từ + động từ); breadcrumb "ID" → "Chi tiết/Sửa"; UUID ở Lịch sử khám → tên + mã BN; "Thời lượng mặc định: phút" → "—"; trang chính sách lương treo khung tải (map null); thanh công cụ danh sách lịch hẹn, tab "Hủy / vắng"; ô nhập/chọn chưa có kiểu; bảng trên điện thoại (cuộn ngang, không phình trang, ô không bẻ chữ, thông báo trống không bị cắt); nút/nhãn không bẻ dòng; tiêu đề trang chi tiết xuống hàng; kính lúp bị che; ₫ không tách dòng; thẻ vắng mặt bớt mờ; thống nhất chính tả hóa/hủy/xóa.
+- Kiểm tra: frontend typecheck/lint đạt; backend 1.808 test; E2E 122/122 đạt.
+- Báo cáo: viết lại 5.3.3 (đo tương phản WCAG AA, vùng chạm, kết quả 984 → 0 và 202 → 0, các lỗi đã sửa); trích [wcag], [nielsen] (25 tài liệu); vẫn 120 trang.
+
+## 2026-11-28 — Đo giao diện lễ tân, bác sĩ, hộp thoại, đặt lịch công khai
+
+- Đo tương phản/vùng chạm/chữ bị cắt/tràn ngang cho: lễ tân và bác sĩ (máy tính + điện thoại, sáng + tối), hộp thoại thêm/sửa trên 22 trang (quản trị, lễ tân), 4 bước đặt lịch công khai + hồ sơ bác sĩ.
+- Lỗi tìm thấy và đã sửa:
+  - Trên điện thoại, mọi thanh tab (inline-flex có `overflow-x-auto`) bị co về 0 do quy tắc `contain: inline-size` của bản sửa bảng lần trước (chưa deploy). Giới hạn quy tắc cho khung có bảng (`:has(> table, > div > table)`).
+  - Hộp thoại "Tạo lịch hẹn" trên điện thoại: tab thứ ba bị cắt → ba tab chia đều (prop mới `listClassName` của `Tabs`); nút "Đổi" chỉ rộng 21px → thêm vùng chạm.
+- 404 khi lễ tân gõ thẳng `/encounters/:id`: đúng thiết kế (chỉ có `encounter.read.basic`), không có liên kết nào dẫn tới.
+- Kiểm tra: frontend typecheck/lint/build đạt; E2E lịch hẹn 13/13.
+
+## 2026-11-28 — Đăng xuất mọi thiết bị chuyển thành thao tác quản trị
+
+- Bỏ `POST /auth/logout-all` tự phục vụ; người dùng chỉ tự đăng xuất máy đang dùng.
+- Thêm `POST /admin/users/:id/revoke-sessions` (quyền `user.deactivate`, chỉ tài khoản cấp thấp hơn, không áp cho chính mình): thu hồi mọi refresh token và ghi `users.sessions_revoked_at` (migration 068). `JwtStrategy` từ chối access token có `iat` trước thời điểm đó → hết hiệu lực ngay, không chờ 15 phút. Quản trị đặt lại mật khẩu cũng ghi thời điểm này.
+- Nhật ký `LOGOUT_ALL` (người thực hiện = quản trị, đối tượng = tài khoản), hiện trong lịch sử đăng nhập của tài khoản và trang nhật ký kiểm toán.
+- Giao diện: nút "Đăng xuất mọi thiết bị" + hộp xác nhận ở Quản lý người dùng (ẩn ở dòng của chính mình).
+- Test: backend 1.811 đạt (thêm test revokeSessions, JwtStrategy); E2E 123/123 (thêm `session-revoke.spec.ts`). Tài liệu API `docs/05_API/auth.md`, báo cáo mục 3 (xác thực) + KT-BM-13; báo cáo vẫn 120 trang.
+- Sau deploy: migration 068 chạy tự động qua `prisma migrate deploy` trong script deploy.

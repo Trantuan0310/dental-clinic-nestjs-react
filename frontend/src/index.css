@@ -2,6 +2,307 @@
 @tailwind components;
 @tailwind utilities;
 
+
+/* Dark-theme fallback for light colour utilities that have no dark: partner.
+   A class with its own dark: variant (or .keep-light, e.g. a QR code or logo
+   plate that must stay white) is left alone. Without this, a card written with
+   bg-white / text-gray-900 alone stayed white or turned unreadable in dark mode. */
+html.dark .bg-white:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.surface.900'); }
+html.dark .bg-gray-50:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.surface.800'); }
+html.dark .bg-gray-100:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.surface.800'); }
+html.dark .bg-gray-200:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.surface.700'); }
+html.dark .bg-slate-50:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.surface.800'); }
+html.dark .bg-slate-100:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.surface.800'); }
+html.dark .hover\:bg-white:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.surface.800'); }
+html.dark .hover\:bg-gray-50:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.surface.800'); }
+html.dark .hover\:bg-gray-100:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.surface.700'); }
+html.dark .hover\:bg-gray-200:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.surface.700'); }
+html.dark .hover\:bg-slate-50:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.surface.800'); }
+html.dark .hover\:bg-slate-100:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.surface.700'); }
+html.dark .text-gray-900:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.surface.100'); }
+html.dark .text-gray-800:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.surface.100'); }
+html.dark .text-gray-700:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.surface.200'); }
+html.dark .text-gray-600:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.surface.300'); }
+html.dark .text-gray-500:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.surface.400'); }
+html.dark .text-slate-900:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.surface.100'); }
+html.dark .text-slate-800:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.surface.100'); }
+html.dark .text-slate-700:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.surface.200'); }
+html.dark .text-slate-600:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.surface.300'); }
+html.dark .border-gray-100:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.surface.800'); }
+html.dark .border-gray-200:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.surface.700'); }
+html.dark .border-gray-300:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.surface.600'); }
+html.dark .border-slate-100:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.surface.800'); }
+html.dark .border-slate-200:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.surface.700'); }
+html.dark .border-slate-300:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.surface.600'); }
+html.dark .divide-gray-100:not([class*='dark:divide-']) > :not([hidden]) ~ :not([hidden]) { border-color: theme('colors.surface.800'); }
+html.dark .divide-gray-200:not([class*='dark:divide-']) > :not([hidden]) ~ :not([hidden]) { border-color: theme('colors.surface.700'); }
+html.dark .bg-brand-50:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.brand.900 / 25%'); }
+html.dark .bg-brand-100:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.brand.900 / 40%'); }
+html.dark .text-brand-700:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.brand.300'); }
+html.dark .text-brand-800:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.brand.300'); }
+html.dark .text-brand-900:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.brand.300'); }
+html.dark .border-brand-100:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.brand.800'); }
+html.dark .border-brand-200:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.brand.800'); }
+html.dark .border-brand-300:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.brand.700'); }
+html.dark .hover\:bg-brand-50:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.brand.900 / 35%'); }
+html.dark .bg-red-50:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.red.900 / 25%'); }
+html.dark .bg-red-100:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.red.900 / 40%'); }
+html.dark .text-red-700:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.red.300'); }
+html.dark .text-red-800:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.red.300'); }
+html.dark .text-red-900:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.red.300'); }
+html.dark .border-red-100:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.red.800'); }
+html.dark .border-red-200:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.red.800'); }
+html.dark .border-red-300:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.red.700'); }
+html.dark .hover\:bg-red-50:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.red.900 / 35%'); }
+html.dark .bg-amber-50:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.amber.900 / 25%'); }
+html.dark .bg-amber-100:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.amber.900 / 40%'); }
+html.dark .text-amber-700:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.amber.300'); }
+html.dark .text-amber-800:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.amber.300'); }
+html.dark .text-amber-900:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.amber.300'); }
+html.dark .border-amber-100:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.amber.800'); }
+html.dark .border-amber-200:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.amber.800'); }
+html.dark .border-amber-300:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.amber.700'); }
+html.dark .hover\:bg-amber-50:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.amber.900 / 35%'); }
+html.dark .bg-emerald-50:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.emerald.900 / 25%'); }
+html.dark .bg-emerald-100:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.emerald.900 / 40%'); }
+html.dark .text-emerald-700:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.emerald.300'); }
+html.dark .text-emerald-800:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.emerald.300'); }
+html.dark .text-emerald-900:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.emerald.300'); }
+html.dark .border-emerald-100:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.emerald.800'); }
+html.dark .border-emerald-200:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.emerald.800'); }
+html.dark .border-emerald-300:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.emerald.700'); }
+html.dark .hover\:bg-emerald-50:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.emerald.900 / 35%'); }
+html.dark .bg-blue-50:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.blue.900 / 25%'); }
+html.dark .bg-blue-100:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.blue.900 / 40%'); }
+html.dark .text-blue-700:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.blue.300'); }
+html.dark .text-blue-800:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.blue.300'); }
+html.dark .text-blue-900:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.blue.300'); }
+html.dark .border-blue-100:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.blue.800'); }
+html.dark .border-blue-200:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.blue.800'); }
+html.dark .border-blue-300:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.blue.700'); }
+html.dark .hover\:bg-blue-50:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.blue.900 / 35%'); }
+html.dark .bg-green-50:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.green.900 / 25%'); }
+html.dark .bg-green-100:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.green.900 / 40%'); }
+html.dark .text-green-700:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.green.300'); }
+html.dark .text-green-800:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.green.300'); }
+html.dark .text-green-900:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.green.300'); }
+html.dark .border-green-100:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.green.800'); }
+html.dark .border-green-200:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.green.800'); }
+html.dark .border-green-300:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.green.700'); }
+html.dark .hover\:bg-green-50:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.green.900 / 35%'); }
+html.dark .bg-rose-50:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.rose.900 / 25%'); }
+html.dark .bg-rose-100:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.rose.900 / 40%'); }
+html.dark .text-rose-700:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.rose.300'); }
+html.dark .text-rose-800:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.rose.300'); }
+html.dark .text-rose-900:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.rose.300'); }
+html.dark .border-rose-100:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.rose.800'); }
+html.dark .border-rose-200:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.rose.800'); }
+html.dark .border-rose-300:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.rose.700'); }
+html.dark .hover\:bg-rose-50:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.rose.900 / 35%'); }
+html.dark .bg-orange-50:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.orange.900 / 25%'); }
+html.dark .bg-orange-100:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.orange.900 / 40%'); }
+html.dark .text-orange-700:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.orange.300'); }
+html.dark .text-orange-800:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.orange.300'); }
+html.dark .text-orange-900:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.orange.300'); }
+html.dark .border-orange-100:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.orange.800'); }
+html.dark .border-orange-200:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.orange.800'); }
+html.dark .border-orange-300:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.orange.700'); }
+html.dark .hover\:bg-orange-50:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.orange.900 / 35%'); }
+html.dark .bg-teal-50:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.teal.900 / 25%'); }
+html.dark .bg-teal-100:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.teal.900 / 40%'); }
+html.dark .text-teal-700:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.teal.300'); }
+html.dark .text-teal-800:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.teal.300'); }
+html.dark .text-teal-900:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.teal.300'); }
+html.dark .border-teal-100:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.teal.800'); }
+html.dark .border-teal-200:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.teal.800'); }
+html.dark .border-teal-300:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.teal.700'); }
+html.dark .hover\:bg-teal-50:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.teal.900 / 35%'); }
+html.dark .bg-sky-50:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.sky.900 / 25%'); }
+html.dark .bg-sky-100:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.sky.900 / 40%'); }
+html.dark .text-sky-700:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.sky.300'); }
+html.dark .text-sky-800:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.sky.300'); }
+html.dark .text-sky-900:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.sky.300'); }
+html.dark .border-sky-100:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.sky.800'); }
+html.dark .border-sky-200:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.sky.800'); }
+html.dark .border-sky-300:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.sky.700'); }
+html.dark .hover\:bg-sky-50:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.sky.900 / 35%'); }
+html.dark .bg-cyan-50:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.cyan.900 / 25%'); }
+html.dark .bg-cyan-100:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.cyan.900 / 40%'); }
+html.dark .text-cyan-700:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.cyan.300'); }
+html.dark .text-cyan-800:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.cyan.300'); }
+html.dark .text-cyan-900:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.cyan.300'); }
+html.dark .border-cyan-100:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.cyan.800'); }
+html.dark .border-cyan-200:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.cyan.800'); }
+html.dark .border-cyan-300:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.cyan.700'); }
+html.dark .hover\:bg-cyan-50:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.cyan.900 / 35%'); }
+html.dark .bg-yellow-50:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.yellow.900 / 25%'); }
+html.dark .bg-yellow-100:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.yellow.900 / 40%'); }
+html.dark .text-yellow-700:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.yellow.300'); }
+html.dark .text-yellow-800:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.yellow.300'); }
+html.dark .text-yellow-900:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.yellow.300'); }
+html.dark .border-yellow-100:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.yellow.800'); }
+html.dark .border-yellow-200:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.yellow.800'); }
+html.dark .border-yellow-300:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.yellow.700'); }
+html.dark .hover\:bg-yellow-50:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.yellow.900 / 35%'); }
+html.dark .bg-violet-50:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.violet.900 / 25%'); }
+html.dark .bg-violet-100:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.violet.900 / 40%'); }
+html.dark .text-violet-700:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.violet.300'); }
+html.dark .text-violet-800:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.violet.300'); }
+html.dark .text-violet-900:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.violet.300'); }
+html.dark .border-violet-100:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.violet.800'); }
+html.dark .border-violet-200:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.violet.800'); }
+html.dark .border-violet-300:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.violet.700'); }
+html.dark .hover\:bg-violet-50:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.violet.900 / 35%'); }
+html.dark .bg-indigo-50:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.indigo.900 / 25%'); }
+html.dark .bg-indigo-100:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.indigo.900 / 40%'); }
+html.dark .text-indigo-700:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.indigo.300'); }
+html.dark .text-indigo-800:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.indigo.300'); }
+html.dark .text-indigo-900:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.indigo.300'); }
+html.dark .border-indigo-100:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.indigo.800'); }
+html.dark .border-indigo-200:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.indigo.800'); }
+html.dark .border-indigo-300:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.indigo.700'); }
+html.dark .hover\:bg-indigo-50:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.indigo.900 / 35%'); }
+html.dark .bg-purple-50:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.purple.900 / 25%'); }
+html.dark .bg-purple-100:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.purple.900 / 40%'); }
+html.dark .text-purple-700:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.purple.300'); }
+html.dark .text-purple-800:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.purple.300'); }
+html.dark .text-purple-900:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.purple.300'); }
+html.dark .border-purple-100:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.purple.800'); }
+html.dark .border-purple-200:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.purple.800'); }
+html.dark .border-purple-300:not([class*='dark:border-']):not(.keep-light, .keep-light *) { border-color: theme('colors.purple.700'); }
+html.dark .hover\:bg-purple-50:hover:not([class*='dark:hover:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.purple.900 / 35%'); }
+html.dark .bg-primary-50:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.blue.900 / 25%'); }
+html.dark .bg-primary-100:not([class*='dark:bg-']):not(.keep-light, .keep-light *) { background-color: theme('colors.blue.900 / 40%'); }
+html.dark .text-primary-700:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.primary.300'); }
+
+
+/* Long forms in a dialog: keep the action row (the one holding the submit
+   button, last in the form) pinned to the bottom of the scrolling body, so
+   Lưu / Hủy never sit below the fold. The negative margins reach the body's
+   px-6 / py-4 padding. */
+[role='dialog'] form > :last-child:has(> button[type='submit'], > * > button[type='submit']) {
+  position: sticky;
+  bottom: -1rem;
+  z-index: 2;
+  margin: 0 -1.5rem -1rem;
+  padding: 0.75rem 1.5rem 1rem;
+  background-color: theme('colors.white');
+  border-top: 1px solid theme('colors.gray.100');
+}
+html.dark [role='dialog'] form > :last-child:has(> button[type='submit'], > * > button[type='submit']) {
+  background-color: theme('colors.surface.900');
+  border-top-color: theme('colors.surface.700');
+}
+
+
+/* Text contrast (WCAG 2.1 AA, 4.5:1 for body text). Measured on every page:
+   gray-400 secondary text on white was 2.5:1, green-600 / amber-600 amounts
+   about 3.2:1, and in dark mode gray-500 / surface-500, brand-600 and red-600
+   text about 3–3.7:1. These only change text colour; borders, fills and
+   placeholders keep their tokens. */
+html:not(.dark) .text-gray-400 { color: #646b78; }
+html:not(.dark) .text-gray-500 { color: #565d6a; }
+html:not(.dark) .text-green-600 { color: theme('colors.green.700'); }
+html:not(.dark) .text-emerald-600 { color: theme('colors.emerald.700'); }
+html:not(.dark) .text-amber-600 { color: theme('colors.amber.700'); }
+html:not(.dark) .text-orange-600 { color: theme('colors.orange.700'); }
+html:not(.dark) .text-red-500 { color: theme('colors.red.600'); }
+html:not(.dark) .text-brand-500 { color: theme('colors.brand.600'); }
+html.dark .dark\:text-surface-500, html.dark .dark\:text-gray-500 { color: theme('colors.surface.400'); }
+html.dark .text-gray-500:not([class*='dark:text-']), html.dark .text-gray-400:not([class*='dark:text-']) { color: theme('colors.surface.400'); }
+html.dark .text-brand-500:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.brand.400'); }
+html.dark .text-brand-600:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.brand.400'); }
+html.dark .text-red-500:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.red.400'); }
+html.dark .text-red-600:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.red.400'); }
+html.dark .text-green-500:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.green.400'); }
+html.dark .text-green-600:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.green.400'); }
+html.dark .text-emerald-500:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.emerald.400'); }
+html.dark .text-emerald-600:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.emerald.400'); }
+html.dark .text-amber-500:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.amber.400'); }
+html.dark .text-amber-600:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.amber.400'); }
+html.dark .text-blue-500:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.blue.400'); }
+html.dark .text-blue-600:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.blue.400'); }
+html.dark .text-sky-500:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.sky.400'); }
+html.dark .text-sky-600:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.sky.400'); }
+html.dark .text-teal-500:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.teal.400'); }
+html.dark .text-teal-600:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.teal.400'); }
+html.dark .text-orange-500:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.orange.400'); }
+html.dark .text-orange-600:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.orange.400'); }
+html.dark .text-rose-500:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.rose.400'); }
+html.dark .text-rose-600:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.rose.400'); }
+html.dark .text-indigo-500:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.indigo.400'); }
+html.dark .text-indigo-600:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.indigo.400'); }
+html.dark .text-purple-500:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.purple.400'); }
+html.dark .text-purple-600:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.purple.400'); }
+html.dark .text-violet-500:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.violet.400'); }
+html.dark .text-violet-600:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.violet.400'); }
+html.dark .text-cyan-500:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.cyan.400'); }
+html.dark .text-cyan-600:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.cyan.400'); }
+html.dark .text-primary-500:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.primary.400'); }
+html.dark .text-primary-600:not([class*='dark:text-']):not(.keep-light, .keep-light *) { color: theme('colors.primary.400'); }
+
+
+/* Touch targets on phones (WCAG 2.5.8, 24×24 px): standalone links were
+   16–20 px tall. Extra vertical padding grows the tap area; the matching
+   negative margin keeps the layout where it was. Links inside running text
+   are exempt. */
+@media (max-width: 640px) {
+  a[href]:not(p a) {
+    padding-block: 4px;
+    margin-block: -4px;
+  }
+}
+
+
+/* Plain <select>s (filters written without the Select component) used the
+   browser's own arrow and looked unlike every other dropdown. Same chevron as
+   components/ui/Select, drawn as a background so no markup changes. */
+select:not(.appearance-none):not([multiple]) {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 1rem;
+  padding-right: 2.25rem;
+}
+html.dark select:not(.appearance-none):not([multiple]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+
+/* Phones: a table inside a horizontal scroller kept shrinking to the screen,
+   wrapping text one word per line (roles, message log). Give it a working
+   width and let the scroller do its job. */
+@media (max-width: 640px) {
+  /* The scroller must not grow its grid/flex parents to the table's width
+     (that pushed whole pages sideways), so its size ignores its content. */
+  /* Only table scrollers: a shrink-to-fit scroller (tab bars are
+     inline-flex) collapsed to zero width under this containment. */
+  .overflow-x-auto:has(> table, > div > table) {
+    contain: inline-size;
+  }
+  .overflow-x-auto > table,
+  .overflow-x-auto > div > table {
+    width: max-content;
+    min-width: 100%;
+  }
+  .overflow-x-auto > table :is(th, td),
+  .overflow-x-auto > div > table :is(th, td) {
+    white-space: nowrap;
+  }
+  /* Empty / loading rows span the whole (wider than the screen) table:
+     keep their message at the visible left edge instead of mid-table. */
+  .overflow-x-auto td[colspan] {
+    white-space: normal;
+    text-align: left;
+  }
+  .overflow-x-auto td[colspan] > * {
+    position: sticky;
+    left: 0;
+    max-width: calc(100vw - 3rem);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .payment-confirmation {
     animation: payment-confirmation-in 350ms ease-out both;

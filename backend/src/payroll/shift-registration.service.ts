@@ -86,12 +86,12 @@ export class ShiftRegistrationService {
     // cron), so 00:00–07:00 VN already counts as the new day.
     const today = new Date(clinicDateOnly());
     if (date < today) {
-      throw new ShiftPastDateException('Cannot register shift for past date');
+      throw new ShiftPastDateException('Không thể đăng ký ca cho ngày đã qua');
     }
 
     // Time validation
     if (dto.startTime >= dto.endTime) {
-      throw new ShiftPastDateException('endTime must be strictly after startTime');
+      throw new ShiftPastDateException('Giờ kết thúc phải sau giờ bắt đầu');
     }
 
     // A1-17: no shift on a closed day, inside approved time-off, or for an
@@ -126,7 +126,7 @@ export class ShiftRegistrationService {
 
       if (newStart < wsEnd && newEnd > wsStart) {
         throw new ShiftConflictException(
-          `Overlaps with existing working schedule (${this.minutesToHhmm(wsStart)}-${this.minutesToHhmm(wsEnd)})`,
+          `Trùng với lịch làm việc cố định (${this.minutesToHhmm(wsStart)}-${this.minutesToHhmm(wsEnd)})`,
         );
       }
     }
@@ -184,13 +184,13 @@ export class ShiftRegistrationService {
     const shift = await this.prisma.shiftRegistration.findUnique({ where: { id } });
     if (!shift) throw new PayrollNotFoundException('ShiftRegistration', id);
     if (!canTransitionShift(shift.status, ShiftRegistrationStatus.APPROVED)) {
-      throw new ShiftConflictException(`Cannot approve shift in status ${shift.status}`);
+      throw new ShiftConflictException(`Không thể duyệt ca đang ở trạng thái ${shift.status}`);
     }
 
     // BR-APPT-029: cannot approve past date (clinic day, see create())
     const today = new Date(clinicDateOnly());
     if (shift.date < today) {
-      throw new ShiftPastDateException('Cannot approve shift for past date');
+      throw new ShiftPastDateException('Không thể duyệt ca của ngày đã qua');
     }
     // A1-17: the day may have closed (or time-off been approved) since.
     const dayProblem = await shiftDayProblem(
@@ -220,7 +220,7 @@ export class ShiftRegistrationService {
     });
     if (result.count === 0) {
       throw new ShiftConflictException(
-        'Shift registration was changed by someone else — reload and try again',
+        'Đăng ký ca vừa được người khác thay đổi — tải lại rồi thử lại',
       );
     }
     const updated = await this.prisma.shiftRegistration.findUniqueOrThrow({ where: { id } });
@@ -240,7 +240,7 @@ export class ShiftRegistrationService {
     const shift = await this.prisma.shiftRegistration.findUnique({ where: { id } });
     if (!shift) throw new PayrollNotFoundException('ShiftRegistration', id);
     if (!canTransitionShift(shift.status, ShiftRegistrationStatus.REJECTED)) {
-      throw new ShiftConflictException(`Cannot reject shift in status ${shift.status}`);
+      throw new ShiftConflictException(`Không thể từ chối ca đang ở trạng thái ${shift.status}`);
     }
 
     // See approve() above — same guarded-write race protection.
@@ -254,7 +254,7 @@ export class ShiftRegistrationService {
     });
     if (result.count === 0) {
       throw new ShiftConflictException(
-        'Shift registration was changed by someone else — reload and try again',
+        'Đăng ký ca vừa được người khác thay đổi — tải lại rồi thử lại',
       );
     }
     const updated = await this.prisma.shiftRegistration.findUniqueOrThrow({ where: { id } });
@@ -287,7 +287,7 @@ export class ShiftRegistrationService {
 
     if (!canTransitionShift(shift.status, ShiftRegistrationStatus.CANCELLED)) {
       throw new ShiftRegistrationNotCancellableException(
-        `Cannot cancel shift in status ${shift.status}`,
+        `Không thể hủy ca đang ở trạng thái ${shift.status}`,
       );
     }
 
@@ -344,7 +344,7 @@ export class ShiftRegistrationService {
       });
       if (cancelResult.count === 0) {
         throw new ShiftConflictException(
-          'Shift registration was changed by someone else — reload and try again',
+          'Đăng ký ca vừa được người khác thay đổi — tải lại rồi thử lại',
         );
       }
       return tx.shiftRegistration.findUniqueOrThrow({ where: { id } });

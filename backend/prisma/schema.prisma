@@ -71,6 +71,9 @@ model User {
   lockedUntil         DateTime?  @map("locked_until") @db.Timestamptz()
   lastLoginAt         DateTime?  @map("last_login_at") @db.Timestamptz()
   deactivatedAt       DateTime?  @map("deactivated_at") @db.Timestamptz()
+  /// Set when an administrator signs the account out of every device; access
+  /// tokens issued before it are refused (JwtStrategy).
+  sessionsRevokedAt   DateTime?  @map("sessions_revoked_at") @db.Timestamptz()
   createdAt           DateTime   @default(now()) @map("created_at") @db.Timestamptz()
   updatedAt           DateTime   @updatedAt @map("updated_at") @db.Timestamptz()
   createdBy           String?    @map("created_by") @db.Uuid

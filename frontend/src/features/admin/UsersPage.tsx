@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Plus, MoreHorizontal, UserX, UserCheck, KeyRound, LockKeyhole } from 'lucide-react';
+import { Plus, MoreHorizontal, UserX, UserCheck, KeyRound, LockKeyhole, LogOut } from 'lucide-react';
 import {
   Button,
   Card,
@@ -26,6 +26,7 @@ import {
   useDeactivateUser,
   useReactivateUser,
   useSendPasswordLink,
+  useRevokeSessions,
 } from './adminApi';
 import { TemporaryPasswordDialog } from './TemporaryPasswordDialog';
 import { BlockingAppointmentsList } from '@/features/staff/BlockingAppointmentsList';
@@ -62,6 +63,10 @@ export default function UsersPage() {
   const [deactivateReason, setDeactivateReason] = useState('');
   const [tempPassword, setTempPassword] = useState<TempPasswordTarget | null>(null);
   const canResetPassword = useAuthStore((s) => s.hasPermission('user.reset_password'));
+  const canRevokeSessions = useAuthStore((s) => s.hasPermission('user.deactivate'));
+  const myId = useAuthStore((s) => s.user?.id);
+  const [revokeTarget, setRevokeTarget] = useState<AdminUser | null>(null);
+  const revokeMutation = useRevokeSessions();
 
   // Searched on the server (all users, not only the loaded page), after a pause in typing.
   const [query, setQuery] = useState('');
@@ -119,6 +124,17 @@ export default function UsersPage() {
       notify.success(t('uiWorkforce.userReactivated'));
     } catch (err) {
       notify.error(getApiErrorMessage(err, t('uiWorkforce.reactivateUserError')));
+    }
+  };
+
+  const handleRevokeSessions = async () => {
+    if (!revokeTarget) return;
+    try {
+      await revokeMutation.mutateAsync(revokeTarget.id);
+      notify.success(t('uiWorkforce.revokeSessionsSuccess', { name: revokeTarget.fullName }));
+      setRevokeTarget(null);
+    } catch (err) {
+      notify.error(getApiErrorMessage(err, t('uiWorkforce.revokeSessionsError')));
     }
   };
 
@@ -276,6 +292,16 @@ export default function UsersPage() {
                                 <LockKeyhole className="h-4 w-4 text-amber-500" />
                               </button>
                             )}
+                            {canRevokeSessions && user.id !== myId && (
+                              <button
+                                className="rounded p-1 hover:bg-orange-50 dark:hover:bg-surface-700"
+                                onClick={() => setRevokeTarget(user)}
+                                title={t('uiWorkforce.revokeSessions')}
+                                aria-label={t('uiWorkforce.revokeSessionsFor', { email: user.email })}
+                              >
+                                <LogOut className="h-4 w-4 text-orange-500" />
+                              </button>
+                            )}
                             <button
                               className="rounded p-1 hover:bg-red-50"
                               onClick={() => setDeactivateTarget(user)}
@@ -335,6 +361,26 @@ export default function UsersPage() {
         emailFailed={tempPassword?.emailFailed}
         onClose={() => setTempPassword(null)}
       />
+
+      {/* Sign out of every device */}
+      <Modal
+        isOpen={!!revokeTarget}
+        onClose={() => setRevokeTarget(null)}
+        title={t('uiWorkforce.revokeSessionsTitle')}
+        size="sm"
+      >
+        <p className="text-sm text-gray-600">
+          {t('uiWorkforce.revokeSessionsDescription', { name: revokeTarget?.fullName ?? '' })}
+        </p>
+        <div className="mt-4 flex justify-end gap-3">
+          <Button variant="outline" onClick={() => setRevokeTarget(null)}>
+            {t('uiWorkforce.cancel')}
+          </Button>
+          <Button variant="danger" isLoading={revokeMutation.isPending} onClick={handleRevokeSessions}>
+            {t('uiWorkforce.revokeSessions')}
+          </Button>
+        </div>
+      </Modal>
 
       {/* Deactivate Confirmation */}
       <Modal

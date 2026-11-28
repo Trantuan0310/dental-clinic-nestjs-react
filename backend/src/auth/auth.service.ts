@@ -1,3 +1,8 @@
+import {
+  PASSWORD_LENGTH_MESSAGE,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+} from './password-policy';
 import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import * as argon2 from 'argon2';
@@ -412,24 +417,6 @@ export class AuthService {
     });
   }
 
-  async logoutAll(
-    userId: string,
-    ipAddress: string | null,
-    userAgent: string | null,
-  ): Promise<void> {
-    await this.prisma.refreshToken.updateMany({
-      where: { userId, revokedAt: null },
-      data: { revokedAt: new Date() },
-    });
-
-    await this.auditService.log({
-      action: 'LOGOUT_ALL',
-      actorUserId: userId,
-      ipAddress,
-      userAgent,
-    });
-  }
-
   async getMe(userId: string): Promise<UserResponse> {
     const user = await this.getUserWithRolesAndPermissions(userId);
 
@@ -568,15 +555,15 @@ export class AuthService {
     });
 
     if (!resetToken) {
-      throw new InvalidTokenException('Invalid or expired token');
+      throw new InvalidTokenException('Liên kết không hợp lệ hoặc đã hết hạn');
     }
 
     if (resetToken.usedAt) {
-      throw new InvalidTokenException('Token has already been used');
+      throw new InvalidTokenException('Liên kết này đã được dùng');
     }
 
     if (resetToken.expiresAt < new Date()) {
-      throw new InvalidTokenException('Token has expired');
+      throw new InvalidTokenException('Liên kết đã hết hạn');
     }
 
     const user = resetToken.user;
@@ -696,7 +683,7 @@ export class AuthService {
     const cookieToken = this.extractRefreshTokenFromCookie(request);
 
     if (!cookieToken) {
-      throw new InvalidTokenException('No refresh token provided');
+      throw new InvalidTokenException('Phiên đăng nhập đã hết, vui lòng đăng nhập lại');
     }
 
     const tokenHash = this.hashToken(cookieToken);
@@ -707,11 +694,11 @@ export class AuthService {
     });
 
     if (!refreshToken) {
-      throw new InvalidTokenException('Invalid refresh token');
+      throw new InvalidTokenException('Phiên đăng nhập không hợp lệ, vui lòng đăng nhập lại');
     }
 
     if (refreshToken.expiresAt < new Date()) {
-      throw new InvalidTokenException('Refresh token has expired');
+      throw new InvalidTokenException('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại');
     }
 
     // Atomically claim this token for rotation — only succeeds while it's
@@ -801,8 +788,8 @@ export class AuthService {
   }
 
   private validatePasswordStrength(password: string, email: string): void {
-    if (password.length < 8) {
-      throw new PasswordTooWeakException('Mật khẩu phải có ít nhất 8 ký tự');
+    if (password.length < PASSWORD_MIN_LENGTH || password.length > PASSWORD_MAX_LENGTH) {
+      throw new PasswordTooWeakException(PASSWORD_LENGTH_MESSAGE);
     }
 
     const hasLetter = /[a-zA-Z]/.test(password);

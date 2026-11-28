@@ -105,3 +105,10 @@ Cập nhật lần cuối: 08/11/2026 (sau các PR #87 đến #95).
 - `npm run lint` ở backend có `--fix`, sửa định dạng cả file ngoài phạm vi: chỉ `git add` đúng file của mình, rồi `git checkout -- backend/src backend/test`.
 - Đổi chữ trên giao diện thì grep cả frontend/e2e theo chữ cũ (kể cả regex không dấu như /đóng encounter/i): test toHaveCount(0) với chữ cũ vẫn xanh nhưng vô nghĩa.
 - Đặt class/DTO mới ở trên khối decorator của lớp kế tiếp, không chèn giữa: decorator lớp gắn vào class đứng ngay sau nó, controller mất guard mà tsc/lint không báo (27/11/2026).
+- Không chạy `prisma generate` trong worktree cũ có node_modules liên kết tới bản chính: client bị ghi đè theo schema cũ, test bản chính hỏng âm thầm (27/11/2026).
+- Lớp CSS dự phòng dark mode đổi cả chữ con: phần tử có nền sáng đặt bằng style (bảng nhiệt, QR) phải gắn keep-light, nếu không chữ thành sáng trên nền sáng (28/11/2026).
+- Rà ngôn ngữ phải gồm cả thông báo từ backend: frontend hiện nguyên văn message của API, nên lỗi mặc định của class-validator (tiếng Anh) lọt tới người dùng (28/11/2026).
+- Ép bảng min-width trong vùng overflow-x-auto làm phình cột lưới cha và cả trang tràn ngang: cần contain: inline-size cho vùng cuộn, và dùng width: max-content thay cho độ rộng cố định (28/11/2026).
+- Quy tắc CSS toàn cục cho một lớp tiện ích (`.overflow-x-auto`) phải giới hạn đúng đối tượng (`:has(table)`) — `contain: inline-size` làm thanh tab co về 0 và bộ đo không phát hiện vì phần tử rộng 0 không có chữ bị cắt.
+- Muốn thu hồi JWT ngay mà không thêm bảng danh sách đen: lưu một mốc thời gian trên user và so với `iat` trong strategy vốn đã đọc user mỗi yêu cầu — không tốn thêm truy vấn.
+- `npm run lint` của backend có `--fix` và định dạng lại cả file không liên quan: trước khi commit xem `git status`, kiểm lint riêng file đã sửa bằng `npx eslint <thư mục> --max-warnings 0`.

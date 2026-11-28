@@ -181,6 +181,30 @@ export class UsersController {
     );
   }
 
+  @Post(':id/revoke-sessions')
+  @RequirePermissions('user.deactivate')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @ApiOperation({ summary: 'Sign the user out of every device immediately' })
+  @ApiResponse({ status: 200, description: 'Sessions revoked' })
+  @ApiResponse({ status: 400, description: 'Cannot revoke your own sessions' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async revokeSessions(
+    @Param('id', ParseUUIDPipe) id: string,
+    @User() currentUser: JwtPayload,
+    @Req() req: Request,
+  ) {
+    return {
+      data: await this.usersService.revokeSessions(
+        id,
+        currentUser.sub,
+        currentUser.email,
+        req.ip || null,
+        req.get('user-agent') || null,
+      ),
+    };
+  }
+
   @Post(':id/send-password-link')
   @RequirePermissions('user.reset_password')
   @HttpCode(HttpStatus.OK)

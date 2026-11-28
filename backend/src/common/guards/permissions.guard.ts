@@ -41,7 +41,7 @@ export class PermissionsGuard implements CanActivate {
     const user = request.user as JwtPayload;
 
     if (!user || !user.permissions) {
-      throw new ForbiddenException('Access denied: No permissions found');
+      throw new ForbiddenException('Tài khoản chưa được cấp quyền nào');
     }
 
     const hasPermission = requiredPermissions.some(permission =>
@@ -50,7 +50,7 @@ export class PermissionsGuard implements CanActivate {
 
     if (!hasPermission) {
       throw new ForbiddenException(
-        `Access denied: Missing one of required permissions: ${requiredPermissions.join(', ')}`,
+        `Bạn không có quyền thực hiện thao tác này (cần một trong các quyền: ${requiredPermissions.join(', ')})`,
       );
     }
 

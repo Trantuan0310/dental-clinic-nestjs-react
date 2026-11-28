@@ -71,7 +71,7 @@ export async function recordConsent(
     !subject ||
     (channel !== 'ONLINE' && !patientId)
   ) {
-    throw new BadRequestException('Consent requires the channel source and patient identity');
+    throw new BadRequestException('Đồng thuận cần ghi rõ kênh và người xác nhận');
   }
   if (
     !notice?.purpose?.trim() ||
@@ -80,7 +80,7 @@ export async function recordConsent(
     notice.purpose.length > 100 ||
     notice.version.length > 100
   ) {
-    throw new BadRequestException('A versioned consent notice is required');
+    throw new BadRequestException('Cần chọn bản nội dung đồng thuận có phiên bản');
   }
   const idempotencyKey = createHash('sha256')
     .update(JSON.stringify([channel, subject, notice.purpose, notice.version]))

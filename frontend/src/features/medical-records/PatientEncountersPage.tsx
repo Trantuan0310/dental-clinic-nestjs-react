@@ -5,12 +5,14 @@ import { formatDate } from '@/lib/format';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/stores/authStore';
 import { usePatientEncounters } from './medicalRecordsApi';
+import { usePatient } from '@/features/patients/patientsApi';
 
 export default function PatientEncountersPage() {
   const { patientId } = useParams<{ patientId: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { data: encounters, isLoading } = usePatientEncounters(patientId);
+  const { data: patient } = usePatient(patientId);
 
   // GET /patients/:id/encounters accepts encounter.read.any/.own/.basic and
   // returns a lighter "basic" shape for .basic-only callers (receptionist).
@@ -24,12 +26,16 @@ export default function PatientEncountersPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-4">
-        <Button variant="ghost" onClick={() => navigate(-1)}>
+        <Button variant="ghost" aria-label={t('common.back')} onClick={() => navigate(-1)}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
           <h1 className="text-2xl font-semibold text-gray-900 dark:text-surface-100">{t('uiClinical.encounterHistory')}</h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-surface-400">{t('uiClinical.patientCode')}: {patientId}</p>
+          {patient && (
+            <p className="mt-1 text-sm text-gray-500 dark:text-surface-400">
+              {patient.fullName} · {t('uiClinical.patientCode')}: {patient.code}
+            </p>
+          )}
         </div>
       </div>
 
@@ -74,9 +80,7 @@ export default function PatientEncountersPage() {
                   </div>
                 </div>
                 {canViewDetail && (
-                  <Button variant="ghost" size="sm">
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
+                  <ArrowRight className="h-4 w-4 text-gray-400" aria-hidden />
                 )}
               </div>
             ))}

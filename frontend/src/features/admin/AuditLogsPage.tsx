@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { auditActionLabel, auditTargetLabel } from '@/lib/auditLabels';
 import { useTranslation } from 'react-i18next';
 import { Download } from 'lucide-react';
 import { Button, Card, SearchInput, Spinner } from '@/components/ui';
@@ -47,12 +48,13 @@ const ACTION_LABEL_KEYS: Record<string, string> = {
   BANK_TRANSFER_RECORDED: 'auditBankTransferRecorded',
   BANK_TRANSFER_FLAGGED: 'auditBankTransferFlagged',
   REFRESH_REUSE_DETECTED: 'auditRefreshReuse',
+  LOGOUT_ALL: 'auditLogoutAll',
   PRESCRIPTION_ALLERGY_OVERRIDE: 'auditAllergyOverride',
 };
 const ACTION_FILTERS = [
   'INVOICE_ISSUED', 'INVOICE_PAYMENT_RECORDED', 'INVOICE_VOIDED', 'USER_CREATED',
   'USER_DEACTIVATED', 'USER_ROLE_CHANGED', 'ROLE_PERMISSIONS_CHANGED', 'ENCOUNTER_CLOSED',
-  'INVENTORY_ADJUSTMENT', 'LOGIN_FAILED',
+  'INVENTORY_ADJUSTMENT', 'LOGIN_FAILED', 'LOGOUT_ALL',
 ];
 const TARGET_TYPE_LABEL_KEYS: Record<string, string> = {
   user: 'auditEntityUser', appointment: 'auditEntityAppointment', patient: 'auditEntityPatient',
@@ -129,9 +131,9 @@ export default function AuditLogsPage() {
       });
       exportCsv(`nhat-ky-${clinicToday()}`, rows.filter(matchesSearch), [
         { header: t('uiWorkforce.auditTime'), accessor: (log) => new Date(log.occurredAt).toLocaleString(i18n.language === 'vi' ? 'vi-VN' : 'en-US', { timeZone: 'Asia/Ho_Chi_Minh' }) },
-        { header: t('uiWorkforce.auditAction'), accessor: (log) => ACTION_LABEL_KEYS[log.action] ? t(`uiWorkforce.${ACTION_LABEL_KEYS[log.action]}`) : log.action },
+        { header: t('uiWorkforce.auditAction'), accessor: (log) => ACTION_LABEL_KEYS[log.action] ? t(`uiWorkforce.${ACTION_LABEL_KEYS[log.action]}`) : auditActionLabel(log.action, t) },
         { header: t('uiWorkforce.auditActor'), accessor: (log) => actorLabel(log) ?? t('uiWorkforce.auditSystem') },
-        { header: t('uiWorkforce.auditTarget'), accessor: (log) => TARGET_TYPE_LABEL_KEYS[log.targetType ?? ''] ? t(`uiWorkforce.${TARGET_TYPE_LABEL_KEYS[log.targetType ?? '']}`) : log.targetType ?? '' },
+        { header: t('uiWorkforce.auditTarget'), accessor: (log) => TARGET_TYPE_LABEL_KEYS[log.targetType ?? ''] ? t(`uiWorkforce.${TARGET_TYPE_LABEL_KEYS[log.targetType ?? '']}`) : auditTargetLabel(log.targetType, t) },
         { header: t('uiWorkforce.auditEntityId'), accessor: (log) => log.targetId ?? '' },
         { header: t('uiWorkforce.auditIp'), accessor: (log) => log.ipAddress ?? '' },
       ]);
@@ -243,7 +245,7 @@ export default function AuditLogsPage() {
                     </td>
                     <td className="px-4 py-3">
                       <span className="rounded bg-gray-100 px-2 py-0.5 text-xs font-mono dark:bg-surface-700 dark:text-surface-200">
-                        {(ACTION_LABEL_KEYS[log.action] ? t(`uiWorkforce.${ACTION_LABEL_KEYS[log.action]}`) : log.action)}
+                        {(ACTION_LABEL_KEYS[log.action] ? t(`uiWorkforce.${ACTION_LABEL_KEYS[log.action]}`) : auditActionLabel(log.action, t))}
                       </span>
                     </td>
                     <td className="px-4 py-3">
@@ -258,7 +260,7 @@ export default function AuditLogsPage() {
                     </td>
                     <td className="px-4 py-3">
                       <span className="rounded bg-brand-50 px-2 py-0.5 text-xs font-mono text-brand-700 dark:bg-brand-900/30 dark:text-brand-300">
-                        {(TARGET_TYPE_LABEL_KEYS[log.targetType ?? ''] ? t(`uiWorkforce.${TARGET_TYPE_LABEL_KEYS[log.targetType ?? '']}`) : log.targetType ?? '—')}
+                        {(TARGET_TYPE_LABEL_KEYS[log.targetType ?? ''] ? t(`uiWorkforce.${TARGET_TYPE_LABEL_KEYS[log.targetType ?? '']}`) : auditTargetLabel(log.targetType, t) || '—')}
                       </span>
                       {log.targetId && (
                         <span className="ml-1 text-xs text-gray-500 dark:text-surface-400">{log.targetId}</span>

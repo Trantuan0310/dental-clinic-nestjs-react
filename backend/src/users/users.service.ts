@@ -514,6 +514,52 @@ export class UsersService {
     });
   }
 
+  /**
+   * Signs the account out of every device at once: revokes its refresh tokens
+   * and refuses access tokens issued before now (JwtStrategy), so a stolen
+   * token stops working immediately instead of when it expires. An
+   * administrator's action, never your own (you just sign out).
+   */
+  async revokeSessions(
+    userId: string,
+    actorUserId: string,
+    actorEmail: string,
+    ipAddress: string | null,
+    userAgent: string | null,
+  ): Promise<{ revokedRefreshTokens: number }> {
+    if (userId === actorUserId) {
+      throw new BadRequestException(
+        'Không thể tự buộc đăng xuất tài khoản của mình; hãy dùng Đăng xuất.',
+      );
+    }
+    await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    await assertActorOutranks(this.prisma, actorUserId, userId);
+
+    const now = new Date();
+    const revoked = await this.prisma.$transaction(async tx => {
+      await tx.user.update({
+        where: { id: userId },
+        data: { sessionsRevokedAt: now, updatedBy: actorUserId },
+      });
+      return tx.refreshToken.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: now },
+      });
+    });
+
+    await this.auditService.log({
+      action: 'LOGOUT_ALL',
+      actorUserId,
+      actorEmail,
+      targetType: 'user',
+      targetId: userId,
+      metadata: { revokedRefreshTokens: revoked.count },
+      ipAddress,
+      userAgent,
+    });
+    return { revokedRefreshTokens: revoked.count };
+  }
+
   async resetPassword(
     userId: string,
     sendEmail: boolean,
@@ -539,6 +585,8 @@ export class UsersService {
           status: 'PENDING_SETUP',
           failedLoginAttempts: 0,
           lockedUntil: null,
+          // The account may be compromised: refuse its live access tokens too.
+          sessionsRevokedAt: new Date(),
           updatedBy: actorUserId,
         },
       });
@@ -635,8 +683,11 @@ export class UsersService {
     const loginActions = ['LOGIN_SUCCESS', 'LOGIN_FAILED', 'LOGOUT_ALL'];
 
     const where: Prisma.AuditLogWhereInput = {
-      actorUserId: userId,
-      action: { in: loginActions },
+      OR: [
+        { actorUserId: userId, action: { in: loginActions } },
+        // Signed out of every device by an administrator (revokeSessions).
+        { targetType: 'user', targetId: userId, action: 'LOGOUT_ALL' },
+      ],
     };
 
     if (cursor) {

@@ -122,6 +122,14 @@ export function useDeactivateUser() {
   });
 }
 
+/** Signs the user out of every device now (refresh tokens + live access tokens). */
+export function useRevokeSessions() {
+  return useMutation({
+    mutationFn: async (id: string) =>
+      (await api.post<{ data: { revokedRefreshTokens: number } }>(`/admin/users/${id}/revoke-sessions`)).data.data,
+  });
+}
+
 export function useReactivateUser() {
   const qc = useQueryClient();
   return useMutation({
