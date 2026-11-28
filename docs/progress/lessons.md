@@ -111,3 +111,4 @@ Cập nhật lần cuối: 08/11/2026 (sau các PR #87 đến #95).
 - Ép bảng min-width trong vùng overflow-x-auto làm phình cột lưới cha và cả trang tràn ngang: cần contain: inline-size cho vùng cuộn, và dùng width: max-content thay cho độ rộng cố định (28/11/2026).
 - Quy tắc CSS toàn cục cho một lớp tiện ích (`.overflow-x-auto`) phải giới hạn đúng đối tượng (`:has(table)`) — `contain: inline-size` làm thanh tab co về 0 và bộ đo không phát hiện vì phần tử rộng 0 không có chữ bị cắt.
 - Muốn thu hồi JWT ngay mà không thêm bảng danh sách đen: lưu một mốc thời gian trên user và so với `iat` trong strategy vốn đã đọc user mỗi yêu cầu — không tốn thêm truy vấn.
+- `npm run lint` của backend có `--fix` và định dạng lại cả file không liên quan: trước khi commit xem `git status`, kiểm lint riêng file đã sửa bằng `npx eslint <thư mục> --max-warnings 0`.
