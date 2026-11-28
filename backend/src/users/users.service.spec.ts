@@ -933,7 +933,10 @@ describe('UsersService', () => {
         expect.objectContaining({
           where: expect.objectContaining({
             OR: [
-              { actorUserId: 'user-1', action: { in: ['LOGIN_SUCCESS', 'LOGIN_FAILED', 'LOGOUT_ALL'] } },
+              {
+                actorUserId: 'user-1',
+                action: { in: ['LOGIN_SUCCESS', 'LOGIN_FAILED', 'LOGOUT_ALL'] },
+              },
               { targetType: 'user', targetId: 'user-1', action: 'LOGOUT_ALL' },
             ],
             occurredAt: { lt: new Date('2026-08-15T00:00:00.000Z') },
