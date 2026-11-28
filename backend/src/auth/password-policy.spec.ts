@@ -17,10 +17,10 @@ describe('password policy (one rule everywhere)', () => {
   const ok = 'a1'.repeat(PASSWORD_MIN_LENGTH / 2);
   const long = 'a1'.repeat(PASSWORD_MAX_LENGTH);
 
-  it('login takes any non-empty password up to the maximum, so a short one is just wrong', () => {
+  it('login has no length rule: a short or over-long password is just a wrong one', () => {
     expect(errors(LoginDto, { email: 'a@b.vn', password: 'abc' })).toEqual([]);
+    expect(errors(LoginDto, { email: 'a@b.vn', password: long })).toEqual([]);
     expect(errors(LoginDto, { email: 'a@b.vn', password: '' }).length).toBeGreaterThan(0);
-    expect(errors(LoginDto, { email: 'a@b.vn', password: long }).length).toBeGreaterThan(0);
   });
 
   it.each([

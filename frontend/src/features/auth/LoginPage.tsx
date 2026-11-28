@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { SiteLink } from '@/components/SiteLink';
+import { publicHref } from '@/config/sites';
 import { useNavigate, useLocation, Navigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -149,9 +151,9 @@ export default function LoginPage() {
           <div className="mt-5 rounded-lg border border-brand-100 bg-brand-50 p-4 text-center text-sm text-gray-700 dark:border-surface-700 dark:bg-surface-800 dark:text-surface-200">
             <p>{t('auth.login.patient.prompt')}</p>
             <div className="mt-1 flex flex-wrap justify-center gap-x-4 gap-y-2 font-medium text-brand-700 dark:text-brand-300">
-              <Link to="/booking" className="hover:underline">
+              <SiteLink href={publicHref('/booking')} className="hover:underline">
                 {t('auth.login.patient.book')}
-              </Link>
+              </SiteLink>
               <Link to="/booking/status" className="hover:underline">
                 {t('auth.login.patient.status')}
               </Link>

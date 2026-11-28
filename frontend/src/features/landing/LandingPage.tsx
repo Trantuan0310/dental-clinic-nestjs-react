@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { SiteLink } from '@/components/SiteLink';
+import { staffHref } from '@/config/sites';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQueries, useQuery } from '@tanstack/react-query';
@@ -740,9 +742,9 @@ function SiteFooter() {
             <Link to="/tra-cuu-lich-su" className="hover:text-white hover:underline">
               {t('uiEntry.landing.historyLookup')}
             </Link>
-            <Link to="/login" className="hover:text-white hover:underline">
+            <SiteLink href={staffHref('/login')} className="hover:text-white hover:underline">
               {t('uiEntry.landing.staffLogin')}
-            </Link>
+            </SiteLink>
           </div>
         </div>
       </div>

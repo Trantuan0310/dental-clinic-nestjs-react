@@ -1,4 +1,5 @@
 import { lazy, Suspense, useRef } from 'react';
+import { isAdminHost } from '@/config/sites';
 import { createBrowserRouter, createRoutesFromElements, RouterProvider, Outlet, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import { AppShell } from '@/layouts/AppShell';
@@ -139,7 +140,8 @@ function StaffLayout() {
   const { pathname } = useLocation();
   const hadSession = useRef(signedIn);
   if (signedIn) hadSession.current = true;
-  if (!signedIn && !hadSession.current && pathname === '/') return <LandingPage />;
+  // The management host has no landing page: its root is the sign-in screen.
+  if (!signedIn && !hadSession.current && pathname === '/' && !isAdminHost()) return <LandingPage />;
   return (
     <ProtectedRoute>
       <AppShell />

@@ -282,3 +282,11 @@
 - Giao diện: nút "Đăng xuất mọi thiết bị" + hộp xác nhận ở Quản lý người dùng (ẩn ở dòng của chính mình).
 - Test: backend 1.811 đạt (thêm test revokeSessions, JwtStrategy); E2E 123/123 (thêm `session-revoke.spec.ts`). Tài liệu API `docs/05_API/auth.md`, báo cáo mục 3 (xác thực) + KT-BM-13; báo cáo vẫn 120 trang.
 - Sau deploy: migration 068 chạy tự động qua `prisma migrate deploy` trong script deploy.
+
+## 2026-11-28 — Đăng nhập không kiểm độ dài; cảnh báo không chia sẻ đường dẫn; tách tên miền quản trị
+
+- Đăng nhập: bỏ `MaxLength` ở `LoginDto`; mật khẩu dài bất thường (>1024) coi như sai, không băm. Chỉ trả lời đúng/sai tài khoản.
+- Cảnh báo "không chia sẻ đường dẫn" trong email đặt lại/thiết lập mật khẩu, email lịch hẹn có đường dẫn riêng, email trạng thái yêu cầu đặt lịch, tin đường dẫn tra cứu lịch sử (`PRIVATE_LINK_WARNING`).
+- Tách tên miền: `ADMIN_DOMAIN` (để trống = một tên miền như cũ). nginx `frontend/nginx/{single,split}.conf.template`, chọn bởi `docker-entrypoint.d/18-gensmile-site.sh`; trang nhân viên mở trên tên miền chính → 302 sang `admin.`, trang bệnh nhân trên `admin.` → về tên miền chính; `admin.` có `noindex`. `staffAppUrl()` cho link gửi nhân viên (sửa email cảnh báo nhắc lịch trước đây trỏ `/booking-requests` về trang công khai). Frontend `config/sites.ts` + `SiteLink`. `CORS_ORIGIN` nhận danh sách.
+- VPS: `scripts/admin-subdomain-vps.sh admin.gensmile.online` (kiểm DNS, certbot standalone vào `$TLS_CERT_DIR/admin/`, tự gia hạn, ghi `.env.production`) rồi `deploy-vps.sh`. Hướng dẫn `docs/08_Deployment/SUBDOMAIN_ADMIN.md`.
+- Kiểm tra: backend 1.813 test; frontend typecheck/lint/build; nginx thật với chứng chỉ tự ký (curl + Playwright trên gensmile.test/admin.gensmile.test: landing, đăng nhập ở admin, giữ phiên khi tải lại, chuyển hướng hai chiều); chế độ một tên miền `nginx -t` đạt; E2E liên quan 10/10. Chưa build được image Docker tại chỗ (không có daemon) — CI build.

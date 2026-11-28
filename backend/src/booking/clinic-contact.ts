@@ -29,6 +29,20 @@ export function publicAppUrl(env: NodeJS.ProcessEnv = process.env): string {
 }
 
 /**
+ * Root of links meant for staff (the management app): FRONTEND_URL, else
+ * PUBLIC_APP_URL (one domain for both), else the local dev server. With the
+ * app on its own subdomain this is not where patients book.
+ */
+export function staffAppUrl(env: NodeJS.ProcessEnv = process.env): string {
+  const url = env.FRONTEND_URL?.trim() || env.PUBLIC_APP_URL?.trim() || 'http://localhost:5173';
+  return url.replace(/\/+$/, '');
+}
+
+/** Under every link that opens someone's own data without signing in. */
+export const PRIVATE_LINK_WARNING =
+  'Đường dẫn này dành riêng cho bạn. Không chia sẻ, chuyển tiếp hay đăng đường dẫn này cho bất kỳ ai.';
+
+/**
  * What a production deploy is missing for patient booking emails to make
  * sense (links to this site, a number to call, a sender), or [] (logged once
  * at startup by BookingCron).

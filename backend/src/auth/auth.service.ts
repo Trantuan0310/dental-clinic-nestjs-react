@@ -769,6 +769,9 @@ export class AuthService {
   }
 
   private async verifyPassword(password: string, hash: string): Promise<boolean> {
+    // Longer than any password the policy lets anyone choose: certainly wrong,
+    // and not worth hashing (the request body limit bounds it anyway).
+    if (password.length > 1024) return false;
     try {
       return await argon2.verify(hash, password);
     } catch {

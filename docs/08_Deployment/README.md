@@ -15,6 +15,7 @@ Hướng dẫn triển khai Dental Clinic Management System lên production.
 7. [CI/CD](./CI_CD.md)
 8. [Health Checks](./HEALTH_CHECKS.md)
 9. [Backup Strategy](./BACKUP_STRATEGY.md)
+10. [Tách trang quản trị sang tên miền con](./SUBDOMAIN_ADMIN.md)
 
 ---
 
