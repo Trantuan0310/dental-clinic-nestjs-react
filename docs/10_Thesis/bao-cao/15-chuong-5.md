@@ -94,6 +94,7 @@ Bảng 5.5. Ca kiểm thử nhóm xác thực, phân quyền và bảo mật
 | KT-BM-10 | Xin đường dẫn tra cứu bằng số điện thoại không có trong hệ thống | Phản hồi giống hệt trường hợp có, để không dò được số điện thoại | Đơn vị | Đạt |
 | KT-BM-11 | Lễ tân gửi đường dẫn tra cứu, bệnh nhân mở trên trình duyệt khác | Bệnh nhân xem được lịch sử của chính mình | E2E | Đạt |
 | KT-BM-12 | Đặt mật khẩu 7 ký tự, 129 ký tự; đăng nhập bằng mật khẩu 3 ký tự | Đặt mật khẩu: cùng một thông báo ở mọi màn; đăng nhập: chỉ báo sai email hoặc mật khẩu | Đơn vị | Đạt |
+| KT-BM-13 | Quản trị buộc một tài khoản đăng xuất khỏi mọi thiết bị khi mã truy cập của tài khoản đó còn hạn | Mã truy cập và cookie làm mới cũ bị từ chối ngay (401); đăng nhập lại bình thường | E2E | Đạt |
 
 ### 5.2.2. Kiểm thử đầu cuối các luồng chính
 

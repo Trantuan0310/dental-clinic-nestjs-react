@@ -109,15 +109,21 @@ refreshToken=<token>; HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth; Max-
 
 ---
 
-### 1.4 `POST /api/v1/auth/logout-all`
+### 1.4 Đăng xuất khỏi mọi thiết bị (quản trị) — `POST /api/v1/users/:id/revoke-sessions`
 
-**Auth:** Login required
+Không còn `POST /auth/logout-all` tự phục vụ: người dùng chỉ tự đăng xuất máy đang dùng (1.3); buộc một tài khoản đăng xuất khỏi mọi thiết bị là việc của quản trị.
 
-**Side effect:** revoke TẤT CẢ refresh tokens của user
+**Auth:** quyền `user.deactivate`; chỉ áp cho tài khoản có cấp thấp hơn người thao tác; không áp cho chính mình (400).
 
-**Response 204**
+**Side effect:**
+- thu hồi TẤT CẢ refresh token của tài khoản;
+- ghi `users.sessions_revoked_at = now()`; `JwtStrategy` từ chối access token có `iat` trước thời điểm này → token đang còn hạn cũng hết dùng được **ngay**, không phải chờ 15 phút.
 
-**Audit log:** `logout_all`
+Đặt lại mật khẩu bởi quản trị (`POST /users/:id/reset-password`) cũng ghi `sessions_revoked_at`.
+
+**Response 200:** `{ "data": { "revokedRefreshTokens": 2 } }`
+
+**Audit log:** `LOGOUT_ALL` (người thực hiện = quản trị, đối tượng = tài khoản bị đăng xuất); hiện trong lịch sử đăng nhập của tài khoản đó.
 
 ---
 

@@ -311,4 +311,11 @@ export const en = {
       clinical_note: "Clinical note",
     },
   },
+  revokeSessions: "Sign out of all devices",
+  revokeSessionsFor: "Sign {{email}} out of all devices",
+  revokeSessionsTitle: "Sign out of all devices",
+  revokeSessionsDescription: "{{name}} will be signed out of every device right away and must sign in again. Use it when the account may be compromised or a device is lost; if the password may have leaked, also send a password reset link.",
+  revokeSessionsSuccess: "{{name}} has been signed out of all devices.",
+  revokeSessionsError: "Unable to sign the account out of its devices.",
+  auditLogoutAll: "Signed out of all devices",
 };

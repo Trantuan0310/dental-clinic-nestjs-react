@@ -613,12 +613,49 @@ describe('UsersService', () => {
             status: UserStatus.PENDING_SETUP,
             failedLoginAttempts: 0,
             lockedUntil: null,
+            sessionsRevokedAt: expect.any(Date),
           }),
         }),
       );
       expect(audit.log).toHaveBeenCalledWith(
         expect.objectContaining({ action: ACTION_AUDIT.USER_PASSWORD_RESET_BY_ADMIN }),
       );
+    });
+  });
+
+  describe('revokeSessions', () => {
+    it('cuts live access tokens and refresh tokens, audited against the target user', async () => {
+      (prisma.user.findUniqueOrThrow as jest.Mock).mockResolvedValue(validUser());
+      (prisma.$transaction as jest.Mock).mockImplementation(async (cb: any) => cb(prisma));
+      (prisma.refreshToken.updateMany as jest.Mock).mockResolvedValue({ count: 2 });
+
+      const result = await service.revokeSessions('user-1', 'admin-1', 'admin@x.com', null, null);
+
+      expect(result).toEqual({ revokedRefreshTokens: 2 });
+      expect(prisma.user.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'user-1' },
+          data: expect.objectContaining({ sessionsRevokedAt: expect.any(Date) }),
+        }),
+      );
+      expect(prisma.refreshToken.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { userId: 'user-1', revokedAt: null } }),
+      );
+      expect(audit.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          action: 'LOGOUT_ALL',
+          actorUserId: 'admin-1',
+          targetType: 'user',
+          targetId: 'user-1',
+        }),
+      );
+    });
+
+    it('refuses your own account (sign out instead)', async () => {
+      await expect(
+        service.revokeSessions('admin-1', 'admin-1', 'admin@x.com', null, null),
+      ).rejects.toThrow(BadRequestException);
+      expect(prisma.refreshToken.updateMany).not.toHaveBeenCalled();
     });
   });
 
@@ -895,8 +932,10 @@ describe('UsersService', () => {
       expect(prisma.auditLog.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({
-            actorUserId: 'user-1',
-            action: { in: ['LOGIN_SUCCESS', 'LOGIN_FAILED', 'LOGOUT_ALL'] },
+            OR: [
+              { actorUserId: 'user-1', action: { in: ['LOGIN_SUCCESS', 'LOGIN_FAILED', 'LOGOUT_ALL'] } },
+              { targetType: 'user', targetId: 'user-1', action: 'LOGOUT_ALL' },
+            ],
             occurredAt: { lt: new Date('2026-08-15T00:00:00.000Z') },
           }),
         }),

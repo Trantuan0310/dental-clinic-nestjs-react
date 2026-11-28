@@ -97,19 +97,6 @@ export class AuthController {
     });
   }
 
-  @Post('logout-all')
-  @UseGuards(JwtAuthGuard)
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Logout all sessions' })
-  @ApiResponse({ status: 204, description: 'All sessions logged out' })
-  async logoutAll(@User() user: JwtPayload, @Req() req: Request) {
-    const ipAddress = req.ip || null;
-    const userAgent = req.get('user-agent') || null;
-    await this.authService.logoutAll(user.sub, ipAddress, userAgent);
-    return;
-  }
-
   @Get('me')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()

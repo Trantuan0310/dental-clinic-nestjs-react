@@ -386,21 +386,6 @@ describe('AuthService', () => {
     });
   });
 
-  describe('logoutAll', () => {
-    it('revokes all non-revoked refresh tokens for a user and writes an audit log', async () => {
-      (prisma.refreshToken.updateMany as jest.Mock).mockResolvedValue({ count: 3 });
-      await service.logoutAll('user-1', '127.0.0.1', 'jest');
-      expect(prisma.refreshToken.updateMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { userId: 'user-1', revokedAt: null },
-        }),
-      );
-      expect(audit.log).toHaveBeenCalledWith(
-        expect.objectContaining({ action: ActionAudit.LOGOUT_ALL, actorUserId: 'user-1' }),
-      );
-    });
-  });
-
   describe('getMe', () => {
     it('returns user profile with roles and permissions', async () => {
       (prisma.user.findUniqueOrThrow as jest.Mock).mockResolvedValue(buildUserWithRoles());

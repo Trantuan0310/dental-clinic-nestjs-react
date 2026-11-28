@@ -417,24 +417,6 @@ export class AuthService {
     });
   }
 
-  async logoutAll(
-    userId: string,
-    ipAddress: string | null,
-    userAgent: string | null,
-  ): Promise<void> {
-    await this.prisma.refreshToken.updateMany({
-      where: { userId, revokedAt: null },
-      data: { revokedAt: new Date() },
-    });
-
-    await this.auditService.log({
-      action: 'LOGOUT_ALL',
-      actorUserId: userId,
-      ipAddress,
-      userAgent,
-    });
-  }
-
   async getMe(userId: string): Promise<UserResponse> {
     const user = await this.getUserWithRolesAndPermissions(userId);
 

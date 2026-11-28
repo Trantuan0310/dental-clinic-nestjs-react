@@ -50,6 +50,17 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('Tài khoản đã bị khóa hoặc không tồn tại');
     }
 
+    // An administrator signed this account out of every device: refuse access
+    // tokens issued before that moment (iat has one-second resolution, so a
+    // token issued in that same second is let through).
+    if (
+      user.sessionsRevokedAt &&
+      typeof payload.iat === 'number' &&
+      payload.iat < Math.floor(user.sessionsRevokedAt.getTime() / 1000)
+    ) {
+      throw new UnauthorizedException('Phiên đăng nhập đã bị thu hồi, vui lòng đăng nhập lại');
+    }
+
     const permissions = [
       ...new Set(
         user.userRoles.flatMap(ur => ur.role.rolePermissions.map(rp => rp.permission.code)),

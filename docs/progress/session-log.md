@@ -273,3 +273,12 @@
   - Hộp thoại "Tạo lịch hẹn" trên điện thoại: tab thứ ba bị cắt → ba tab chia đều (prop mới `listClassName` của `Tabs`); nút "Đổi" chỉ rộng 21px → thêm vùng chạm.
 - 404 khi lễ tân gõ thẳng `/encounters/:id`: đúng thiết kế (chỉ có `encounter.read.basic`), không có liên kết nào dẫn tới.
 - Kiểm tra: frontend typecheck/lint/build đạt; E2E lịch hẹn 13/13.
+
+## 2026-11-28 — Đăng xuất mọi thiết bị chuyển thành thao tác quản trị
+
+- Bỏ `POST /auth/logout-all` tự phục vụ; người dùng chỉ tự đăng xuất máy đang dùng.
+- Thêm `POST /admin/users/:id/revoke-sessions` (quyền `user.deactivate`, chỉ tài khoản cấp thấp hơn, không áp cho chính mình): thu hồi mọi refresh token và ghi `users.sessions_revoked_at` (migration 068). `JwtStrategy` từ chối access token có `iat` trước thời điểm đó → hết hiệu lực ngay, không chờ 15 phút. Quản trị đặt lại mật khẩu cũng ghi thời điểm này.
+- Nhật ký `LOGOUT_ALL` (người thực hiện = quản trị, đối tượng = tài khoản), hiện trong lịch sử đăng nhập của tài khoản và trang nhật ký kiểm toán.
+- Giao diện: nút "Đăng xuất mọi thiết bị" + hộp xác nhận ở Quản lý người dùng (ẩn ở dòng của chính mình).
+- Test: backend 1.811 đạt (thêm test revokeSessions, JwtStrategy); E2E 123/123 (thêm `session-revoke.spec.ts`). Tài liệu API `docs/05_API/auth.md`, báo cáo mục 3 (xác thực) + KT-BM-13; báo cáo vẫn 120 trang.
+- Sau deploy: migration 068 chạy tự động qua `prisma migrate deploy` trong script deploy.

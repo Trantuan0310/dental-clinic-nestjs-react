@@ -312,4 +312,11 @@ export const vi = {
       clinical_note: "Ghi chú lâm sàng",
     },
   },
+  revokeSessions: "Đăng xuất mọi thiết bị",
+  revokeSessionsFor: "Đăng xuất {{email}} khỏi mọi thiết bị",
+  revokeSessionsTitle: "Đăng xuất khỏi mọi thiết bị",
+  revokeSessionsDescription: "{{name}} sẽ bị đăng xuất ngay trên mọi máy đang dùng và phải đăng nhập lại. Dùng khi nghi tài khoản bị lộ hoặc máy bị mất; nếu mật khẩu có thể đã lộ, hãy gửi thêm liên kết đặt lại mật khẩu.",
+  revokeSessionsSuccess: "Đã đăng xuất {{name}} khỏi mọi thiết bị.",
+  revokeSessionsError: "Không thể đăng xuất tài khoản khỏi các thiết bị.",
+  auditLogoutAll: "Buộc đăng xuất mọi thiết bị",
 } as const;

@@ -48,12 +48,13 @@ const ACTION_LABEL_KEYS: Record<string, string> = {
   BANK_TRANSFER_RECORDED: 'auditBankTransferRecorded',
   BANK_TRANSFER_FLAGGED: 'auditBankTransferFlagged',
   REFRESH_REUSE_DETECTED: 'auditRefreshReuse',
+  LOGOUT_ALL: 'auditLogoutAll',
   PRESCRIPTION_ALLERGY_OVERRIDE: 'auditAllergyOverride',
 };
 const ACTION_FILTERS = [
   'INVOICE_ISSUED', 'INVOICE_PAYMENT_RECORDED', 'INVOICE_VOIDED', 'USER_CREATED',
   'USER_DEACTIVATED', 'USER_ROLE_CHANGED', 'ROLE_PERMISSIONS_CHANGED', 'ENCOUNTER_CLOSED',
-  'INVENTORY_ADJUSTMENT', 'LOGIN_FAILED',
+  'INVENTORY_ADJUSTMENT', 'LOGIN_FAILED', 'LOGOUT_ALL',
 ];
 const TARGET_TYPE_LABEL_KEYS: Record<string, string> = {
   user: 'auditEntityUser', appointment: 'auditEntityAppointment', patient: 'auditEntityPatient',
