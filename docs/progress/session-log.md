@@ -302,3 +302,9 @@
 - Người dùng gửi lại bản Word cũ, yêu cầu giữ bố cục bản đó (không đổi thứ tự mục). Đã hoàn lại bản viết lại theo dàn ý (lưu ở scratchpad `my-rewrite/`, không commit).
 - Bỏ các đoạn kể chuyện sửa lỗi/cập nhật: 5.3.3 (đợt rà soát, 984→0, danh sách lỗi đã sửa) viết thành tiêu chí và kết quả; 3.5 sơ đồ răng "ban đầu… nhưng"; 4.4 lớp CSS dự phòng, thông báo trình duyệt. 3.4.1 cập nhật đúng quy tắc mật khẩu khi đăng nhập.
 - Số liệu kiểm thử: 1.813 đơn vị (95 tệp), 113 API, 123 E2E (55 tệp), tổng 2.049; Hình 5.1 vẽ lại. Báo cáo 118 trang.
+
+## 2026-11-29 — Kiểm tra hệ thống sau khi tách tên miền
+
+- Lỗi: trang đăng nhập (ở `admin.`) có liên kết "Tra cứu yêu cầu" dùng điều hướng nội bộ → trang bệnh nhân hiện trên tên miền quản trị. Sửa bằng `SiteLink` + `publicHref`; thử lại với nginx thật hai tên miền: chuyển đúng sang tên miền chính.
+- Log khởi động in "Swagger documentation" cả khi môi trường thật tắt Swagger → chỉ in khi bật. Phụ lục báo cáo sửa câu `/api/docs` (chỉ môi trường phát triển).
+- Kiểm tra: backend 1.813 đơn vị + 113 API trên PostgreSQL (test:isolated, nguồn `dental_e2e`); frontend typecheck/lint/build; E2E 123/123; log máy chủ trong lượt E2E không có lỗi 500.

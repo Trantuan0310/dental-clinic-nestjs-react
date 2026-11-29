@@ -38,7 +38,7 @@ docker compose --env-file .env.production -f docker-compose.prod.yml up -d backe
 
 Các lần cập nhật sau chỉ cần chạy `bash scripts/deploy-vps.sh`: script kiểm tra điều kiện, sao lưu cơ sở dữ liệu (pg_dump), lấy mã mới, đóng gói lại, chạy migration, khởi động lại máy chủ API và giao diện, rồi chờ máy chủ báo hoạt động bình thường; script dừng ngay ở bước đầu tiên bị lỗi.
 
-Các khóa bí mật (khóa ký JWT, mật khẩu cơ sở dữ liệu, khóa dịch vụ AI, khóa webhook ngân hàng) chỉ nằm trong tệp `.env.production` trên máy chủ, không đưa vào kho mã nguồn. Danh sách đầy đủ các biến môi trường có trong tệp mẫu `.env.production.example`; tài liệu API được sinh tự động bằng OpenAPI tại đường dẫn `/api/docs` của máy chủ.
+Các khóa bí mật (khóa ký JWT, mật khẩu cơ sở dữ liệu, khóa dịch vụ AI, khóa webhook ngân hàng) chỉ nằm trong tệp `.env.production` trên máy chủ, không đưa vào kho mã nguồn. Danh sách đầy đủ các biến môi trường có trong tệp mẫu `.env.production.example`; tài liệu API được sinh tự động bằng OpenAPI, xem tại đường dẫn `/api/docs` khi chạy máy chủ ở môi trường phát triển (môi trường thật tắt trang này).
 
 ## Phụ lục B. Ma trận truy vết yêu cầu
 
