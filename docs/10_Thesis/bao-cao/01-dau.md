@@ -217,6 +217,7 @@ DANH MỤC TỪ VIẾT TẮT
 | HTML | HyperText Markup Language | Ngôn ngữ đánh dấu siêu văn bản |
 | HTTP | Hypertext Transfer Protocol | Giao thức truyền siêu văn bản |
 | HTTPS | HTTP Secure | HTTP có mã hóa |
+| IP | Internet Protocol | Giao thức Internet; địa chỉ IP là địa chỉ của máy trên mạng |
 | ISO/IEC | International Organization for Standardization / International Electrotechnical Commission | Tổ chức Tiêu chuẩn hóa Quốc tế / Ủy ban Kỹ thuật Điện Quốc tế |
 | JSON | JavaScript Object Notation | Định dạng dữ liệu dạng văn bản |
 | JSONB | JSON Binary | Kiểu dữ liệu JSON lưu dạng nhị phân của PostgreSQL |
@@ -238,6 +239,7 @@ DANH MỤC TỪ VIẾT TẮT
 | UML | Unified Modeling Language | Ngôn ngữ mô hình hóa thống nhất |
 | UTC | Coordinated Universal Time | Giờ phối hợp quốc tế |
 | UUID | Universally Unique Identifier | Định danh duy nhất toàn cục |
+| WCAG | Web Content Accessibility Guidelines | Hướng dẫn về khả năng tiếp cận nội dung web |
 
 [[NGAT]]
 
@@ -252,6 +254,7 @@ DANH MỤC THUẬT NGỮ
 | Sơ đồ răng (dental chart) | Tình trạng từng răng (bình thường, sâu, đã hàn, bọc mão, đã nhổ, implant, cần nhổ) được lưu thành một bản chụp cho mỗi phiên khám. |
 | Hàng chờ (queue) | Danh sách bệnh nhân đã check-in trong ngày, chờ bác sĩ gọi vào khám. |
 | Nhắc tái khám (recall) | Lời nhắc định kỳ gửi cho bệnh nhân đến hạn kiểm tra lại (ví dụ 6 tháng cạo vôi). |
+| Điểm cuối API (endpoint) | Một địa chỉ cùng phương thức HTTP mà máy chủ cung cấp cho một thao tác, ví dụ `POST /appointments` để tạo lịch hẹn. |
 | Đối soát (reconciliation) | Khớp một giao dịch chuyển khoản ngân hàng với hóa đơn tương ứng. |
 | Webhook | Lời gọi HTTP mà một hệ thống ngoài (ví dụ ngân hàng) gửi tới hệ thống khi có sự kiện. |
 | Nhật ký kiểm toán (audit log) | Bản ghi về việc ai đã làm gì, lúc nào, trên dữ liệu nào; ứng dụng chỉ ghi thêm, không có chức năng sửa hay xóa. |
