@@ -5,7 +5,7 @@ import { NormalizeEmail } from '../../common/email.util';
 export class ForgotPasswordDto {
   @ApiProperty({ example: 'user@clinic.com' })
   @NormalizeEmail()
-  @IsEmail({}, { message: 'Invalid email format' })
+  @IsEmail({}, { message: 'Email không hợp lệ' })
   @IsNotEmpty()
   email!: string;
 }

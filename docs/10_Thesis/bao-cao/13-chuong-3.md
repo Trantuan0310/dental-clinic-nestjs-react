@@ -8,7 +8,7 @@ Chương này trình bày thiết kế của hệ thống GenSmile dựa trên c
 
 Hệ thống gồm bốn thành phần chạy trong các container trên một máy chủ ảo (Hình 3.1):
 
-- **Nginx** phục vụ giao diện React đã đóng gói và chuyển tiếp các yêu cầu `/api` tới máy chủ ứng dụng; người dùng chỉ làm việc với một tên miền qua HTTPS.
+- **Nginx** phục vụ giao diện React đã đóng gói và chuyển tiếp các yêu cầu `/api` tới máy chủ ứng dụng; bệnh nhân dùng tên miền chính, nhân viên dùng tên miền con `admin.`, cả hai qua HTTPS.
 - **Ứng dụng NestJS** cung cấp REST API, chạy các tác vụ định kỳ (gửi nhắc lịch, nhắc tái khám, đánh dấu hóa đơn quá hạn) và giao tiếp với dịch vụ ngoài.
 - **PostgreSQL 16** lưu toàn bộ dữ liệu.
 - **Migrate** là container chạy một lần khi phát hành phiên bản mới, áp dụng các migration còn thiếu trước khi ứng dụng khởi động.

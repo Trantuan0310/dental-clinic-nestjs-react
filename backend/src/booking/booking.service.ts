@@ -72,7 +72,9 @@ import {
   bookingNotifyRecipients,
   clinicAddressLine,
   clinicContactLine,
+  PRIVATE_LINK_WARNING,
   publicAppUrl,
+  staffAppUrl,
 } from './clinic-contact';
 
 const ACTIVE: BookingRequestStatus[] = [
@@ -3515,7 +3517,9 @@ export class BookingService {
     const base = publicAppUrl();
     const linkNote = token
       ? 'Dùng đường link này để xem, trả lời hoặc hủy yêu cầu' +
-        (rotated ? '; đường link trong các email trước không còn dùng được.' : '.')
+        (rotated ? '; đường link trong các email trước không còn dùng được.' : '.') +
+        ' ' +
+        PRIVATE_LINK_WARNING
       : '';
     const contact = clinicContactLine();
     const link =
@@ -3594,7 +3598,7 @@ export class BookingService {
         hour: '2-digit',
         minute: '2-digit',
       });
-      const base = process.env.FRONTEND_URL?.trim() || publicAppUrl();
+      const base = staffAppUrl();
       const link = base + '/booking-requests';
       const lines: Array<[string, string]> = [
         ['Mã', row.referenceCode],

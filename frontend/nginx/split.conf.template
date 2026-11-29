@@ -1,0 +1,133 @@
+# Two hosts, one build (docker-entrypoint.d/18-gensmile-site.sh picks this file
+# when ADMIN_DOMAIN is set and differs from DOMAIN):
+#   ${DOMAIN}        public site: landing, online booking, patient links
+#   ${ADMIN_DOMAIN}  management app: sign-in and every staff screen
+# A staff path opened on the public host, or a patient path on the management
+# host, is redirected to the other one. Both proxy /api to the backend, so each
+# page talks to its own origin (the refresh cookie stays on the admin host).
+map $request_uri $log_request {
+    default 1;
+    ~^/(lich-hen/|lich-su/|api/v1/public/appointment-links/|api/v1/public/patient-history/) 0;
+}
+server {
+    listen 80;
+    server_name ${DOMAIN} ${ADMIN_DOMAIN};
+    access_log /var/log/nginx/access.log combined if=$log_request;
+    return 301 https://$host$request_uri;
+}
+
+# ---------------------------------------------------------------- public site
+server {
+    listen 443 ssl;
+    server_name ${DOMAIN};
+    access_log /var/log/nginx/access.log combined if=$log_request;
+    ssl_certificate /etc/nginx/certs/fullchain.pem;
+    ssl_certificate_key /etc/nginx/certs/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    root /usr/share/nginx/html;
+    index index.html;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options SAMEORIGIN always;
+
+    location /api/ {
+        client_max_body_size 4m;
+        proxy_pass http://backend:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+    location = /health {
+        proxy_pass http://backend:3000;
+    }
+    location = /health/ready {
+        proxy_pass http://backend:3000;
+    }
+    location = /robots.txt {
+        default_type text/plain;
+        return 200 "User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /booking/status\nDisallow: /lich-hen/\nDisallow: /lich-su/\n\nSitemap: https://${DOMAIN}/sitemap.xml\n";
+    }
+    location = /sitemap.xml {
+        default_type application/xml;
+        return 200 '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://${DOMAIN}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n  <url><loc>https://${DOMAIN}/booking</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>\n</urlset>\n';
+    }
+    location /assets/ {
+        try_files $uri =404;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+    # The patient pages of the app.
+    location = / {
+        try_files /index.html =404;
+        add_header Cache-Control "no-cache";
+        add_header Referrer-Policy "no-referrer" always;
+    }
+    location ~ ^/(booking|booking/status|tra-cuu-lich-su|recall/unsubscribe)/?$ {
+        try_files /index.html =404;
+        add_header Cache-Control "no-cache";
+        add_header Referrer-Policy "no-referrer" always;
+    }
+    location ~ ^/(lich-hen|lich-su)/[^/]+/?$ {
+        try_files /index.html =404;
+        add_header Cache-Control "no-cache";
+        add_header Referrer-Policy "no-referrer" always;
+    }
+    # Static files (logo, images); any other path is a staff screen.
+    location / {
+        try_files $uri @management;
+    }
+    location @management {
+        return 302 https://${ADMIN_DOMAIN}$request_uri;
+    }
+}
+
+# ------------------------------------------------------------ management app
+server {
+    listen 443 ssl;
+    server_name ${ADMIN_DOMAIN};
+    access_log /var/log/nginx/access.log combined if=$log_request;
+    ssl_certificate __ADMIN_CERT_DIR__/fullchain.pem;
+    ssl_certificate_key __ADMIN_CERT_DIR__/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    root /usr/share/nginx/html;
+    index index.html;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options SAMEORIGIN always;
+    # Staff screens never belong in search results.
+    add_header X-Robots-Tag "noindex, nofollow" always;
+
+    location /api/ {
+        client_max_body_size 4m;
+        proxy_pass http://backend:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+    location = /health {
+        proxy_pass http://backend:3000;
+    }
+    location = /health/ready {
+        proxy_pass http://backend:3000;
+    }
+    location = /robots.txt {
+        default_type text/plain;
+        return 200 "User-agent: *\nDisallow: /\n";
+    }
+    location /assets/ {
+        try_files $uri =404;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+    # Patient pages live on the public site.
+    location ~ ^/(booking|booking/status|tra-cuu-lich-su|recall/unsubscribe)/?$ {
+        return 302 https://${DOMAIN}$request_uri;
+    }
+    location ~ ^/(lich-hen|lich-su)/ {
+        return 302 https://${DOMAIN}$request_uri;
+    }
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control "no-cache";
+        add_header Referrer-Policy "no-referrer" always;
+        add_header X-Robots-Tag "noindex, nofollow" always;
+    }
+}

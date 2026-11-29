@@ -69,8 +69,10 @@ services:
       GIT_SHA: ${GIT_SHA:-unknown}
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=require
       JWT_SECRET: ${JWT_SECRET:?Set random JWT secret}
-      CORS_ORIGIN: https://${DOMAIN:?Set public domain}
-      FRONTEND_URL: https://${DOMAIN}
+      CORS_ORIGIN: https://${DOMAIN:?Set public domain},https://${ADMIN_DOMAIN:-${DOMAIN}}
+      # Staff links (password emails, booking alerts) open the management app;
+      # patient links the public site. Same host when ADMIN_DOMAIN is empty.
+      FRONTEND_URL: https://${ADMIN_DOMAIN:-${DOMAIN}}
       PUBLIC_APP_URL: https://${DOMAIN}
       TRUST_PROXY: '1'
       EMAIL_MOCK: ${EMAIL_MOCK:-false}
@@ -134,6 +136,7 @@ services:
       context: ./frontend
       args:
         VITE_SITE_URL: https://${DOMAIN}
+        VITE_ADMIN_URL: https://${ADMIN_DOMAIN:-${DOMAIN}}
         VITE_CLINIC_NAME: ${CLINIC_NAME:-}
         VITE_CLINIC_TAGLINE: ${CLINIC_TAGLINE:-}
         VITE_CLINIC_PHONE: ${CLINIC_PHONE:-}
@@ -149,6 +152,7 @@ services:
       - '443:443'
     environment:
       DOMAIN: ${DOMAIN}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:-}
     volumes:
       - ${TLS_CERT_DIR:?Set certificate directory}:/etc/nginx/certs:ro
     depends_on:

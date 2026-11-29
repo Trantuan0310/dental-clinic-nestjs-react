@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { SiteLink } from '@/components/SiteLink';
+import { publicHref } from '@/config/sites';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, MailX } from 'lucide-react';
 import { Alert, Button, Card } from '@/components/ui';
@@ -43,9 +45,9 @@ export default function RecallUnsubscribePage() {
               {t('uiRecalls.unsubscribedHint', { clinic: clinic.name })}
               {clinic.phone ? ` ${clinic.phone}` : ''}
             </p>
-            <Link to="/booking" className="text-sm text-brand-600 hover:underline">
+            <SiteLink href={publicHref('/booking')} className="text-sm text-brand-600 hover:underline">
               {t('uiRecalls.bookVisit')}
-            </Link>
+            </SiteLink>
           </div>
         ) : (
           <div className="space-y-4 text-center">

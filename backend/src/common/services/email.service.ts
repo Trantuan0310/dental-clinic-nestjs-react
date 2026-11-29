@@ -41,7 +41,9 @@ export class EmailService {
           `[EMAIL_MOCK] Attachments: ${attachments.map(a => `${a.filename} (${a.content.length} bytes)`).join(', ')}`,
         );
       }
-      this.logger.log(`[EMAIL_MOCK] Body preview: ${redactPatientLinkUrl(html).substring(0, 200)}...`);
+      this.logger.log(
+        `[EMAIL_MOCK] Body preview: ${redactPatientLinkUrl(html).substring(0, 200)}...`,
+      );
       // In development the log IS the delivery; in production nobody reads
       // it, so report the email as not sent rather than pretend.
       return process.env.NODE_ENV !== 'production';
@@ -121,6 +123,7 @@ export class EmailService {
       <p>Hoặc sao chép và dán đường link này vào trình duyệt:</p>
       <p style="word-break: break-all; color: #2BA3A0;">${resetUrl}</p>
       <p><strong>Liên kết này sẽ hết hạn sau ${expiresInMinutes} phút.</strong></p>
+      <p style="color: #b45309;"><strong>Đường dẫn này chỉ dành cho bạn. Không chia sẻ hay chuyển tiếp email này cho bất kỳ ai, kể cả người tự xưng là nhân viên phòng khám: ai có đường dẫn đều đặt được mật khẩu cho tài khoản của bạn.</strong></p>
       <p>Nếu bạn không yêu cầu đặt lại mật khẩu, vui lòng bỏ qua email này.</p>
     </div>
     <div class="footer">
@@ -142,6 +145,8 @@ Vui lòng nhấp vào đường link bên dưới để đặt lại mật khẩ
 ${resetUrl}
 
 Liên kết này sẽ hết hạn sau ${expiresInMinutes} phút.
+
+Đường dẫn này chỉ dành cho bạn. Không chia sẻ hay chuyển tiếp email này cho bất kỳ ai, kể cả người tự xưng là nhân viên phòng khám: ai có đường dẫn đều đặt được mật khẩu cho tài khoản của bạn.
 
 Nếu bạn không yêu cầu đặt lại mật khẩu, vui lòng bỏ qua email này.
 
@@ -191,6 +196,7 @@ Email này được gửi tự động từ hệ thống Nha Khoa.
       <p>Hoặc sao chép và dán đường link này vào trình duyệt:</p>
       <p style="word-break: break-all; color: #2BA3A0;">${setupUrl}</p>
       <p><strong>Liên kết này sẽ hết hạn sau ${expiresInMinutes} phút.</strong></p>
+      <p style="color: #b45309;"><strong>Đường dẫn này chỉ dành cho bạn. Không chia sẻ hay chuyển tiếp email này cho bất kỳ ai, kể cả người tự xưng là nhân viên phòng khám: ai có đường dẫn đều đặt được mật khẩu cho tài khoản của bạn.</strong></p>
       <p>Nếu bạn không mong đợi email này, vui lòng liên hệ quản trị viên phòng khám.</p>
     </div>
     <div class="footer">
@@ -212,6 +218,8 @@ Vui lòng nhấp vào đường link bên dưới để thiết lập mật kh�
 ${setupUrl}
 
 Liên kết này sẽ hết hạn sau ${expiresInMinutes} phút.
+
+Đường dẫn này chỉ dành cho bạn. Không chia sẻ hay chuyển tiếp email này cho bất kỳ ai, kể cả người tự xưng là nhân viên phòng khám: ai có đường dẫn đều đặt được mật khẩu cho tài khoản của bạn.
 
 Nếu bạn không mong đợi email này, vui lòng liên hệ quản trị viên phòng khám.
 

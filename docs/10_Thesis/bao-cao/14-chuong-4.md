@@ -281,6 +281,8 @@ Bảng 4.3. Các bước kiểm tra trong quy trình tích hợp liên tục
 
 Môi trường thật gồm các container mô tả trong tệp Docker Compose (Hình 3.1). Script triển khai sao lưu cơ sở dữ liệu, lấy mã mới, đóng gói lại, chạy migration, khởi động lại máy chủ và giao diện, rồi kiểm tra máy chủ đã chạy đúng phiên bản vừa triển khai. Toàn bộ quá trình được thực hiện bằng một lệnh.
 
+Trang công khai cho bệnh nhân (giới thiệu, đặt lịch, đường dẫn tra cứu) chạy ở tên miền chính, còn trang quản trị chạy ở tên miền con `admin.`. Hai tên miền dùng chung một bản giao diện và một máy chủ ứng dụng. Nginx chuyển trang nhân viên mở nhầm ở tên miền chính sang tên miền con và ngược lại, đồng thời đánh dấu trang quản trị không cho máy tìm kiếm lập chỉ mục.
+
 Các khóa bí mật (khóa ký JWT, mật khẩu cơ sở dữ liệu, khóa dịch vụ AI, khóa webhook ngân hàng) chỉ nằm trong tệp biến môi trường trên máy chủ, không có trong mã nguồn.
 
 ## 4.7. Kết luận chương

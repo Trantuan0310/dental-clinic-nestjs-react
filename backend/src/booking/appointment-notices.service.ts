@@ -18,7 +18,9 @@ import {
   clinicAddressLine,
   clinicContactLine,
   emailDeliverable,
+  PRIVATE_LINK_WARNING,
   publicAppUrl,
+  staffAppUrl,
 } from './clinic-contact';
 import { CLINIC_UTC_OFFSET_MS } from '../common/date-range.util';
 import { AvailabilityService } from '../appointments/availability.service';
@@ -441,7 +443,7 @@ export class AppointmentNoticesService {
     ];
     const intro =
       'Các lịch hẹn dưới đây chưa được nhắc qua email. Hãy gọi khách (dời lịch nếu phòng khám hoặc bác sĩ nghỉ):';
-    const link = publicAppUrl() + '/booking-requests';
+    const link = staffAppUrl() + '/booking-requests';
     try {
       await Promise.all(
         recipients.map(to =>
@@ -495,6 +497,7 @@ export class AppointmentNoticesService {
           escape(message) +
           '</p>' +
           (link ? '<p><a href="' + escape(link) + '">Xem tình trạng lịch hẹn</a></p>' : '') +
+          (token ? '<p><em>' + escape(PRIVATE_LINK_WARNING) + '</em></p>' : '') +
           '<p>' +
           escape(clinicContactLine()) +
           '</p>',
@@ -505,6 +508,7 @@ export class AppointmentNoticesService {
           message +
           '\n' +
           (link ? link + '\n' : '') +
+          (token ? PRIVATE_LINK_WARNING + '\n' : '') +
           clinicContactLine(),
       });
     } catch (error) {

@@ -4,7 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { EmailService } from '../common/services/email.service';
 import { MessagingService } from '../messaging/messaging.service';
-import { clinicContactLine, publicAppUrl } from '../booking/clinic-contact';
+import { clinicContactLine, PRIVATE_LINK_WARNING, publicAppUrl } from '../booking/clinic-contact';
 import { normalizePhone } from '../booking/booking.service';
 import { isMinor } from '../patients/domain/patient-rules';
 import type { JwtPayload } from '../common/guards/permissions.guard';
@@ -140,7 +140,7 @@ export class PatientHistoryService {
     url: string,
   ): Promise<string[]> {
     const sentTo: string[] = [];
-    const text = `Đường dẫn xem lịch sử khám của ${patient.fullName} (hiệu lực ${HISTORY_LINK_DAYS} ngày): ${url}`;
+    const text = `Đường dẫn xem lịch sử khám của ${patient.fullName} (hiệu lực ${HISTORY_LINK_DAYS} ngày): ${url}\n${PRIVATE_LINK_WARNING}`;
     if (patient.email) {
       try {
         const ok = await this.email.send({
