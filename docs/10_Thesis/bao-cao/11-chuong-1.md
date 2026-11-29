@@ -166,11 +166,7 @@ Tuy nhiên, đưa LLM vào phần mềm y tế đặt ra ba rủi ro: mô hình 
 
 ### 1.9.1. Chiến lược kiểm thử
 
-Đồ án áp dụng mô hình kim tự tháp kiểm thử [@cohn]: nhiều kiểm thử đơn vị nhanh ở đáy, ít hơn kiểm thử tích hợp ở giữa và một số kịch bản đầu cuối ở đỉnh. Cụ thể:
-
-- **Kiểm thử đơn vị** bằng Jest cho từng dịch vụ và quy tắc nghiệp vụ, cơ sở dữ liệu được giả lập.
-- **Kiểm thử API trên PostgreSQL thật:** chạy toàn bộ migration trên một cơ sở dữ liệu sạch rồi gọi API thật, phát hiện lỗi mà kiểm thử giả lập bỏ sót (ràng buộc, giao dịch, truy vấn sai).
-- **Kiểm thử đầu cuối** bằng Playwright: trình duyệt tự động đóng vai lễ tân, bác sĩ, quản trị viên thực hiện các luồng nghiệp vụ hoàn chỉnh trên giao diện.
+Đồ án áp dụng mô hình kim tự tháp kiểm thử [@cohn]: nhiều kiểm thử đơn vị nhanh ở đáy, ít hơn kiểm thử tích hợp ở giữa và một số kịch bản đầu cuối ở đỉnh. Kiểm thử đơn vị viết bằng Jest cho từng dịch vụ và quy tắc nghiệp vụ, với cơ sở dữ liệu được giả lập. Vì giả lập không bắt được lỗi ràng buộc, giao dịch hay truy vấn sai, tầng kiểm thử API chạy toàn bộ migration trên một cơ sở dữ liệu PostgreSQL sạch rồi gọi API thật. Ở tầng trên cùng, Playwright điều khiển trình duyệt đóng vai lễ tân, bác sĩ, quản trị viên để đi hết các luồng nghiệp vụ trên giao diện.
 
 Chất lượng phần mềm được đánh giá theo các đặc tính của mô hình ISO/IEC 25010, tập trung vào tính phù hợp chức năng, bảo mật, độ tin cậy, hiệu năng và tính khả dụng.
 

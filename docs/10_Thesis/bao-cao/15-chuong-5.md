@@ -209,13 +209,7 @@ Gói mã giảm nhờ tách bản tiếng Anh thành gói riêng và tải lư�
 
 ### 5.3.2. Bảo mật
 
-Các biện pháp bảo mật được đối chiếu với danh sách rủi ro OWASP Top 10 [@owasp] ở Bảng 3.7 và được kiểm thử tự động ở Bảng 5.5. Ngoài ra:
-
-- **Mật khẩu** được băm bằng Argon2; mã làm mới được lưu dạng băm, xoay vòng mỗi lần dùng, phát hiện dùng lại.
-- **Khóa bí mật** không có trong mã nguồn; tệp cấu hình mẫu chỉ chứa tên biến.
-- **Dữ liệu gửi cho AI** được kiểm thử đơn vị để bảo đảm không chứa họ tên, số điện thoại, email của bệnh nhân; các công cụ của trợ lý AI chỉ trả về dữ liệu trong phạm vi quyền của người hỏi.
-- **Nhật ký kiểm toán** ghi lại các thao tác đọc hồ sơ lâm sàng và mọi thao tác ghi quan trọng.
-- **Dữ liệu đầu vào sai** được gửi thử tới toàn bộ 343 API; mọi trường hợp đều bị từ chối kèm thông báo rõ ràng, không gây lỗi máy chủ.
+Các biện pháp bảo mật được đối chiếu với danh sách rủi ro OWASP Top 10 [@owasp] ở Bảng 3.7 và được kiểm thử tự động ở Bảng 5.5. Mật khẩu được băm bằng Argon2; mã làm mới cũng chỉ lưu giá trị băm, được thay mới sau mỗi lần dùng và bị phát hiện nếu dùng lại. Khóa bí mật không nằm trong mã nguồn, tệp cấu hình mẫu chỉ có tên biến. Dữ liệu gửi cho AI có kiểm thử đơn vị riêng để bảo đảm không chứa họ tên, số điện thoại, email của bệnh nhân, và các công cụ của trợ lý chỉ trả về dữ liệu trong phạm vi quyền của người hỏi. Thao tác đọc hồ sơ lâm sàng và các thao tác ghi quan trọng đều được ghi vào nhật ký kiểm toán. Khi gửi thử dữ liệu sai tới toàn bộ 343 API, mọi trường hợp đều bị từ chối kèm thông báo rõ ràng, không gây lỗi máy chủ.
 
 ### 5.3.3. Khả năng sử dụng
 

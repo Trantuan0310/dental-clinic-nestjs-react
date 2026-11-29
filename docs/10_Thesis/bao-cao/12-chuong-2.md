@@ -104,7 +104,7 @@ Bảng 2.4. Yêu cầu chức năng phân hệ lịch hẹn và tiếp nhận
 
 ### 2.3.3. Khám và điều trị
 
-Bảng 2.5 nêu các yêu cầu của bác sĩ trong phiên khám, trong đó yêu cầu cốt lõi là gắn mỗi điều trị với số răng trên sơ đồ.
+Bảng 2.5 nêu các yêu cầu của bác sĩ trong phiên khám, trong đó quan trọng nhất là gắn mỗi điều trị với số răng trên sơ đồ.
 
 ::: {custom-style="bảng"}
 Bảng 2.5. Yêu cầu chức năng phân hệ khám và điều trị
@@ -257,7 +257,7 @@ Bảng 2.9. Ma trận quyền tiêu biểu theo vai trò
 | Xem báo cáo doanh thu | Có | – | – |
 | Quản lý người dùng, vai trò | Có | – | – |
 
-Điểm đáng chú ý là quản trị viên không có quyền ghi hồ sơ lâm sàng: chỉ bác sĩ trực tiếp khám mới được ghi chẩn đoán, điều trị và sơ đồ răng. Nhờ vậy, mỗi dòng hồ sơ y tế gắn với người có chuyên môn chịu trách nhiệm [@tt46].
+Quản trị viên không có quyền ghi hồ sơ lâm sàng: chỉ bác sĩ trực tiếp khám mới được ghi chẩn đoán, điều trị và sơ đồ răng. Nhờ vậy, mỗi dòng hồ sơ y tế gắn với người có chuyên môn chịu trách nhiệm [@tt46].
 
 ## 2.7. Kết luận chương
 
