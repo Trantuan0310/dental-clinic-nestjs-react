@@ -308,3 +308,10 @@
 - Lỗi: trang đăng nhập (ở `admin.`) có liên kết "Tra cứu yêu cầu" dùng điều hướng nội bộ → trang bệnh nhân hiện trên tên miền quản trị. Sửa bằng `SiteLink` + `publicHref`; thử lại với nginx thật hai tên miền: chuyển đúng sang tên miền chính.
 - Log khởi động in "Swagger documentation" cả khi môi trường thật tắt Swagger → chỉ in khi bật. Phụ lục báo cáo sửa câu `/api/docs` (chỉ môi trường phát triển).
 - Kiểm tra: backend 1.813 đơn vị + 113 API trên PostgreSQL (test:isolated, nguồn `dental_e2e`); frontend typecheck/lint/build; E2E 123/123; log máy chủ trong lượt E2E không có lỗi 500.
+
+## 2026-11-29 — Kiểm tra sâu: thu hồi phiên, thư viện, API, giao diện
+
+- Lỗi: buộc đăng xuất so `iat` theo giây → mã truy cập cấp trong cùng giây trước lệnh thu hồi vẫn dùng được tới 15 phút (gặp khi thử trên giao diện). Sửa: mã truy cập mang `issuedAtMs`; mã cũ không có thì làm tròn xuống và cũng bị từ chối. Thử 4 lần thu hồi cách đăng nhập ~50 ms: đều 401.
+- Thư viện: `npm audit fix` (không lên bản lớn) vá proxy-addr (nghiêm trọng, giả mạo IP), compression, axios, follow-redirects. Còn lại cần lên bản lớn (NestJS 11+, nodemailer 10, zod 4, react-router 7, i18next) — đề xuất làm riêng.
+- Không lỗi: mọi API có khai báo quyền hoặc công khai có chủ đích; 343 API với dữ liệu sai (đã và chưa đăng nhập) không lỗi 500; duyệt 168 trang × 3 vai trò + công khai không lỗi thật (2 báo nhầm: menu ngôn ngữ đóng, nút "+" trong suốt); log máy chủ sạch.
+- Kiểm tra: backend 1.814 + 113 API; frontend typecheck/build; E2E 123/123. Báo cáo cập nhật số ca (2.050).

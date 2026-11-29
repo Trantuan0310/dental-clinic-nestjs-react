@@ -39,7 +39,7 @@ NHOM = [
     ("Kho vật tư (KH)", 27, 4, 3),
     ("Báo cáo (BC)", 58, 1, 9),
     ("Trợ lý AI (AI)", 80, 0, 7),
-    ("Quản trị, phân quyền (QT)", 195, 23, 20),
+    ("Quản trị, phân quyền (QT)", 196, 23, 20),
     ("Hạ tầng, giao diện chung", 79, 3, 32),
 ]
 

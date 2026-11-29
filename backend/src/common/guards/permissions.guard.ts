@@ -8,6 +8,8 @@ export interface JwtPayload {
   permissions: string[];
   iat?: number;
   exp?: number;
+  /** Issue time in milliseconds (access tokens signed by AuthService). */
+  issuedAtMs?: number;
 }
 
 export const REQUIRED_PERMISSIONS_KEY = 'requiredPermissions';

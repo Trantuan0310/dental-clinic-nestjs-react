@@ -51,13 +51,16 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
 
     // An administrator signed this account out of every device: refuse access
-    // tokens issued before that moment (iat has one-second resolution, so a
-    // token issued in that same second is let through).
-    if (
-      user.sessionsRevokedAt &&
-      typeof payload.iat === 'number' &&
-      payload.iat < Math.floor(user.sessionsRevokedAt.getTime() / 1000)
-    ) {
+    // tokens issued up to that moment. `issuedAtMs` is exact; a token without
+    // it falls back to `iat` (whole seconds, rounded down), which refuses one
+    // issued in the same second rather than letting it through.
+    const issuedAt =
+      typeof payload.issuedAtMs === 'number'
+        ? payload.issuedAtMs
+        : typeof payload.iat === 'number'
+          ? payload.iat * 1000
+          : 0;
+    if (user.sessionsRevokedAt && issuedAt <= user.sessionsRevokedAt.getTime()) {
       throw new UnauthorizedException('Phiên đăng nhập đã bị thu hồi, vui lòng đăng nhập lại');
     }
 
