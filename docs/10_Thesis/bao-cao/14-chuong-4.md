@@ -98,11 +98,7 @@ idOf(ref: string): string | undefined {
 
 Mỗi trang được tải lười (`React.lazy`) nên trình duyệt chỉ tải mã của trang đang mở. Mọi lời gọi API đi qua TanStack Query với khóa truy vấn theo tài nguyên; sau mỗi thao tác ghi, các khóa liên quan được làm mới để mọi màn hình đồng bộ. Hóa đơn đang chờ thanh toán tự làm mới mỗi 8 giây để hiện ngay khoản chuyển khoản vừa về.
 
-Toàn bộ chữ giao diện nằm trong tệp ngôn ngữ tiếng Việt và tiếng Anh; bản tiếng Anh được tách thành gói riêng, chỉ tải khi cần. Bước kiểm tra mã nguồn dò mọi khóa chữ được gọi, kể cả khóa ghép động từ hằng số, và báo lỗi nếu khóa thiếu ở một trong hai ngôn ngữ hoặc tham số chèn không khớp. Sơ đồ răng được vẽ bằng SVG theo đường cong hình chữ U, mỗi răng là một nút dùng được bằng bàn phím; thay đổi tình trạng răng tự lưu sau 1,5 giây và có hoàn tác.
-
-Thông báo lỗi cũng theo ngôn ngữ của người dùng ở cả hai đầu. Phía máy chủ, lớp kiểm tra dữ liệu đầu vào (`ValidationPipe`) trả về câu tiếng Việt có tên trường dễ hiểu (ví dụ "Họ và tên cần ít nhất 2 ký tự"); phía giao diện, thông báo kiểm tra của biểu mẫu hiện theo ngôn ngữ đang chọn. Mọi ngày giờ hiển thị theo múi giờ của phòng khám (UTC+7) bất kể máy người xem đặt ở đâu, kể cả trên các trang bệnh nhân mở từ đường dẫn trong tin nhắn.
-
-Giao diện có chế độ sáng và chế độ tối; các vùng bắt buộc giữ nền sáng như mã QR và logo không đổi màu. Trong hộp thoại dài, hàng nút Lưu/Hủy luôn nằm ở đáy hộp thoại khi biểu mẫu cuộn.
+Toàn bộ chữ giao diện nằm trong tệp ngôn ngữ tiếng Việt và tiếng Anh; bản tiếng Anh được tách thành gói riêng, chỉ tải khi cần. Sơ đồ răng được vẽ bằng SVG theo đường cong hình chữ U, mỗi răng là một nút dùng được bằng bàn phím; thay đổi tình trạng răng tự lưu sau 1,5 giây và có hoàn tác. Giao diện có chế độ sáng và tối; ngày giờ luôn hiển thị theo múi giờ của phòng khám.
 
 ## 4.5. Kết quả giao diện các chức năng
 
@@ -279,9 +275,7 @@ Bảng 4.3. Các bước kiểm tra trong quy trình tích hợp liên tục
 
 ### 4.6.2. Triển khai lên máy chủ ảo
 
-Môi trường thật gồm các container mô tả trong tệp Docker Compose (Hình 3.1). Script triển khai sao lưu cơ sở dữ liệu, lấy mã mới, đóng gói lại, chạy migration, khởi động lại máy chủ và giao diện, rồi kiểm tra máy chủ đã chạy đúng phiên bản vừa triển khai. Toàn bộ quá trình được thực hiện bằng một lệnh.
-
-Trang công khai cho bệnh nhân (giới thiệu, đặt lịch, đường dẫn tra cứu) chạy ở tên miền chính, còn trang quản trị chạy ở tên miền con `admin.`. Hai tên miền dùng chung một bản giao diện và một máy chủ ứng dụng. Nginx chuyển trang nhân viên mở nhầm ở tên miền chính sang tên miền con và ngược lại, đồng thời đánh dấu trang quản trị không cho máy tìm kiếm lập chỉ mục.
+Môi trường thật gồm các container mô tả trong tệp Docker Compose (Hình 3.1). Script triển khai sao lưu cơ sở dữ liệu, lấy mã mới, đóng gói lại, chạy migration, khởi động lại máy chủ và giao diện, rồi kiểm tra máy chủ đã chạy đúng phiên bản vừa triển khai. Toàn bộ quá trình được thực hiện bằng một lệnh. Trang cho bệnh nhân chạy ở tên miền chính, trang quản trị ở tên miền con `admin.`.
 
 Các khóa bí mật (khóa ký JWT, mật khẩu cơ sở dữ liệu, khóa dịch vụ AI, khóa webhook ngân hàng) chỉ nằm trong tệp biến môi trường trên máy chủ, không có trong mã nguồn.
 

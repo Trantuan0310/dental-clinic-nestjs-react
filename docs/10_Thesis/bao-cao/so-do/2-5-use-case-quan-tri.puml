@@ -2,18 +2,18 @@
 !include _kieu.iuml
 left to right direction
 actor "Quản trị viên" as QT
-usecase "Quản lý người dùng,\nvai trò, quyền" as a
-usecase "Quản lý dịch vụ,\nbảng giá" as b
-usecase "Quản lý bác sĩ, lịch làm,\nduyệt ca" as c
-usecase "Tính lương theo kỳ,\nduyệt, chi trả" as d
-usecase "Quản lý chi phí\nvận hành" as e
-usecase "Quản lý vật tư, kiểm kê" as f
-usecase "Xem dashboard,\nchỉ số vận hành" as g
-usecase "Xem báo cáo\ndoanh thu, công nợ" as h
-usecase "Xem nhật ký kiểm toán" as i
-usecase "Cấu hình tin nhắn,\nnội dung trang chủ" as j
-usecase "Hoàn tiền,\nhủy hóa đơn" as k
-usecase "Gộp hồ sơ\nbệnh nhân trùng" as l
+usecase "NS-01, QT-01\nQuản lý người dùng,\nvai trò, quyền" as a
+usecase "NS-01\nQuản lý dịch vụ,\nbảng giá" as b
+usecase "NS-02\nQuản lý bác sĩ, lịch làm,\nduyệt ca" as c
+usecase "NS-03\nTính lương theo kỳ,\nduyệt, chi trả" as d
+usecase "BC-02\nQuản lý chi phí\nvận hành" as e
+usecase "KH-01, KH-02\nQuản lý vật tư, kiểm kê" as f
+usecase "BC-01\nXem dashboard,\nchỉ số vận hành" as g
+usecase "BC-02\nXem báo cáo\ndoanh thu, công nợ" as h
+usecase "QT-01\nXem nhật ký kiểm toán" as i
+usecase "QT-01\nCấu hình tin nhắn,\nnội dung trang chủ" as j
+usecase "TT-04\nHoàn tiền,\nhủy hóa đơn" as k
+usecase "BN-03\nGộp hồ sơ\nbệnh nhân trùng" as l
 a -- QT
 b -- QT
 c -- QT

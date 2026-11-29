@@ -49,7 +49,7 @@ Ngoài ra, đồ án bổ sung một số chức năng làm tăng giá trị th�
 
 **Về không gian**, hệ thống được thiết kế cho một phòng khám nha khoa tư nhân có nhiều bác sĩ, nhiều ghế nha và một quầy lễ tân, truy cập qua trình duyệt trên máy tính và điện thoại.
 
-**Về thời gian**, đề tài được thực hiện trong thời gian làm đồ án tốt nghiệp năm học 2025–2026.
+**Về thời gian**, đề tài được thực hiện trong thời gian làm đồ án tốt nghiệp năm học 2026–2027.
 
 ## 5. Phương pháp nghiên cứu
 

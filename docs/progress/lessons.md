@@ -117,3 +117,4 @@ Cập nhật lần cuối: 08/11/2026 (sau các PR #87 đến #95).
 - Báo cáo: KHÔNG thêm dòng "Nguồn: …" dưới hình/bảng — người dùng đã yêu cầu bỏ (dù dàn ý ghi có); không đổi bố cục báo cáo khi không được yêu cầu.
 - Thời điểm thu hồi phiên phải so theo mili-giây: `iat` của JWT chỉ có giây, mã cấp cùng giây trước lệnh thu hồi sẽ lọt — thêm claim ms.
 - Nâng cấp NestJS 11 (Express 5): đường dẫn có `(.*)` phải đổi sang `{*name}` — chỉ hiện thành cảnh báo LegacyRouteConverter lúc khởi động, test không bắt được; luôn đọc log khởi động sau khi nâng cấp.
+- Sơ đồ nhiều bảng cho khổ A4: vẽ từng nhóm bằng dot rồi ghép lưới bằng Pillow — để dot tự xếp cả 71 bảng ra dải ngang 17.000 px, chữ quá nhỏ khi in.

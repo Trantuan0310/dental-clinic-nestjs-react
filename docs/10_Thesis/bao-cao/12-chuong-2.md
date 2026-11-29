@@ -152,7 +152,7 @@ Bảng 2.7. Yêu cầu chức năng các phân hệ quản lý
 | KH-01 | Quản lý danh mục vật tư, nhập kho, xuất kho, kiểm kê; lịch sử biến động. |
 | KH-02 | Cảnh báo vật tư dưới mức tối thiểu và gợi ý số lượng nhập. |
 | BC-01 | Dashboard: số lịch hẹn, doanh thu, thực thu, công nợ; chỉ số vận hành (tỷ lệ vắng mặt, tỷ lệ đặt lịch tiếp, tỷ lệ chấp nhận kế hoạch, thời gian chờ, hủy sát giờ, tỷ lệ thu) so với mục tiêu. |
-| BC-02 | Báo cáo doanh thu theo kỳ, theo bác sĩ, theo dịch vụ; tuổi nợ; công suất ghế theo giờ; hành trình bệnh nhân. |
+| BC-02 | Báo cáo doanh thu theo kỳ, theo bác sĩ, theo dịch vụ; chi phí vận hành và lợi nhuận; tuổi nợ; công suất ghế theo giờ; hành trình bệnh nhân. |
 | AI-01 | Trợ lý AI: soạn nháp ghi chú khám, tin nhắn cho khách, nhận xét báo cáo; trợ lý dạng chat tra cứu và đề xuất đặt, hủy, dời lịch có xác nhận. |
 | QT-01 | Quản lý vai trò và quyền; xem nhật ký kiểm toán; cấu hình kênh nhắn tin và nội dung trang chủ. |
 
@@ -179,7 +179,7 @@ Bảng 2.8. Yêu cầu phi chức năng
 
 Biểu đồ use case được vẽ theo quy ước của UML: tác nhân là hình người, mỗi use case là một hình elip, đường nối liền thể hiện tác nhân tham gia use case đó, còn mũi tên nét đứt kèm nhãn `<<include>>` cho biết một use case luôn gọi tới use case khác như một bước bắt buộc. Ngoài bốn tác nhân người dùng, biểu đồ còn hai tác nhân là hệ thống bên ngoài: dịch vụ theo dõi tài khoản ngân hàng SePay báo giao dịch về cho chức năng thanh toán, và cổng mô hình ngôn ngữ lớn phục vụ trợ lý AI.
 
-Hình 2.2 trình bày biểu đồ use case tổng quát với mười hai nhóm chức năng: quản lý bệnh nhân; quản lý lịch hẹn, tiếp nhận và hàng chờ; đặt lịch trực tuyến; khám, điều trị và sơ đồ răng; kế hoạch điều trị; hóa đơn và thanh toán; kho vật tư; nhân sự, ca làm và lương; báo cáo và bảng điều khiển; quản trị người dùng và phân quyền; tra cứu lịch sử khám; trợ lý AI. Các hình tiếp theo chi tiết hóa use case của từng tác nhân.
+Hình 2.2 trình bày biểu đồ use case tổng quát với mười hai nhóm chức năng: quản lý bệnh nhân; quản lý lịch hẹn, tiếp nhận và hàng chờ; đặt lịch trực tuyến; khám, điều trị và sơ đồ răng; kế hoạch điều trị; hóa đơn và thanh toán; kho vật tư; nhân sự, ca làm và lương; báo cáo và bảng điều khiển; quản trị người dùng và phân quyền; tra cứu lịch sử khám; trợ lý AI. Các hình tiếp theo chi tiết hóa use case của từng tác nhân. Mỗi use case ghi kèm mã yêu cầu chức năng tương ứng ở Mục 2.3 (ví dụ LH-04), để đối chiếu với các bảng yêu cầu.
 
 ::: {custom-style="Ảnh"}
 ![](hinh/2-2-use-case-tong-quat.png){width=8.5cm}

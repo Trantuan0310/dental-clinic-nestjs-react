@@ -8,7 +8,7 @@ Chương này trình bày thiết kế của hệ thống GenSmile dựa trên c
 
 Hệ thống gồm bốn thành phần chạy trong các container trên một máy chủ ảo (Hình 3.1):
 
-- **Nginx** phục vụ giao diện React đã đóng gói và chuyển tiếp các yêu cầu `/api` tới máy chủ ứng dụng; bệnh nhân dùng tên miền chính, nhân viên dùng tên miền con `admin.`, cả hai qua HTTPS.
+- **Nginx** phục vụ giao diện React đã đóng gói và chuyển tiếp các yêu cầu `/api` tới máy chủ ứng dụng qua HTTPS.
 - **Ứng dụng NestJS** cung cấp REST API, chạy các tác vụ định kỳ (gửi nhắc lịch, nhắc tái khám, đánh dấu hóa đơn quá hạn) và giao tiếp với dịch vụ ngoài.
 - **PostgreSQL 16** lưu toàn bộ dữ liệu.
 - **Migrate** là container chạy một lần khi phát hành phiên bản mới, áp dụng các migration còn thiếu trước khi ứng dụng khởi động.
@@ -59,7 +59,17 @@ Bảng 3.1. Các module nghiệp vụ của máy chủ ứng dụng
 
 ### 3.2.1. Nguyên tắc thiết kế
 
-Cơ sở dữ liệu PostgreSQL [@postgres] gồm 71 bảng và 44 kiểu liệt kê, được xây dựng qua 54 lần migration của Prisma [@prisma]. Các nguyên tắc chung:
+Cơ sở dữ liệu PostgreSQL [@postgres] gồm 71 bảng và 44 kiểu liệt kê, được xây dựng qua 54 lần migration của Prisma [@prisma]. Hình 3.2 là lược đồ toàn bộ các bảng, chia thành chín nhóm nghiệp vụ; đường nối thể hiện khóa ngoại giữa các bảng trong cùng nhóm, quan hệ giữa các nhóm được trình bày ở các sơ đồ thực thể liên kết của Mục 3.2.2.
+
+::: {custom-style="Ảnh"}
+![](hinh/3-0-luoc-do-csdl.png){width=16cm}
+:::
+
+::: {custom-style="hình"}
+Hình 3.2. Lược đồ cơ sở dữ liệu của hệ thống (71 bảng)
+:::
+
+Các nguyên tắc chung:
 
 - **Khóa chính UUID phiên bản 7**: không đoán được (an toàn khi xuất hiện trong đường dẫn), tăng dần theo thời gian nên chèn và đánh chỉ mục hiệu quả. Các mã con người đọc (mã bệnh nhân `PAT-2026-00461`, mã hóa đơn `INV-2026-000123`) được sinh riêng từ sequence.
 - **Xóa mềm** bằng cột `deleted_at` cho dữ liệu nghiệp vụ, giữ lịch sử và cho phép khôi phục; các truy vấn mặc định bỏ qua bản ghi đã xóa.
@@ -78,12 +88,12 @@ Do số bảng lớn, sơ đồ thực thể liên kết được chia theo mi�
 :::
 
 ::: {custom-style="hình"}
-Hình 3.2. Sơ đồ thực thể liên kết nhóm bệnh nhân, lịch hẹn và tiếp nhận
+Hình 3.3. Sơ đồ thực thể liên kết nhóm bệnh nhân, lịch hẹn và tiếp nhận
 :::
 
-Nhóm bệnh nhân và lịch hẹn (Hình 3.2) xoay quanh bảng `appointments`: mỗi lịch hẹn thuộc một bệnh nhân và một bác sĩ (bảng `users`), có thể gồm nhiều dịch vụ (`appointment_services`, lưu lại giá tại thời điểm đặt). Yêu cầu đặt lịch trực tuyến được lưu riêng trong `booking_requests` cho đến khi lễ tân duyệt. Hàng chờ (`queue_entries`), lịch làm việc (`working_schedules`), danh sách chờ (`waitlist_entries`) và nhắc tái khám (`recalls`) đều tham chiếu tới bệnh nhân hoặc lịch hẹn. Hai bảng `appointment_links` và `patient_history_links` lưu các liên kết công khai gửi cho bệnh nhân; chỉ giá trị băm SHA-256 của mã bí mật được lưu.
+Nhóm bệnh nhân và lịch hẹn (Hình 3.3) xoay quanh bảng `appointments`: mỗi lịch hẹn thuộc một bệnh nhân và một bác sĩ (bảng `users`), có thể gồm nhiều dịch vụ (`appointment_services`, lưu lại giá tại thời điểm đặt). Yêu cầu đặt lịch trực tuyến được lưu riêng trong `booking_requests` cho đến khi lễ tân duyệt. Hàng chờ (`queue_entries`), lịch làm việc (`working_schedules`), danh sách chờ (`waitlist_entries`) và nhắc tái khám (`recalls`) đều tham chiếu tới bệnh nhân hoặc lịch hẹn. Hai bảng `appointment_links` và `patient_history_links` lưu các liên kết công khai gửi cho bệnh nhân; chỉ giá trị băm SHA-256 của mã bí mật được lưu.
 
-Nhóm phiên khám (Hình 3.3) có bảng trung tâm `encounters`, quan hệ một – một với lịch hẹn. Mỗi phiên khám có một ghi chú lâm sàng (kèm các ghi bổ sung sau khi khóa), tối đa một đơn thuốc và một bản chụp sơ đồ răng (`dental_chart_snapshots`).
+Nhóm phiên khám (Hình 3.4) có bảng trung tâm `encounters`, quan hệ một – một với lịch hẹn. Mỗi phiên khám có một ghi chú lâm sàng (kèm các ghi bổ sung sau khi khóa), tối đa một đơn thuốc và một bản chụp sơ đồ răng (`dental_chart_snapshots`).
 
 Thiết kế **mỗi phiên khám một bản chụp sơ đồ răng** (thay vì một sơ đồ duy nhất bị ghi đè) là quyết định quan trọng: tình trạng răng tại từng thời điểm được giữ nguyên, nhờ đó có thể xem lịch sử một chiếc răng qua các lần khám, đáp ứng yêu cầu không ghi đè hồ sơ [@tt46]. Sơ đồ hiện tại của bệnh nhân là bản chụp của phiên khám gần nhất không bị hủy.
 
@@ -92,7 +102,7 @@ Thiết kế **mỗi phiên khám một bản chụp sơ đồ răng** (thay vì
 :::
 
 ::: {custom-style="hình"}
-Hình 3.3. Sơ đồ thực thể liên kết nhóm phiên khám, ghi chú lâm sàng và đơn thuốc
+Hình 3.4. Sơ đồ thực thể liên kết nhóm phiên khám, ghi chú lâm sàng và đơn thuốc
 :::
 
 Nhóm điều trị và kế hoạch: mỗi phiên khám có nhiều dòng điều trị (`treatments`, có cột `tooth_numbers` kiểu JSONB). Vật tư dùng cho mỗi điều trị được ghi trong `treatment_inventory_usages` để trừ kho khi đóng phiên. Kế hoạch điều trị (`treatment_plans`, `treatment_plan_items`) gắn với bệnh nhân; mỗi dòng kế hoạch được đánh dấu đã làm khi có điều trị tương ứng trong một phiên khám đã đóng.
@@ -102,19 +112,19 @@ Nhóm điều trị và kế hoạch: mỗi phiên khám có nhiều dòng đi�
 :::
 
 ::: {custom-style="hình"}
-Hình 3.4. Sơ đồ thực thể liên kết nhóm hóa đơn và thanh toán
+Hình 3.5. Sơ đồ thực thể liên kết nhóm hóa đơn và thanh toán
 :::
 
-Nhóm hóa đơn (Hình 3.4): mỗi hóa đơn lập từ một phiên khám, gồm các dòng (`invoice_items`) sao chép từ điều trị; thanh toán (`payments`) có khóa `request_key` duy nhất theo hóa đơn để một lần bấm hai lần hoặc một giao dịch ngân hàng báo hai lần cũng chỉ ghi một khoản. Hóa đơn lưu sẵn các tổng đã thu, đã hoàn, đã điều chỉnh và số còn nợ để báo cáo nhanh. Giao dịch ngân hàng (`bank_transactions`) lưu toàn bộ dữ liệu ngân hàng gửi về cùng kết quả đối soát.
+Nhóm hóa đơn (Hình 3.5): mỗi hóa đơn lập từ một phiên khám, gồm các dòng (`invoice_items`) sao chép từ điều trị; thanh toán (`payments`) có khóa `request_key` duy nhất theo hóa đơn để một lần bấm hai lần hoặc một giao dịch ngân hàng báo hai lần cũng chỉ ghi một khoản. Hóa đơn lưu sẵn các tổng đã thu, đã hoàn, đã điều chỉnh và số còn nợ để báo cáo nhanh. Giao dịch ngân hàng (`bank_transactions`) lưu toàn bộ dữ liệu ngân hàng gửi về cùng kết quả đối soát.
 
-Nhóm người dùng và phân quyền (Hình 3.5) theo mô hình RBAC [@rbac]: người dùng – vai trò – quyền với hai bảng nối `user_roles`, `role_permissions`. Nhật ký kiểm toán (`audit_logs`) ghi người thực hiện, hành động, đối tượng và dữ liệu kèm theo của mọi thao tác nhạy cảm.
+Nhóm người dùng và phân quyền (Hình 3.6) theo mô hình RBAC [@rbac]: người dùng – vai trò – quyền với hai bảng nối `user_roles`, `role_permissions`. Nhật ký kiểm toán (`audit_logs`) ghi người thực hiện, hành động, đối tượng và dữ liệu kèm theo của mọi thao tác nhạy cảm.
 
 ::: {custom-style="Ảnh"}
 ![](hinh/3-5-erd-nguoi-dung-phan-quyen.png){width=13cm}
 :::
 
 ::: {custom-style="hình"}
-Hình 3.5. Sơ đồ thực thể liên kết nhóm người dùng, phân quyền và nhật ký
+Hình 3.6. Sơ đồ thực thể liên kết nhóm người dùng, phân quyền và nhật ký
 :::
 
 Nhóm nhân sự, lương và kho: thông tin nhân sự (`employees`, `dentist_profiles`) tách khỏi tài khoản đăng nhập; hồ sơ bác sĩ có thêm các trường công khai (năm bắt đầu hành nghề, chức vụ, quá trình đào tạo, công tác, giải thưởng). Bảng `dentist_reviews` lưu đánh giá của bệnh nhân, mỗi phiên khám tối đa một đánh giá (khóa duy nhất trên `encounter_id`). Ca làm việc được đăng ký và duyệt trong `shift_registrations`; kỳ lương (`payroll_periods`) gồm các dòng lương của từng người. Kho gồm danh mục, vật tư và biến động kho (`stock_movements`) ghi lại số lượng trước và sau mỗi lần nhập, xuất, kiểm kê.
@@ -125,14 +135,14 @@ Mục này đặc tả các chức năng tiêu biểu theo mẫu: tên chức n�
 
 ### 3.3.1. Quản lý lịch hẹn và trạng thái lịch hẹn
 
-Vòng đời một lịch hẹn được mô hình hóa bằng biểu đồ trạng thái ở Hình 3.6. Các chuyển trạng thái đều kiểm tra quyền và điều kiện thời gian: chỉ check-in được trong ngày hẹn; chỉ đánh dấu vắng mặt khi đã qua giờ hẹn; hoàn tác check-in chỉ được trước khi bác sĩ mở phiên khám. Lịch đã check-in không hủy được: khách rời đi trước khi khám được ghi là "đã về" và có thể hoàn tác trong ngày. Khách đã bị đánh vắng mặt nhưng đến muộn vẫn được check-in nếu lễ tân ghi lý do, còn trong ngày hẹn và giờ đó chưa bị lịch khác chiếm. Sau giờ hẹn, lịch chỉ được hủy dưới dạng "phòng khám hủy" (bác sĩ vắng, đóng cửa) kèm lý do; bác sĩ chỉ tự hủy được lịch của mình trước giờ hẹn ít nhất 24 giờ. Mọi thay đổi được ghi vào bảng lịch sử lịch hẹn.
+Vòng đời một lịch hẹn được mô hình hóa bằng biểu đồ trạng thái ở Hình 3.7. Các chuyển trạng thái đều kiểm tra quyền và điều kiện thời gian: chỉ check-in được trong ngày hẹn; chỉ đánh dấu vắng mặt khi đã qua giờ hẹn; hoàn tác check-in chỉ được trước khi bác sĩ mở phiên khám. Lịch đã check-in không hủy được: khách rời đi trước khi khám được ghi là "đã về" và có thể hoàn tác trong ngày. Khách đã bị đánh vắng mặt nhưng đến muộn vẫn được check-in nếu lễ tân ghi lý do, còn trong ngày hẹn và giờ đó chưa bị lịch khác chiếm. Sau giờ hẹn, lịch chỉ được hủy dưới dạng "phòng khám hủy" (bác sĩ vắng, đóng cửa) kèm lý do; bác sĩ chỉ tự hủy được lịch của mình trước giờ hẹn ít nhất 24 giờ. Mọi thay đổi được ghi vào bảng lịch sử lịch hẹn.
 
 ::: {custom-style="Ảnh"}
 ![](hinh/3-6-trang-thai-lich-hen.png){width=14cm}
 :::
 
 ::: {custom-style="hình"}
-Hình 3.6. Biểu đồ trạng thái của lịch hẹn
+Hình 3.7. Biểu đồ trạng thái của lịch hẹn
 :::
 
 Đặc tả chi tiết chức năng đặt lịch hẹn được trình bày ở Bảng 3.2.
@@ -152,38 +162,38 @@ Bảng 3.2. Đặc tả chức năng Đặt lịch hẹn
 
 Việc chống đặt trùng giờ được bảo đảm ở máy chủ, không chỉ ở giao diện: hai lễ tân cùng đặt một khung giờ ở hai máy khác nhau, giao dịch thứ hai phải chờ khóa của giao dịch thứ nhất, rồi kiểm tra lại và bị từ chối.
 
-Hình 3.7 mô tả chi tiết luồng lễ tân đặt lịch hẹn, trong đó có tình huống hai lễ tân cùng đặt một bác sĩ vào cùng một giờ. Yêu cầu đi qua ba lớp kiểm tra: `PermissionsGuard` kiểm tra quyền `appointment.create`, lớp DTO kiểm tra dữ liệu đầu vào, rồi service thực hiện toàn bộ việc kiểm tra và ghi trong một giao dịch có khóa tư vấn. Giao dịch đến sau phải chờ giao dịch trước kết thúc, nên lần kiểm tra trùng của nó luôn thấy lịch vừa được ghi.
+Hình 3.8 mô tả chi tiết luồng lễ tân đặt lịch hẹn, trong đó có tình huống hai lễ tân cùng đặt một bác sĩ vào cùng một giờ. Yêu cầu đi qua ba lớp kiểm tra: `PermissionsGuard` kiểm tra quyền `appointment.create`, lớp DTO kiểm tra dữ liệu đầu vào, rồi service thực hiện toàn bộ việc kiểm tra và ghi trong một giao dịch có khóa tư vấn. Giao dịch đến sau phải chờ giao dịch trước kết thúc, nên lần kiểm tra trùng của nó luôn thấy lịch vừa được ghi.
 
 ::: {custom-style="Ảnh"}
 ![](hinh/3-16-tuan-tu-dat-lich-le-tan.png){width=15cm}
 :::
 
 ::: {custom-style="hình"}
-Hình 3.7. Biểu đồ tuần tự lễ tân đặt lịch hẹn khi có hai yêu cầu cùng lúc
+Hình 3.8. Biểu đồ tuần tự lễ tân đặt lịch hẹn khi có hai yêu cầu cùng lúc
 :::
 
-Khi khách đến, lễ tân check-in và hệ thống đưa khách vào hàng chờ của bác sĩ (Hình 3.8). Check-in chỉ được thực hiện trong khung từ 15 phút trước đến 30 phút sau giờ hẹn; ngoài khung này phải có lý do ghi đè và phải trong ngày hẹn. Thứ tự hàng chờ không đơn thuần theo giờ đến: khách đến đúng giờ được xếp theo giờ hẹn, khách trễ quá 15 phút được xếp như thể đến muộn thêm 15 phút, khách vãng lai chờ sau khách có hẹn tối đa khoảng 45 phút, còn ca cấp cứu luôn được đưa lên đầu. Cách xếp này được viết thành một hàm thuần và kiểm thử bằng bảng quyết định.
+Khi khách đến, lễ tân check-in và hệ thống đưa khách vào hàng chờ của bác sĩ (Hình 3.9). Check-in chỉ được thực hiện trong khung từ 15 phút trước đến 30 phút sau giờ hẹn; ngoài khung này phải có lý do ghi đè và phải trong ngày hẹn. Thứ tự hàng chờ không đơn thuần theo giờ đến: khách đến đúng giờ được xếp theo giờ hẹn, khách trễ quá 15 phút được xếp như thể đến muộn thêm 15 phút, khách vãng lai chờ sau khách có hẹn tối đa khoảng 45 phút, còn ca cấp cứu luôn được đưa lên đầu. Cách xếp này được viết thành một hàm thuần và kiểm thử bằng bảng quyết định.
 
 ::: {custom-style="Ảnh"}
 ![](hinh/3-17-hoat-dong-tiep-nhan.png){width=15cm}
 :::
 
 ::: {custom-style="hình"}
-Hình 3.8. Biểu đồ hoạt động tiếp nhận và hàng chờ
+Hình 3.9. Biểu đồ hoạt động tiếp nhận và hàng chờ
 :::
 
 Khi một lịch hẹn bị hủy hoặc khách vắng mặt, giờ trống đó có thể dành cho bệnh nhân trong danh sách chờ. Mỗi yêu cầu chờ ghi dịch vụ, bác sĩ mong muốn (hoặc bất kỳ), khoảng ngày và buổi. Cứ hai phút, hệ thống tìm các giờ vừa trống, tính phần còn lại và chỉ giữ những dịch vụ mà bác sĩ đó làm được trong khoảng thời gian ấy; nếu có yêu cầu phù hợp, lễ tân nhận thông báo để liên hệ khách. Khi đặt lịch từ yêu cầu chờ, điều kiện khớp được kiểm tra lại trong cùng giao dịch tạo lịch, nên hai lễ tân không thể cùng xếp một yêu cầu vào hai giờ khác nhau.
 
 ### 3.3.2. Đặt lịch trực tuyến
 
-Bệnh nhân đặt lịch không cần tài khoản (Hình 3.9). Yêu cầu đặt lịch không trở thành lịch hẹn ngay mà chờ lễ tân duyệt, để phòng khám kiểm soát được những lịch phức tạp và tránh lịch giả; lễ tân có thể đề xuất giờ khác. Khách đồng ý hoặc từ chối (kèm lời nhắn) qua trang tra cứu; khi khách đồng ý, hệ thống kiểm tra lại giờ đó còn dùng được rồi báo lễ tân xác nhận lần cuối để tạo lịch hẹn, còn khi khách từ chối, yêu cầu quay về chờ duyệt. Yêu cầu không được xử lý kịp sẽ tự hết hạn.
+Bệnh nhân đặt lịch không cần tài khoản (Hình 3.10). Yêu cầu đặt lịch không trở thành lịch hẹn ngay mà chờ lễ tân duyệt, để phòng khám kiểm soát được những lịch phức tạp và tránh lịch giả; lễ tân có thể đề xuất giờ khác. Khách đồng ý hoặc từ chối (kèm lời nhắn) qua trang tra cứu; khi khách đồng ý, hệ thống kiểm tra lại giờ đó còn dùng được rồi báo lễ tân xác nhận lần cuối để tạo lịch hẹn, còn khi khách từ chối, yêu cầu quay về chờ duyệt. Yêu cầu không được xử lý kịp sẽ tự hết hạn.
 
 ::: {custom-style="Ảnh"}
 ![](hinh/3-9-tuan-tu-dat-lich-online.png){width=15cm}
 :::
 
 ::: {custom-style="hình"}
-Hình 3.9. Biểu đồ tuần tự đặt lịch trực tuyến
+Hình 3.10. Biểu đồ tuần tự đặt lịch trực tuyến
 :::
 
 Trang đặt lịch được chia thành bốn bước theo cách người bệnh ra quyết định: chọn dịch vụ trước, rồi chọn bác sĩ, giờ khám và cuối cùng mới nhập thông tin cá nhân. Ở bước dịch vụ, danh mục được chia theo nhóm (ví dụ khám và chẩn đoán, dự phòng và nha chu, nội nha, phục hình, thẩm mỹ), có ô tìm kiếm không phân biệt dấu và hiện giá tham khảo cùng thời lượng của từng dịch vụ, để khách biết trước khoảng chi phí. Bước bác sĩ chỉ liệt kê những bác sĩ thực hiện được dịch vụ đã chọn; mỗi bác sĩ hiện số năm kinh nghiệm (tính từ năm bắt đầu hành nghề), chức vụ, điểm đánh giá trung bình và số lượt đánh giá; khách có thể mở hồ sơ đầy đủ gồm quá trình đào tạo, quá trình công tác, giải thưởng và các nhận xét gần nhất. Các trường bắt buộc được đánh dấu sao đỏ và mỗi ô nhập có ví dụ gợi ý.
@@ -207,28 +217,28 @@ Bảng 3.3. Đặc tả chức năng Khám và ghi điều trị theo răng
 | Luồng thay thế, ngoại lệ | Sửa giá khác bảng giá: cần quyền `treatment.price_override` và lý do, ghi nhật ký. Thuốc trùng dị ứng: hiện cảnh báo bắt buộc, phải nhập lý do nếu vẫn giữ. Không đủ tồn kho khi đóng: báo lỗi, giữ phiên mở. Mở nhầm phiên: hủy khi chưa có điều trị. |
 | Hậu điều kiện | Phiên khám COMPLETED, hồ sơ khóa (chỉ được ghi bổ sung); tồn kho giảm; có hóa đơn nháp; ca khám được ghi vào bảng lương của bác sĩ (hoa hồng tính khi hóa đơn được phát hành); các dòng kế hoạch điều trị tương ứng được đánh dấu đã làm |
 
-Hình 3.10 trình bày tuần tự xử lý, trong đó việc đóng phiên khám là một giao dịch duy nhất (trừ kho, ghi biến động kho, khóa hồ sơ). Các việc phụ (lập hóa đơn nháp, ghi ca khám cho bảng lương) được thực hiện qua sự kiện, nên module hồ sơ khám không cần biết về hóa đơn hay lương.
+Hình 3.11 trình bày tuần tự xử lý, trong đó việc đóng phiên khám là một giao dịch duy nhất (trừ kho, ghi biến động kho, khóa hồ sơ). Các việc phụ (lập hóa đơn nháp, ghi ca khám cho bảng lương) được thực hiện qua sự kiện, nên module hồ sơ khám không cần biết về hóa đơn hay lương.
 
 ::: {custom-style="Ảnh"}
 ![](hinh/3-10-tuan-tu-kham-dong-phien.png){width=15cm}
 :::
 
 ::: {custom-style="hình"}
-Hình 3.10. Biểu đồ tuần tự khám, ghi điều trị theo răng và đóng phiên khám
+Hình 3.11. Biểu đồ tuần tự khám, ghi điều trị theo răng và đóng phiên khám
 :::
 
 Lịch sử điều trị theo răng được thiết kế thành một API riêng `GET /patients/:id/teeth/:fdi/history`: máy chủ lọc ngay trong cơ sở dữ liệu các điều trị có chứa số răng cần xem (toán tử chứa của JSONB) và chỉ lấy mục sơ đồ của răng đó, thay vì để trình duyệt tải toàn bộ các phiên khám rồi tự lọc. Hiệu quả của thiết kế này được đo ở Chương 5.
 
 Phiên khám có ba trạng thái: đang khám, đã đóng và đã hủy (chỉ hủy được phiên mở nhầm, chưa có điều trị và đơn thuốc). Phiên đã đóng bị khóa, chỉ thêm được ghi bổ sung; muốn mở lại phải có quyền riêng, ghi lý do và hóa đơn của phiên chưa được phát hành.
 
-Hình 3.11 trình bày chi tiết luồng xem lịch sử và thêm điều trị cho một răng. Lớp phân quyền thứ hai nằm ở service: bác sĩ chỉ có quyền xem hồ sơ của mình sẽ nhận lỗi "không tìm thấy bệnh nhân" nếu không có quan hệ khám chữa với bệnh nhân đó. Mỗi lần xem lịch sử răng đều được ghi nhật ký kiểm toán.
+Hình 3.12 trình bày chi tiết luồng xem lịch sử và thêm điều trị cho một răng. Lớp phân quyền thứ hai nằm ở service: bác sĩ chỉ có quyền xem hồ sơ của mình sẽ nhận lỗi "không tìm thấy bệnh nhân" nếu không có quan hệ khám chữa với bệnh nhân đó. Mỗi lần xem lịch sử răng đều được ghi nhật ký kiểm toán.
 
 ::: {custom-style="Ảnh"}
 ![](hinh/3-18-tuan-tu-lich-su-rang.png){width=15cm}
 :::
 
 ::: {custom-style="hình"}
-Hình 3.11. Biểu đồ tuần tự xem lịch sử và thêm điều trị cho một răng
+Hình 3.12. Biểu đồ tuần tự xem lịch sử và thêm điều trị cho một răng
 :::
 
 Đóng phiên khám là thao tác có nhiều hệ quả nhất của bác sĩ. Trước khi ghi bất cứ thứ gì, hệ thống yêu cầu phiên khám đã có lý do khám hoặc chẩn đoán, và sàng lọc lại đơn thuốc với danh sách dị ứng hiện tại: một dị ứng vừa được bổ sung sau khi kê đơn vẫn bị phát hiện, bác sĩ phải sửa đơn hoặc ghi lý do vượt cảnh báo (lý do này được lưu vào nhật ký kiểm toán). Việc trừ kho nằm trong cùng giao dịch với việc đóng phiên khám, bằng câu lệnh cập nhật có điều kiện "tồn kho đủ", nên chỉ cần một vật tư không đủ là toàn bộ thay đổi được hoàn tác và phiên khám vẫn mở. Cùng giao dịch đó cũng tạo các lần nhắc tái khám cho những dịch vụ có chu kỳ. Sau khi giao dịch thành công, sự kiện `encounter.closed` được phát cho ba module độc lập: hóa đơn, lương và AI.
@@ -239,17 +249,17 @@ Kế hoạch điều trị gồm nhiều dòng, mỗi dòng là một thủ thu�
 
 ### 3.3.5. Hóa đơn và thanh toán qua VietQR
 
-Hóa đơn đi qua các trạng thái ở Hình 3.12; mã QR trên hóa đơn theo chuẩn VietQR [@vietqr]. Khoản thanh toán có thể đến từ ba nguồn: lễ tân ghi tiền mặt, lễ tân ghi chuyển khoản, hoặc hệ thống tự ghi khi ngân hàng báo tiền về. Trạng thái không được đặt tay mà luôn tính lại từ số đã thu, đã hoàn và đã điều chỉnh so với tổng tiền; vì vậy khi một phiếu thu ghi nhầm bị hủy, hóa đơn tự lùi về "thu một phần" hoặc "đã phát hành". Hóa đơn chỉ hủy được khi không còn khoản thu nào hiệu lực, để tiền không thể "biến mất" khỏi sổ sách; hóa đơn đã hủy có thể được lập lại thành bản nháp mới từ cùng phiên khám.
+Hóa đơn đi qua các trạng thái ở Hình 3.13; mã QR trên hóa đơn theo chuẩn VietQR [@vietqr]. Khoản thanh toán có thể đến từ ba nguồn: lễ tân ghi tiền mặt, lễ tân ghi chuyển khoản, hoặc hệ thống tự ghi khi ngân hàng báo tiền về. Trạng thái không được đặt tay mà luôn tính lại từ số đã thu, đã hoàn và đã điều chỉnh so với tổng tiền; vì vậy khi một phiếu thu ghi nhầm bị hủy, hóa đơn tự lùi về "thu một phần" hoặc "đã phát hành". Hóa đơn chỉ hủy được khi không còn khoản thu nào hiệu lực, để tiền không thể "biến mất" khỏi sổ sách; hóa đơn đã hủy có thể được lập lại thành bản nháp mới từ cùng phiên khám.
 
 ::: {custom-style="Ảnh"}
 ![](hinh/3-8-trang-thai-hoa-don.png){width=12cm}
 :::
 
 ::: {custom-style="hình"}
-Hình 3.12. Biểu đồ trạng thái của hóa đơn
+Hình 3.13. Biểu đồ trạng thái của hóa đơn
 :::
 
-Bảng 3.4 đặc tả cách hệ thống tự ghi nhận khoản chuyển khoản; trình tự xử lý giữa khách, ngân hàng và hệ thống được thể hiện ở Hình 3.13.
+Bảng 3.4 đặc tả cách hệ thống tự ghi nhận khoản chuyển khoản; trình tự xử lý giữa khách, ngân hàng và hệ thống được thể hiện ở Hình 3.14.
 
 ::: {custom-style="bảng"}
 Bảng 3.4. Đặc tả chức năng Tự đối soát chuyển khoản
@@ -269,7 +279,7 @@ Bảng 3.4. Đặc tả chức năng Tự đối soát chuyển khoản
 :::
 
 ::: {custom-style="hình"}
-Hình 3.13. Biểu đồ tuần tự thanh toán VietQR và tự đối soát
+Hình 3.14. Biểu đồ tuần tự thanh toán VietQR và tự đối soát
 :::
 
 Khi ngân hàng báo một giao dịch, nguyên tắc là chỉ tự ghi khi chắc chắn: có mã hóa đơn, hóa đơn tồn tại, đang còn nợ, số tiền không vượt quá số nợ và đã cấu hình tài khoản hệ thống đứng tên ghi nhận; mọi trường hợp khác, kể cả khi bước ghi thanh toán bị lỗi, đều được lưu lại với lý do cụ thể để lễ tân xử lý, không đoán bừa.
@@ -278,21 +288,21 @@ Khi ngân hàng báo một giao dịch, nguyên tắc là chỉ tự ghi khi ch�
 
 Hai tác vụ định kỳ độc lập, một cho email (đầu mỗi giờ) và một cho SMS (phút 20 mỗi giờ), cùng quét các lịch hẹn trong vòng 24 giờ tới (chậm nhất 30 phút trước giờ hẹn) chưa được nhắc. Email kèm liên kết xác nhận, dời, hủy lịch; nếu bật SMS, khách nhận thêm một tin nhắn nhắc ngắn qua điện thoại. Tách hai tác vụ giúp một kênh lỗi (ví dụ máy chủ email không phản hồi) không làm khách mất tin nhắn ở kênh kia. Mỗi tin SMS có khóa chống trùng và mỗi lịch hẹn lưu thời điểm đã gửi email, nên khi tác vụ chạy lại hoặc chạy trên nhiều máy, khách không nhận hai tin. Tin SMS lỗi được thử lại tối đa ba lần. Nhắc tái khám qua SMS hoạt động tương tự nhưng chạy mỗi ngày một lần lúc 9 giờ 15, dựa trên ngày đến hạn tính từ lần điều trị gần nhất.
 
-Hình 3.14 mô tả một lần chạy của tác vụ nhắc lịch. Ngoài khung thời gian nêu trên, tác vụ không gửi tin trong giờ yên lặng từ 21 giờ đến 7 giờ và bỏ qua những lịch hẹn được đặt quá sát giờ (dưới 2 giờ), vì khách vừa đặt thì không cần nhắc.
+Hình 3.15 mô tả một lần chạy của tác vụ nhắc lịch. Ngoài khung thời gian nêu trên, tác vụ không gửi tin trong giờ yên lặng từ 21 giờ đến 7 giờ và bỏ qua những lịch hẹn được đặt quá sát giờ (dưới 2 giờ), vì khách vừa đặt thì không cần nhắc.
 
 ::: {custom-style="Ảnh"}
 ![](hinh/3-21-hoat-dong-nhac-lich.png){width=11cm}
 :::
 
 ::: {custom-style="hình"}
-Hình 3.14. Biểu đồ hoạt động gửi nhắc lịch tự động
+Hình 3.15. Biểu đồ hoạt động gửi nhắc lịch tự động
 :::
 
 Nhắc tái khám là một đối tượng riêng. Lần nhắc được tạo tự động khi đóng phiên khám có dịch vụ được cấu hình chu kỳ nhắc; lễ tân gọi cho khách đến hạn và ghi lại kết quả từng lần gọi. Khi khách quay lại khám cùng dịch vụ, lần nhắc tự đóng, kể cả khi khách tự đến mà không qua cuộc gọi nào.
 
 ### 3.3.7. Bệnh nhân tra cứu lịch sử khám
 
-Chức năng này hướng tới mục tiêu "tra cứu lịch sử khám dễ dàng" mà không yêu cầu bệnh nhân tạo tài khoản. Thách thức là bảo vệ dữ liệu sức khỏe, loại dữ liệu cá nhân nhạy cảm [@nd13]: biết số điện thoại của một người không được phép đủ để xem hồ sơ của họ. Thiết kế (Hình 3.15) giải quyết bằng ba nguyên tắc:
+Chức năng này hướng tới mục tiêu "tra cứu lịch sử khám dễ dàng" mà không yêu cầu bệnh nhân tạo tài khoản. Thách thức là bảo vệ dữ liệu sức khỏe, loại dữ liệu cá nhân nhạy cảm [@nd13]: biết số điện thoại của một người không được phép đủ để xem hồ sơ của họ. Thiết kế (Hình 3.16) giải quyết bằng ba nguyên tắc:
 
 - Đường dẫn chứa mã ngẫu nhiên 256 bit, hết hạn sau 7 ngày; cơ sở dữ liệu chỉ lưu SHA-256 của mã, nên kể cả khi lộ dữ liệu cũng không dựng lại được đường dẫn.
 - Khi bệnh nhân tự xin đường dẫn bằng số điện thoại, đường dẫn chỉ được gửi tới email và số điện thoại đã có trong hồ sơ, không hiện trên màn hình; màn hình luôn trả một câu giống nhau để không dò được ai là bệnh nhân. Số điện thoại phải là của chính bệnh nhân; số người giám hộ chỉ được chấp nhận với trẻ em chưa có số riêng.
@@ -303,7 +313,7 @@ Chức năng này hướng tới mục tiêu "tra cứu lịch sử khám dễ d
 :::
 
 ::: {custom-style="hình"}
-Hình 3.15. Biểu đồ tuần tự bệnh nhân tra cứu lịch sử khám
+Hình 3.16. Biểu đồ tuần tự bệnh nhân tra cứu lịch sử khám
 :::
 
 ### 3.3.8. Nhân sự, ca làm việc và tính lương
@@ -343,14 +353,14 @@ Dữ liệu thô của kỳ hiện tại và kỳ trước được lấy từ c
 
 ### 3.3.11. Trợ lý AI
 
-Trợ lý AI dạng chat cho nhân viên được thiết kế theo vòng lặp gọi công cụ [@react_agent]: mô hình nhận câu hỏi và danh sách công cụ được phép (chỉ những công cụ người dùng có quyền), mỗi lượt trả về một JSON hoặc là yêu cầu gọi công cụ, hoặc là câu trả lời; tối đa bốn lần gọi công cụ cho một câu hỏi (Hình 3.16). Có hai nhóm công cụ: nhóm tra cứu (tìm bệnh nhân, giờ trống, điều trị chờ đặt lịch, hóa đơn chưa trả, lịch hẹn theo ngày, ca làm việc, hàng chờ, số liệu tổng) và nhóm đề xuất (đặt, hủy, dời lịch). Nhóm đề xuất chỉ tạo thẻ xác nhận; hành động chỉ được thực hiện khi người dùng bấm xác nhận, qua đúng service và quyền như thao tác tay, và được ghi nhật ký riêng.
+Trợ lý AI dạng chat cho nhân viên được thiết kế theo vòng lặp gọi công cụ [@react_agent]: mô hình nhận câu hỏi và danh sách công cụ được phép (chỉ những công cụ người dùng có quyền), mỗi lượt trả về một JSON hoặc là yêu cầu gọi công cụ, hoặc là câu trả lời; tối đa bốn lần gọi công cụ cho một câu hỏi (Hình 3.17). Có hai nhóm công cụ: nhóm tra cứu (tìm bệnh nhân, giờ trống, điều trị chờ đặt lịch, hóa đơn chưa trả, lịch hẹn theo ngày, ca làm việc, hàng chờ, số liệu tổng) và nhóm đề xuất (đặt, hủy, dời lịch). Nhóm đề xuất chỉ tạo thẻ xác nhận; hành động chỉ được thực hiện khi người dùng bấm xác nhận, qua đúng service và quyền như thao tác tay, và được ghi nhật ký riêng.
 
 ::: {custom-style="Ảnh"}
 ![](hinh/3-13-tuan-tu-tro-ly-ai.png){width=15cm}
 :::
 
 ::: {custom-style="hình"}
-Hình 3.16. Biểu đồ tuần tự trợ lý AI đề xuất đặt lịch
+Hình 3.17. Biểu đồ tuần tự trợ lý AI đề xuất đặt lịch
 :::
 
 Các biện pháp an toàn được tổng hợp trong Bảng 3.6, đối chiếu với các rủi ro của ứng dụng dùng mô hình ngôn ngữ lớn [@owaspllm].
@@ -378,30 +388,28 @@ Sổ đồng thuận lưu nguyên văn và phiên bản văn bản mà bệnh nh
 
 ### 3.4.1. Xác thực
 
-Luồng xác thực theo Hình 3.17: mã truy cập JWT [@jwt] ngắn hạn gửi kèm mỗi yêu cầu, mã làm mới dài hạn nằm trong cookie HttpOnly, được thay mới sau mỗi lần dùng và lưu dạng băm trong cơ sở dữ liệu để thu hồi được. Nếu một mã làm mới đã dùng rồi lại được gửi lên (dấu hiệu bị đánh cắp), hệ thống thu hồi toàn bộ phiên đăng nhập của tài khoản đó và ghi sự kiện REFRESH_REUSE_DETECTED vào nhật ký kiểm toán. Người dùng chỉ tự đăng xuất trên máy đang dùng; buộc một tài khoản đăng xuất khỏi mọi thiết bị là thao tác của quản trị (khi nghi tài khoản bị lộ hoặc mất máy). Thao tác này ghi thời điểm thu hồi vào tài khoản, và mọi mã truy cập phát hành trước thời điểm đó bị từ chối ngay dù chưa hết 15 phút. Để chống dò mật khẩu, mỗi địa chỉ chỉ được thử đăng nhập 5 lần mỗi phút, và tài khoản bị khóa 15 phút khi nhập sai mật khẩu quá 5 lần liên tiếp.
-
-Mọi nơi đặt mật khẩu (đường dẫn thiết lập tài khoản, quên mật khẩu, đổi mật khẩu) dùng một quy tắc chung, định nghĩa một lần ở máy chủ và lặp lại ở giao diện để báo lỗi trước khi gửi: dài từ 8 đến 128 ký tự, có cả chữ và số, không chứa phần tên của email, không nằm trong danh sách mật khẩu phổ biến. Màn hình đăng nhập không áp quy tắc nào lên mật khẩu: mọi mật khẩu sai, dù ngắn hay dài, đều nhận cùng một câu trả lời "Email hoặc mật khẩu không đúng", nên kẻ dò không suy ra được quy tắc hay tài khoản nào tồn tại. Chuỗi dài bất thường được coi là sai ngay mà không đem băm, tránh làm tốn tài nguyên của thuật toán Argon2 [@argon2].
+Luồng xác thực theo Hình 3.18: mã truy cập JWT [@jwt] ngắn hạn gửi kèm mỗi yêu cầu, mã làm mới dài hạn nằm trong cookie HttpOnly, được thay mới sau mỗi lần dùng và lưu dạng băm trong cơ sở dữ liệu để thu hồi được. Nếu một mã làm mới đã dùng rồi lại được gửi lên (dấu hiệu bị đánh cắp), hệ thống thu hồi toàn bộ phiên đăng nhập của tài khoản đó và ghi sự kiện REFRESH_REUSE_DETECTED vào nhật ký kiểm toán. Quản trị có thể buộc một tài khoản đăng xuất khỏi mọi thiết bị khi nghi tài khoản bị lộ. Để chống dò mật khẩu, mỗi địa chỉ chỉ được thử đăng nhập 5 lần mỗi phút, và tài khoản bị khóa 15 phút khi nhập sai mật khẩu quá 5 lần liên tiếp. Mật khẩu được băm bằng Argon2 [@argon2]; mật khẩu mới phải có ít nhất 8 ký tự, gồm cả chữ và số.
 
 ::: {custom-style="Ảnh"}
 ![](hinh/3-14-tuan-tu-xac-thuc.png){width=14cm}
 :::
 
 ::: {custom-style="hình"}
-Hình 3.17. Biểu đồ tuần tự xác thực và làm mới token
+Hình 3.18. Biểu đồ tuần tự xác thực và làm mới token
 :::
 
 ### 3.4.2. Phân quyền hai lớp
 
 Theo mô hình RBAC [@rbac], mỗi điểm cuối API khai báo các mã quyền cần có; `PermissionsGuard` so với danh sách quyền trong token trước khi vào controller. Lớp thứ hai nằm trong service: với người dùng chỉ có quyền "riêng" (ví dụ `encounter.read.own`), truy vấn được thêm điều kiện theo quan hệ bác sĩ – bệnh nhân (bác sĩ đã khám hoặc đang có lịch với bệnh nhân). Khi không thỏa, hệ thống trả lỗi "không tìm thấy" thay vì "không có quyền" để không tiết lộ sự tồn tại của bản ghi.
 
-Phân quyền chỉ an toàn khi chính việc phân quyền cũng được kiểm soát. Hình 3.18 trình bày cơ chế chống leo thang quyền: người thực hiện chỉ cấp được những quyền mình đang giữ, và không sửa được vai trò của người có nhiều quyền hơn mình. Nhờ vậy, một tài khoản được giao quyền quản lý người dùng cũng không thể tự nâng mình lên quyền cao hơn.
+Phân quyền chỉ an toàn khi chính việc phân quyền cũng được kiểm soát. Hình 3.19 trình bày cơ chế chống leo thang quyền: người thực hiện chỉ cấp được những quyền mình đang giữ, và không sửa được vai trò của người có nhiều quyền hơn mình. Nhờ vậy, một tài khoản được giao quyền quản lý người dùng cũng không thể tự nâng mình lên quyền cao hơn.
 
 ::: {custom-style="Ảnh"}
 ![](hinh/3-23-tuan-tu-phan-quyen.png){width=15cm}
 :::
 
 ::: {custom-style="hình"}
-Hình 3.18. Biểu đồ tuần tự cập nhật quyền của vai trò, có kiểm tra leo thang quyền
+Hình 3.19. Biểu đồ tuần tự cập nhật quyền của vai trò, có kiểm tra leo thang quyền
 :::
 
 ### 3.4.3. Đối chiếu với các rủi ro OWASP Top 10
@@ -430,34 +438,34 @@ Nhật ký kiểm toán được ghi trong cùng giao dịch với thay đổi m
 
 Ý tưởng chung của giao diện là bám theo công việc hằng ngày của từng vai trò: mỗi người mở ứng dụng là thấy ngay những việc mình cần làm, với ít lần chuyển màn hình nhất. Trước khi cài đặt, các màn hình chính được phác thảo dưới dạng bản phác thảo khung (wireframe) để thống nhất bố cục; các bản phác thảo chỉ thể hiện vị trí và chức năng của từng vùng, chưa có màu sắc, kết quả cài đặt thật được trình bày ở Mục 4.5.
 
-Mọi màn hình nội bộ dùng chung một bố cục (Hình 3.19), nhờ đó người dùng chỉ cần học một lần. Thanh trên cùng (1) có ô tìm bệnh nhân nhanh, nút trợ lý AI, chuyển ngôn ngữ, thông báo và tài khoản. Thanh điều hướng bên trái (2) nhóm các mục theo công việc và được lọc theo quyền: lễ tân, bác sĩ và quản trị viên mỗi người chỉ thấy những mục mình được dùng. Vùng nội dung lần lượt có đường dẫn vị trí (3), tiêu đề trang với thao tác chính tô đậm ở góc phải (4), hàng bộ lọc (5) và bảng dữ liệu kèm huy hiệu trạng thái và phân trang (6).
+Mọi màn hình nội bộ dùng chung một bố cục (Hình 3.20), nhờ đó người dùng chỉ cần học một lần. Thanh trên cùng (1) có ô tìm bệnh nhân nhanh, nút trợ lý AI, chuyển ngôn ngữ, thông báo và tài khoản. Thanh điều hướng bên trái (2) nhóm các mục theo công việc và được lọc theo quyền: lễ tân, bác sĩ và quản trị viên mỗi người chỉ thấy những mục mình được dùng. Vùng nội dung lần lượt có đường dẫn vị trí (3), tiêu đề trang với thao tác chính tô đậm ở góc phải (4), hàng bộ lọc (5) và bảng dữ liệu kèm huy hiệu trạng thái và phân trang (6).
 
 ::: {custom-style="Ảnh"}
 ![](hinh/3-36-mockup-bo-cuc.png){width=15cm}
 :::
 
 ::: {custom-style="hình"}
-Hình 3.19. Bản phác thảo bố cục chung của giao diện nội bộ
+Hình 3.20. Bản phác thảo bố cục chung của giao diện nội bộ
 :::
 
-Màn hình quan trọng nhất của bác sĩ là phiên khám (Hình 3.20). Sơ đồ răng được vẽ thành hai cung răng như nhìn từ mặt nhai (1), giống hình dạng hàm thật để bác sĩ nhận ra ngay vị trí từng răng, mỗi răng tô màu theo tình trạng; bấm một răng thì khung bên phải (2) hiện tình trạng, ghi chú và các lần điều trị trước của răng đó, còn danh sách điều trị của phiên và tổng tiền nằm ngay bên dưới (3). Cả ba vùng nằm trên một tab, nên bác sĩ xem lịch sử, ghi điều trị và kiểm tra tổng tiền mà không phải rời màn hình.
+Màn hình quan trọng nhất của bác sĩ là phiên khám (Hình 3.21). Sơ đồ răng được vẽ thành hai cung răng như nhìn từ mặt nhai (1), giống hình dạng hàm thật để bác sĩ nhận ra ngay vị trí từng răng, mỗi răng tô màu theo tình trạng; bấm một răng thì khung bên phải (2) hiện tình trạng, ghi chú và các lần điều trị trước của răng đó, còn danh sách điều trị của phiên và tổng tiền nằm ngay bên dưới (3). Cả ba vùng nằm trên một tab, nên bác sĩ xem lịch sử, ghi điều trị và kiểm tra tổng tiền mà không phải rời màn hình.
 
 ::: {custom-style="Ảnh"}
 ![](hinh/3-37-mockup-phien-kham.png){width=15cm}
 :::
 
 ::: {custom-style="hình"}
-Hình 3.20. Bản phác thảo màn hình phiên khám, tab "Điều trị & sơ đồ răng"
+Hình 3.21. Bản phác thảo màn hình phiên khám, tab "Điều trị & sơ đồ răng"
 :::
 
-Các trang công khai được thiết kế trước hết cho điện thoại, vì phần lớn bệnh nhân mở đường dẫn từ tin nhắn. Trang đặt lịch (Hình 3.21) chỉ có một cột và hai bước: chọn dịch vụ, bác sĩ, ngày và một khung giờ còn trống (1), rồi nhập số điện thoại, họ tên (2) và gửi yêu cầu (3). Hệ thống chỉ hiện các khung giờ còn trống dưới dạng nút lớn, dễ bấm, nên khách không thể chọn nhầm giờ đã kín.
+Các trang công khai được thiết kế trước hết cho điện thoại, vì phần lớn bệnh nhân mở đường dẫn từ tin nhắn. Trang đặt lịch (Hình 3.22) chỉ có một cột và hai bước: chọn dịch vụ, bác sĩ, ngày và một khung giờ còn trống (1), rồi nhập số điện thoại, họ tên (2) và gửi yêu cầu (3). Hệ thống chỉ hiện các khung giờ còn trống dưới dạng nút lớn, dễ bấm, nên khách không thể chọn nhầm giờ đã kín.
 
 ::: {custom-style="Ảnh"}
 ![](hinh/3-38-mockup-dat-lich.png){width=7.5cm}
 :::
 
 ::: {custom-style="hình"}
-Hình 3.21. Bản phác thảo trang đặt lịch trên điện thoại
+Hình 3.22. Bản phác thảo trang đặt lịch trên điện thoại
 :::
 
 Toàn bộ giao diện tuân theo các nguyên tắc khả dụng và khả năng tiếp cận: trạng thái hệ thống luôn hiển thị, ngăn lỗi từ đầu (chỉ hiện giờ trống, chặn số răng sai chuẩn FDI), cho phép hoàn tác, mọi điều khiển có nhãn cho trình đọc màn hình và dùng được bằng bàn phím, bố cục co giãn từ màn hình rộng xuống điện thoại 390 px.

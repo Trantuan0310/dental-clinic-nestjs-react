@@ -93,8 +93,6 @@ Bảng 5.5. Ca kiểm thử nhóm xác thực, phân quyền và bảo mật
 | KT-BM-09 | Mở đường dẫn tra cứu lịch sử đã hết hạn hoặc bị thu hồi | Từ chối giống hệt đường dẫn sai, không lộ dữ liệu | Đơn vị | Đạt |
 | KT-BM-10 | Xin đường dẫn tra cứu bằng số điện thoại không có trong hệ thống | Phản hồi giống hệt trường hợp có, để không dò được số điện thoại | Đơn vị | Đạt |
 | KT-BM-11 | Lễ tân gửi đường dẫn tra cứu, bệnh nhân mở trên trình duyệt khác | Bệnh nhân xem được lịch sử của chính mình | E2E | Đạt |
-| KT-BM-12 | Đặt mật khẩu 7 ký tự, 129 ký tự; đăng nhập bằng mật khẩu 3 ký tự | Đặt mật khẩu: cùng một thông báo ở mọi màn; đăng nhập: chỉ báo sai email hoặc mật khẩu | Đơn vị | Đạt |
-| KT-BM-13 | Quản trị buộc một tài khoản đăng xuất khỏi mọi thiết bị khi mã truy cập của tài khoản đó còn hạn | Mã truy cập và cookie làm mới cũ bị từ chối ngay (401); đăng nhập lại bình thường | E2E | Đạt |
 
 ### 5.2.2. Kiểm thử đầu cuối các luồng chính
 
@@ -217,13 +215,13 @@ Các biện pháp bảo mật được đối chiếu với danh sách rủi ro 
 - **Khóa bí mật** không có trong mã nguồn; tệp cấu hình mẫu chỉ chứa tên biến.
 - **Dữ liệu gửi cho AI** được kiểm thử đơn vị để bảo đảm không chứa họ tên, số điện thoại, email của bệnh nhân; các công cụ của trợ lý AI chỉ trả về dữ liệu trong phạm vi quyền của người hỏi.
 - **Nhật ký kiểm toán** ghi lại các thao tác đọc hồ sơ lâm sàng và mọi thao tác ghi quan trọng.
-- **Dữ liệu đầu vào sai**: toàn bộ 343 điểm cuối API được gọi tự động với tham số và nội dung sai (mã định danh ngẫu nhiên, ngày không tồn tại, số âm, chuỗi chứa dấu nháy, nội dung rỗng hoặc sai kiểu); không điểm cuối nào trả lỗi 500, mọi trường hợp đều bị từ chối bằng lỗi 400, 404 hoặc 409 kèm thông báo tiếng Việt. Trang đặt lịch công khai từ chối đúng ngày sinh ở tương lai, số điện thoại có chữ, giờ đã qua và giờ không nằm trong danh sách giờ trống.
+- **Dữ liệu đầu vào sai** được gửi thử tới toàn bộ 343 API; mọi trường hợp đều bị từ chối kèm thông báo rõ ràng, không gây lỗi máy chủ.
 
 ### 5.3.3. Khả năng sử dụng
 
 Các nguyên tắc khả dụng của Nielsen [@nielsen] được áp dụng: trạng thái hệ thống luôn hiển thị (huy hiệu trạng thái, thông báo sau mỗi thao tác), ngăn lỗi trước khi xảy ra (xác nhận trước khi đóng phiên khám, cảnh báo dị ứng), cho phép hoàn tác (sơ đồ răng). Toàn bộ chữ giao diện có hai ngôn ngữ, và có chế độ sáng, tối.
 
-Giao diện được kiểm tra tự động bằng Playwright trên 57 trang với ba vai trò (quản trị, lễ tân, bác sĩ) và các trang công khai, ở cỡ máy tính (1440 px) và điện thoại (390 px), chế độ sáng và tối, tiếng Việt và tiếng Anh, kể cả bên trong khoảng 60 hộp thoại. Các tiêu chí kiểm tra gồm: độ tương phản chữ so với nền đạt chuẩn WCAG 2.1 mức AA [@wcag] (tối thiểu 4,5:1 với chữ thường), vùng chạm trên điện thoại tối thiểu 24 × 24 px, không có chữ bị cắt, không cuộn ngang, không có ảnh hỏng, mọi ô nhập có nhãn. Tất cả các trang đều đạt các tiêu chí trên.
+Giao diện được kiểm tra tự động trên 57 trang, ở cỡ máy tính và điện thoại: độ tương phản chữ đạt chuẩn WCAG 2.1 mức AA [@wcag], không có chữ bị cắt hay cuộn ngang, mọi ô nhập có nhãn.
 
 Về phạm vi, kiểm thử tự động chạy trên trình duyệt Chromium; máy tính bảng dùng chung bố cục co giãn nhưng chưa được kiểm tra độc lập, các trình duyệt Firefox và Safari cũng chưa nằm trong bộ kiểm thử.
 
