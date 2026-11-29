@@ -39,15 +39,15 @@ Thông tư 46/2018/TT-BYT của Bộ Y tế quy định về hồ sơ bệnh án
 
 Thị trường có hai nhóm giải pháp chính. Nhóm thứ nhất là các phần mềm nước ngoài lâu năm như Open Dental [@opendental] (mã nguồn mở) và Dentrix [@dentrix] (thương mại): đầy đủ chức năng từ lịch hẹn, sơ đồ răng đến bảo hiểm và báo cáo, nhưng được thiết kế theo quy trình, thanh toán và bảo hiểm của Bắc Mỹ, giao diện tiếng Anh, chủ yếu cài trên máy tính để bàn.
 
-Nhóm thứ hai là các phần mềm trong nước chạy trên nền tảng đám mây, tiêu biểu là SimlyDent [@simlydent]. Theo nhà cung cấp công bố, SimlyDent có lịch hẹn, sơ đồ răng tương tác, hồ sơ bệnh án điện tử, thu chi, kho vật tư, nhắc lịch qua SMS, email và hỗ trợ nhiều chi nhánh; đặt lịch trực tuyến là tính năng mua thêm ở một số gói. Các trang giới thiệu không đề cập tới việc tự đối soát chuyển khoản theo hóa đơn, giới hạn dữ liệu theo từng bác sĩ hay trợ lý AI. Ngoài ra, nhiều phòng khám nhỏ vẫn quản lý bằng sổ sách, bảng tính và ứng dụng nhắn tin.
+Nhóm thứ hai là các phần mềm trong nước chạy trên nền tảng đám mây, tiêu biểu là SimplyDent [@simplydent]. Theo nhà cung cấp công bố, SimplyDent có lịch hẹn, sơ đồ răng tương tác, hồ sơ bệnh án điện tử, thu chi, kho vật tư, nhắc lịch qua SMS, email và hỗ trợ nhiều chi nhánh; đặt lịch trực tuyến là tính năng mua thêm ở một số gói. Các trang giới thiệu không đề cập tới việc tự đối soát chuyển khoản theo hóa đơn, giới hạn dữ liệu theo từng bác sĩ hay trợ lý AI. Ngoài ra, nhiều phòng khám nhỏ vẫn quản lý bằng sổ sách, bảng tính và ứng dụng nhắn tin.
 
-Bảng 1.1 so sánh các tiêu chí quan trọng giữa cách quản lý thủ công, phần mềm nước ngoài, phần mềm trong nước và hệ thống GenSmile của đồ án. Với SimlyDent, bảng chỉ ghi những gì nhà cung cấp công bố trên trang giới thiệu; "không thấy công bố" nghĩa là trang giới thiệu không nhắc tới, không khẳng định phần mềm không có.
+Bảng 1.1 so sánh các tiêu chí quan trọng giữa cách quản lý thủ công, phần mềm nước ngoài, phần mềm trong nước và hệ thống GenSmile của đồ án. Với SimplyDent, bảng chỉ ghi những gì nhà cung cấp công bố trên trang giới thiệu; "không thấy công bố" nghĩa là trang giới thiệu không nhắc tới, không khẳng định phần mềm không có.
 
 ::: {custom-style="bảng"}
 Bảng 1.1. So sánh các cách quản lý phòng khám nha khoa
 :::
 
-| Tiêu chí | Sổ sách, bảng tính, tin nhắn | Phần mềm nước ngoài (Open Dental, Dentrix) | Phần mềm trong nước (SimlyDent) | GenSmile (đồ án) |
+| Tiêu chí | Sổ sách, bảng tính, tin nhắn | Phần mềm nước ngoài (Open Dental, Dentrix) | Phần mềm trong nước (SimplyDent) | GenSmile (đồ án) |
 |---|---|---|---|---|
 | Lịch hẹn nhiều bác sĩ, chống trùng giờ | Thủ công | Có | Có | Có, khóa ở cơ sở dữ liệu |
 | Bệnh nhân tự đặt lịch trực tuyến | Không | Tùy gói, thêm phí | Mua thêm ở một số gói | Có |
@@ -62,7 +62,7 @@ Bảng 1.1. So sánh các cách quản lý phòng khám nha khoa
 | Truy cập qua trình duyệt, điện thoại | Một phần | Chủ yếu máy bàn | Có (đám mây) | Có |
 | Trợ lý AI có kiểm soát | Không | Không | Không thấy công bố | Có |
 
-Từ so sánh trên, phần mềm trong nước như SimlyDent đã đáp ứng tốt nhu cầu vận hành cơ bản và có lợi thế về chuỗi nhiều chi nhánh. Khoảng trống mà đồ án hướng tới nằm ở các điểm chưa thấy được công bố: tự đối soát chuyển khoản VietQR theo từng hóa đơn, giới hạn dữ liệu theo từng bác sĩ cùng nhật ký kiểm toán phục vụ yêu cầu bảo vệ dữ liệu sức khỏe, bệnh nhân tự tra cứu lịch sử khám không cần tài khoản, và trợ lý AI có kiểm soát.
+Từ so sánh trên, phần mềm trong nước như SimplyDent đã đáp ứng tốt nhu cầu vận hành cơ bản và có lợi thế về chuỗi nhiều chi nhánh. Khoảng trống mà đồ án hướng tới nằm ở các điểm chưa thấy được công bố: tự đối soát chuyển khoản VietQR theo từng hóa đơn, giới hạn dữ liệu theo từng bác sĩ cùng nhật ký kiểm toán phục vụ yêu cầu bảo vệ dữ liệu sức khỏe, bệnh nhân tự tra cứu lịch sử khám không cần tài khoản, và trợ lý AI có kiểm soát.
 
 ## 1.3. Kiến trúc ứng dụng web
 

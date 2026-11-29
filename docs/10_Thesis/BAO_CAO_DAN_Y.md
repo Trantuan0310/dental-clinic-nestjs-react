@@ -14,7 +14,7 @@ Căn cứ: quy định trình bày ĐAKLTN của Trường Đại học Phenikaa
 | Lề | trên 2,5 cm; dưới 2,5 cm; trái 3,5 cm; phải 2,5 cm; A4 |
 | Số trang | giữa, đầu trang; Mở đầu → Kết luận: số Ả Rập; phần còn lại: La Mã thường |
 | Độ dài | ≥ 50 trang từ Mở đầu đến hết Kết luận (dự kiến 85–100) |
-| Đánh số | mục tối đa 4 cấp (4.1.2.1); hình/bảng theo chương (Hình 3.4, Bảng 5.2), có "Nguồn: …" |
+| Đánh số | mục tối đa 4 cấp (4.1.2.1); hình/bảng theo chương (Hình 3.4, Bảng 5.2), không ghi dòng "Nguồn" (theo yêu cầu của sinh viên) |
 | Số | 1.025.845,26 |
 | Tài liệu tham khảo | IEEE, đánh số theo thứ tự xuất hiện [1], [2, 5], [3–6] |
 

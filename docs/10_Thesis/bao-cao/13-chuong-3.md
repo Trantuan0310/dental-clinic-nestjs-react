@@ -33,8 +33,8 @@ Bảng 3.1. Các module nghiệp vụ của máy chủ ứng dụng
 
 | Module | Trách nhiệm chính | Số API |
 |---|---|---|
-| auth | Đăng nhập, làm mới token, quên mật khẩu, thiết lập tài khoản | 9 |
-| users, roles | Người dùng, vai trò, quyền | 16 |
+| auth | Đăng nhập, làm mới token, đăng xuất, quên mật khẩu, thiết lập tài khoản | 8 |
+| users, roles | Người dùng, vai trò, quyền, buộc đăng xuất khỏi mọi thiết bị | 17 |
 | patients | Hồ sơ bệnh nhân, tìm kiếm, gộp hồ sơ, xem dữ liệu liên module, lịch sử theo răng | 21 |
 | patient-history | Liên kết tra cứu lịch sử khám, bệnh nhân gửi đánh giá bác sĩ | 4 |
 | appointments | Lịch hẹn, lịch làm việc, giờ trống, check-in, hàng chờ, bảng ghế, danh sách chờ | 54 |
@@ -59,7 +59,7 @@ Bảng 3.1. Các module nghiệp vụ của máy chủ ứng dụng
 
 ### 3.2.1. Nguyên tắc thiết kế
 
-Cơ sở dữ liệu PostgreSQL [@postgres] gồm 71 bảng và 44 kiểu liệt kê, được xây dựng qua 53 lần migration của Prisma [@prisma]. Các nguyên tắc chung:
+Cơ sở dữ liệu PostgreSQL [@postgres] gồm 71 bảng và 44 kiểu liệt kê, được xây dựng qua 54 lần migration của Prisma [@prisma]. Các nguyên tắc chung:
 
 - **Khóa chính UUID phiên bản 7**: không đoán được (an toàn khi xuất hiện trong đường dẫn), tăng dần theo thời gian nên chèn và đánh chỉ mục hiệu quả. Các mã con người đọc (mã bệnh nhân `PAT-2026-00461`, mã hóa đơn `INV-2026-000123`) được sinh riêng từ sequence.
 - **Xóa mềm** bằng cột `deleted_at` cho dữ liệu nghiệp vụ, giữ lịch sử và cho phép khôi phục; các truy vấn mặc định bỏ qua bản ghi đã xóa.

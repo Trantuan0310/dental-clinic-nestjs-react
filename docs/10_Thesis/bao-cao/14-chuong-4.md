@@ -24,7 +24,7 @@ Bảng 4.1. Môi trường và công cụ phát triển
 
 ## 4.2. Tổ chức mã nguồn
 
-Mã nguồn được đặt trong một kho duy nhất gồm hai phần chính và các thư mục hỗ trợ (Bảng 4.2). Tổng cộng phần máy chủ có khoảng 51 nghìn dòng mã (không tính kiểm thử), phần giao diện khoảng 55 nghìn dòng.
+Mã nguồn được đặt trong một kho duy nhất gồm hai phần chính và các thư mục hỗ trợ (Bảng 4.2). Tổng cộng phần máy chủ có khoảng 51 nghìn dòng mã (không tính kiểm thử), phần giao diện khoảng 58 nghìn dòng.
 
 ::: {custom-style="bảng"}
 Bảng 4.2. Cấu trúc thư mục chính của mã nguồn
@@ -34,7 +34,7 @@ Bảng 4.2. Cấu trúc thư mục chính của mã nguồn
 |---|---|
 | `backend/src/<module>/` | Mỗi module nghiệp vụ: `*.controller.ts` (API), `*.service.ts` (quy tắc nghiệp vụ), `dto/` (kiểm tra dữ liệu vào), `domain/` (hàm thuần tính toán), `*.spec.ts` (kiểm thử) |
 | `backend/src/common/` | Guard xác thực, phân quyền, giới hạn theo dòng; tiện ích ngày giờ theo múi giờ phòng khám; sự kiện miền; dịch vụ email |
-| `backend/prisma/` | Lược đồ dữ liệu, 53 migration, dữ liệu khởi tạo và dữ liệu mẫu |
+| `backend/prisma/` | Lược đồ dữ liệu, 54 migration, dữ liệu khởi tạo và dữ liệu mẫu |
 | `backend/test/` | Kiểm thử API chạy trên PostgreSQL thật |
 | `frontend/src/features/<chức năng>/` | Trang và thành phần giao diện theo chức năng, kèm hook gọi API |
 | `frontend/src/components/ui/` | Thư viện thành phần dùng chung (nút, ô nhập, bảng, hộp thoại, thông báo…) |
@@ -287,6 +287,6 @@ Các khóa bí mật (khóa ký JWT, mật khẩu cơ sở dữ liệu, khóa d�
 
 ## 4.7. Kết luận chương
 
-Chương 4 đã trình bày môi trường phát triển, cách tổ chức khoảng 106 nghìn dòng mã và các điểm cài đặt quan trọng: phân quyền khai báo trên từng API, chống đặt trùng lịch bằng khóa tư vấn, đóng phiên khám bằng giao dịch và sự kiện miền, webhook không ghi trùng, ẩn danh bệnh nhân khi làm việc với AI.
+Chương 4 đã trình bày môi trường phát triển, cách tổ chức khoảng 110 nghìn dòng mã và các điểm cài đặt quan trọng: phân quyền khai báo trên từng API, chống đặt trùng lịch bằng khóa tư vấn, đóng phiên khám bằng giao dịch và sự kiện miền, webhook không ghi trùng, ẩn danh bệnh nhân khi làm việc với AI.
 
 Kết quả giao diện được minh họa qua một luồng hoàn chỉnh: bệnh nhân đặt lịch, lễ tân tiếp nhận, bác sĩ khám và điều trị theo răng, hóa đơn được thanh toán bằng VietQR và tự đối soát, bệnh nhân tra cứu lịch sử khám, quản lý theo dõi lương và chỉ số vận hành. Hệ thống được kiểm tra tự động qua 10 bước trước mỗi lần cập nhật và triển khai bằng Docker; Chương 5 đánh giá hệ thống qua kiểm thử và đối chiếu với mục tiêu đề tài.
