@@ -128,7 +128,7 @@ export default function TreatmentPlanPage() {
       return;
     }
     const linesEditable = isNew || (plan && EDITABLE.includes(plan.status));
-    const parsed = linesEditable ? linesToPayload(lines, t) : null;
+    const parsed = linesEditable ? linesToPayload(lines, (k, o) => t(k, o ?? {})) : null;
     if (parsed && 'error' in parsed) {
       setFormError(parsed.error);
       return;
@@ -404,7 +404,7 @@ export default function TreatmentPlanPage() {
                 <Button
                   isLoading={addMutation.isPending}
                   onClick={() => {
-                    const parsed = linesToPayload(newLines, t);
+                    const parsed = linesToPayload(newLines, (k, o) => t(k, o ?? {}));
                     if ('error' in parsed) {
                       setFormError(parsed.error);
                       return;

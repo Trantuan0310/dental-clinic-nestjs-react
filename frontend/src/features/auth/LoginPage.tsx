@@ -154,9 +154,9 @@ export default function LoginPage() {
               <SiteLink href={publicHref('/booking')} className="hover:underline">
                 {t('auth.login.patient.book')}
               </SiteLink>
-              <Link to="/booking/status" className="hover:underline">
+              <SiteLink href={publicHref('/booking/status')} className="hover:underline">
                 {t('auth.login.patient.status')}
-              </Link>
+              </SiteLink>
             </div>
           </div>
         </div>

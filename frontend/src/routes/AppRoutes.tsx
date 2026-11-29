@@ -679,10 +679,10 @@ const router = createBrowserRouter(createRoutesFromElements(
               <Route path="*" element={<NotFoundPage />} />
             </Route>
   </Route>,
-), { future: { v7_relativeSplatPath: true } });
+));
 
 
 
 export function AppRoutes() {
-  return <RouterProvider router={router} future={{ v7_startTransition: true }} />;
+  return <RouterProvider router={router} />;
 }

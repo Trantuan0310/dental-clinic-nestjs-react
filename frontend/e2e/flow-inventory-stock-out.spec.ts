@@ -150,6 +150,9 @@ test('inventory stock decrements when an encounter using it is closed', async ({
     expect(created, 'Could not create the setup appointment after retrying several times-of-day').toBe(true);
 
     await receptionPage.waitForLoadState('networkidle');
+    // Narrow the list to this patient: a reused test database can hold more
+    // than one page of visits today, and the new one may not be on page 1.
+    await receptionPage.getByPlaceholder('Tìm theo tên, số điện thoại hoặc mã bệnh nhân').fill(testName);
     const apptRow = receptionPage.locator('tbody tr', { hasText: testName }).first();
     await apptRow.click();
     await receptionPage.getByRole('button', { name: /^check-in$/i }).click();

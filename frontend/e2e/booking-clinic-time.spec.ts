@@ -68,7 +68,19 @@ test('a front desk PC set to UTC still books clinic wall-clock time', async ({ b
     if (date.slice(0, 7) !== clinicMonth) await page.getByRole('button', { name: 'Kỳ sau' }).click();
     const shown = `${date.slice(8, 10)}/${date.slice(5, 7)}/${date.slice(0, 4)}`;
     const cell = page.getByTitle(`Xem ngày ${shown}`).locator('xpath=../..');
-    await expect(cell.getByRole('button', { name: new RegExp(`${time}.*${patientName}`) })).toBeVisible();
+    const visit = new RegExp(`${time}.*${patientName}`);
+    // A busy day shows its first visits and "+N lịch hẹn" (a reused test
+    // database collects one more visit on this day per run): open the rest.
+    const more = cell.getByRole('button', { name: /^\+\d+ lịch hẹn$/ });
+    const inCell = cell.getByRole('button', { name: visit });
+    await expect(inCell.or(more).first()).toBeVisible();
+    if (!(await inCell.isVisible())) {
+      await more.click();
+      const dayList = page.getByRole('dialog');
+      await expect(dayList.getByRole('button', { name: visit }).first()).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(dayList).toBeHidden();
+    }
 
     await page.getByTitle(`Xem ngày ${shown}`).click();
     await expect(page.getByText(new RegExp(`${shown}`))).toBeVisible();

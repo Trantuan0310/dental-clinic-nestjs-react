@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/Trantuan0310/dental-clinic-nestjs-react/actions/workflows/ci.yml"><img src="https://github.com/Trantuan0310/dental-clinic-nestjs-react/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <img src="https://img.shields.io/badge/NestJS-10-E0234E?logo=nestjs" alt="NestJS 10" />
+  <img src="https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs" alt="NestJS 11" />
   <img src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black" alt="React 18" />
   <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 16" />
   <img src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white" alt="TypeScript strict" />
@@ -61,7 +61,7 @@ Ba vai trò sử dụng hệ thống: **quản trị viên phòng khám**, **l�
 
 | Lớp | Công nghệ |
 | --- | --- |
-| Backend | NestJS 10, TypeScript (strict), Prisma 5, Argon2, Swagger |
+| Backend | NestJS 11, TypeScript (strict), Prisma 5, Argon2, Swagger |
 | Frontend | React 18, Vite 5, Tailwind CSS 3, TanStack Query, React Hook Form + Zod, i18next |
 | Cơ sở dữ liệu | PostgreSQL 16 (Redis tùy chọn, dùng cache kết quả AI) |
 | Kiểm thử | Jest + Supertest (backend), Playwright (E2E) |

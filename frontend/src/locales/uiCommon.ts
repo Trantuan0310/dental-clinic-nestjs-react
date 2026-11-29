@@ -133,5 +133,13 @@ export const vi = {
   },
   dialog: { cancel: 'Hủy', confirm: 'Xác nhận' },
   exporting: 'Đang xuất…',
-  yes: 'Có', no: 'Không'
+  yes: 'Có', no: 'Không',
+  formErrors: {
+    required: "Vui lòng nhập trường này.",
+    notNumber: "Vui lòng nhập một số.",
+    numberMin: "Giá trị nhỏ nhất là {{min}}.",
+    numberMax: "Giá trị lớn nhất là {{max}}.",
+    textMin: "Cần ít nhất {{min}} ký tự.",
+    textMax: "Tối đa {{max}} ký tự.",
+  },
 };

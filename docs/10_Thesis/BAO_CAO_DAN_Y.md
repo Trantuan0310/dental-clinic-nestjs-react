@@ -14,7 +14,7 @@ Căn cứ: quy định trình bày ĐAKLTN của Trường Đại học Phenikaa
 | Lề | trên 2,5 cm; dưới 2,5 cm; trái 3,5 cm; phải 2,5 cm; A4 |
 | Số trang | giữa, đầu trang; Mở đầu → Kết luận: số Ả Rập; phần còn lại: La Mã thường |
 | Độ dài | ≥ 50 trang từ Mở đầu đến hết Kết luận (dự kiến 85–100) |
-| Đánh số | mục tối đa 4 cấp (4.1.2.1); hình/bảng theo chương (Hình 3.4, Bảng 5.2), có "Nguồn: …" |
+| Đánh số | mục tối đa 4 cấp (4.1.2.1); hình/bảng theo chương (Hình 3.4, Bảng 5.2), không ghi dòng "Nguồn" (theo yêu cầu của sinh viên) |
 | Số | 1.025.845,26 |
 | Tài liệu tham khảo | IEEE, đánh số theo thứ tự xuất hiện [1], [2, 5], [3–6] |
 
@@ -38,7 +38,7 @@ Bìa, phụ bìa (theo mẫu bìa Phenikaa); nhận xét GVHD; nhận xét GVPB;
 - 1.1. Nghiệp vụ phòng khám nha khoa: quy trình tiếp nhận → khám → điều trị → thanh toán → tái khám; hệ đánh số răng FDI (răng vĩnh viễn 11–48, răng sữa 51–85); kế hoạch điều trị và báo giá; nhắc tái khám.
 - 1.2. Tổng quan các phần mềm hiện có, bảng so sánh tính năng (Bảng 1.1): một số phần mềm trong nước và quốc tế. Nêu khoảng trống mà đề tài giải quyết.
 - 1.3. Kiến trúc ứng dụng web: SPA + REST API, kiến trúc phân lớp, modular monolith.
-- 1.4. Công nghệ backend: Node.js, NestJS 10 (module, controller, provider, guard, pipe); Prisma 5 ORM; PostgreSQL 16 (ràng buộc, chỉ mục, JSONB, giao dịch).
+- 1.4. Công nghệ backend: Node.js, NestJS 11 (module, controller, provider, guard, pipe); Prisma 5 ORM; PostgreSQL 16 (ràng buộc, chỉ mục, JSONB, giao dịch).
 - 1.5. Công nghệ frontend: React 18, Vite 5, TanStack Query 5, Tailwind CSS, Recharts, i18next.
 - 1.6. Xác thực và phân quyền: JWT access/refresh token, băm mật khẩu bằng Argon2; RBAC 133 mã quyền và phạm vi theo dòng dữ liệu (bác sĩ chỉ xem bệnh nhân của mình); nhật ký kiểm toán.
 - 1.7. Thanh toán qua VietQR và webhook đối soát; nhắn tin email/SMS/Zalo ZNS.

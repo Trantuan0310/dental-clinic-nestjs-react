@@ -290,3 +290,36 @@
 - Tách tên miền: `ADMIN_DOMAIN` (để trống = một tên miền như cũ). nginx `frontend/nginx/{single,split}.conf.template`, chọn bởi `docker-entrypoint.d/18-gensmile-site.sh`; trang nhân viên mở trên tên miền chính → 302 sang `admin.`, trang bệnh nhân trên `admin.` → về tên miền chính; `admin.` có `noindex`. `staffAppUrl()` cho link gửi nhân viên (sửa email cảnh báo nhắc lịch trước đây trỏ `/booking-requests` về trang công khai). Frontend `config/sites.ts` + `SiteLink`. `CORS_ORIGIN` nhận danh sách.
 - VPS: `scripts/admin-subdomain-vps.sh admin.gensmile.online` (kiểm DNS, certbot standalone vào `$TLS_CERT_DIR/admin/`, tự gia hạn, ghi `.env.production`) rồi `deploy-vps.sh`. Hướng dẫn `docs/08_Deployment/SUBDOMAIN_ADMIN.md`.
 - Kiểm tra: backend 1.813 test; frontend typecheck/lint/build; nginx thật với chứng chỉ tự ký (curl + Playwright trên gensmile.test/admin.gensmile.test: landing, đăng nhập ở admin, giữ phiên khi tải lại, chuyển hướng hai chiều); chế độ một tên miền `nginx -t` đạt; E2E liên quan 10/10. Chưa build được image Docker tại chỗ (không có daemon) — CI build.
+
+## 2026-11-29 — Tách tên miền đã chạy trên VPS
+
+- DNS Namecheap: A `admin` → 159.195.8.95. Chứng chỉ Let's Encrypt cho `admin.gensmile.online` (hạn 27/02/2027, tự gia hạn), `ADMIN_DOMAIN` trong `.env.production`, deploy aec9e47.
+- Đã kiểm tra trên VPS: `www.../login`, `/patients` → 302 sang `admin.`; `admin.../`, `/login`, `/robots.txt` 200; `admin.../booking` → 302 về `www`; chứng chỉ CN=admin.gensmile.online.
+- Vướng: DNS của VPS nhớ kết quả "không có bản ghi" (tra trước khi thêm) → script dừng ở bước kiểm DNS; vượt bằng dòng tạm trong `/etc/hosts`.
+
+## 2026-11-29 — Báo cáo: bỏ phần kể sửa lỗi, giữ bố cục cũ
+
+- Người dùng gửi lại bản Word cũ, yêu cầu giữ bố cục bản đó (không đổi thứ tự mục). Đã hoàn lại bản viết lại theo dàn ý (lưu ở scratchpad `my-rewrite/`, không commit).
+- Bỏ các đoạn kể chuyện sửa lỗi/cập nhật: 5.3.3 (đợt rà soát, 984→0, danh sách lỗi đã sửa) viết thành tiêu chí và kết quả; 3.5 sơ đồ răng "ban đầu… nhưng"; 4.4 lớp CSS dự phòng, thông báo trình duyệt. 3.4.1 cập nhật đúng quy tắc mật khẩu khi đăng nhập.
+- Số liệu kiểm thử: 1.813 đơn vị (95 tệp), 113 API, 123 E2E (55 tệp), tổng 2.049; Hình 5.1 vẽ lại. Báo cáo 118 trang.
+
+## 2026-11-29 — Kiểm tra hệ thống sau khi tách tên miền
+
+- Lỗi: trang đăng nhập (ở `admin.`) có liên kết "Tra cứu yêu cầu" dùng điều hướng nội bộ → trang bệnh nhân hiện trên tên miền quản trị. Sửa bằng `SiteLink` + `publicHref`; thử lại với nginx thật hai tên miền: chuyển đúng sang tên miền chính.
+- Log khởi động in "Swagger documentation" cả khi môi trường thật tắt Swagger → chỉ in khi bật. Phụ lục báo cáo sửa câu `/api/docs` (chỉ môi trường phát triển).
+- Kiểm tra: backend 1.813 đơn vị + 113 API trên PostgreSQL (test:isolated, nguồn `dental_e2e`); frontend typecheck/lint/build; E2E 123/123; log máy chủ trong lượt E2E không có lỗi 500.
+
+## 2026-11-29 — Kiểm tra sâu: thu hồi phiên, thư viện, API, giao diện
+
+- Lỗi: buộc đăng xuất so `iat` theo giây → mã truy cập cấp trong cùng giây trước lệnh thu hồi vẫn dùng được tới 15 phút (gặp khi thử trên giao diện). Sửa: mã truy cập mang `issuedAtMs`; mã cũ không có thì làm tròn xuống và cũng bị từ chối. Thử 4 lần thu hồi cách đăng nhập ~50 ms: đều 401.
+- Thư viện: `npm audit fix` (không lên bản lớn) vá proxy-addr (nghiêm trọng, giả mạo IP), compression, axios, follow-redirects. Còn lại cần lên bản lớn (NestJS 11+, nodemailer 10, zod 4, react-router 7, i18next) — đề xuất làm riêng.
+- Không lỗi: mọi API có khai báo quyền hoặc công khai có chủ đích; 343 API với dữ liệu sai (đã và chưa đăng nhập) không lỗi 500; duyệt 168 trang × 3 vai trò + công khai không lỗi thật (2 báo nhầm: menu ngôn ngữ đóng, nút "+" trong suốt); log máy chủ sạch.
+- Kiểm tra: backend 1.814 + 113 API; frontend typecheck/build; E2E 123/123. Báo cáo cập nhật số ca (2.050).
+
+## 2026-11-29 — Bản cuối: nâng cấp thư viện, 0 lỗ hổng
+
+- Backend: NestJS 10 → 11.2 (Express 5), @nestjs/config 4, schedule 6, swagger 11, throttler 6, event-emitter 3, jwt 11, passport 11; nodemailer 10; zod 4; bỏ gói `openai` không dùng; `overrides` cho multer, body-parser, qs, file-type, js-yaml, lodash, uuid. Sửa: kiểu `expiresIn` (jwt 11), `crypto.randomUUID` thay `uuid`, đường dẫn loại trừ `docs/{*path}` (cú pháp Express 5). `npm audit --omit=dev`: 0.
+- Frontend: react-router 7, i18next 27 + react-i18next 18, zod 4, @hookform/resolvers 5. Sửa kiểu `t()` (không nhận options undefined), `useForm<input, unknown, output>` với `z.coerce`, bỏ cờ `future` của router. Thông báo lỗi biểu mẫu mặc định theo ngôn ngữ (`lib/zodMessages.ts`, khóa `uiCommon.formErrors`) — trước đây màn cấu hình lương hiện tiếng Anh. `npm audit --omit=dev`: 0.
+- E2E `booking-clinic-time`: xử lý ô ngày có "+N lịch hẹn" khi chạy lại trên cùng CSDL.
+- Kiểm tra: backend 1.814 + 113 API; frontend typecheck/lint/build; nodemailer 10 nạp bằng require và gửi thử được.
+- E2E: kịch bản luồng dài dựa vào trang 1 của danh sách lịch hôm nay → tìm theo tên bệnh nhân trước khi chọn dòng. Toàn bộ E2E trên CSDL mới dựng như CI (`e2e_fresh`): 122 đạt, 1 bỏ qua có chủ đích (previsit-roles chỉ chạy trên `dental_e2e`, đã đạt ở các lượt trước).

@@ -652,6 +652,10 @@ export class AuthService {
       sub: userId,
       email,
       permissions,
+      // Millisecond issue time: `iat` has one-second resolution, too coarse to
+      // tell a token issued just before an admin revoked the sessions from
+      // one issued just after (JwtStrategy).
+      issuedAtMs: Date.now(),
     });
   }
 

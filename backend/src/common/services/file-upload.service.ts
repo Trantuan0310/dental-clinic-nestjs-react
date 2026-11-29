@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import * as fs from 'fs';
 import * as path from 'path';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 
 export interface UploadedFile {
   fieldname: string;
@@ -57,7 +57,7 @@ export class FileUploadService {
     }
 
     const ext = path.extname(file.originalname).toLowerCase();
-    const filename = `${uuidv4()}${ext}`;
+    const filename = `${randomUUID()}${ext}`;
     const uploadDir = this.getUploadDir(opts.directory);
     const filepath = path.join(uploadDir, filename);
 

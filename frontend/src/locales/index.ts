@@ -2,6 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { LOCALES, DEFAULT_LOCALE } from './config';
+import { applyZodMessages } from '@/lib/zodMessages';
 import vi from './vi.json';
 import { vi as uiVisitTemplates } from './uiVisitTemplates';
 import { vi as uiPatientHistory } from './uiPatientHistory';
@@ -87,6 +88,9 @@ if (i18n.language?.startsWith('en')) {
 
 syncHtmlLang(i18n.language);
 i18n.on('languageChanged', syncHtmlLang);
+// Default form validation messages follow the UI language too.
+applyZodMessages(i18n, i18n.language ?? DEFAULT_LOCALE);
+i18n.on('languageChanged', (lng) => applyZodMessages(i18n, lng));
 
 export { i18n };
 export { LOCALES, DEFAULT_LOCALE } from './config';

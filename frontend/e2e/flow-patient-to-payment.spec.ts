@@ -170,6 +170,9 @@ test('full patient-to-payment journey: receptionist books, dentist treats, admin
 
     // ---- Step 3: receptionist checks the patient in ----
     await receptionPage.waitForLoadState('networkidle');
+    // Narrow the list to this patient: a reused test database can hold more
+    // than one page of visits today, and the new one may not be on page 1.
+    await receptionPage.getByPlaceholder('Tìm theo tên, số điện thoại hoặc mã bệnh nhân').fill(testName);
     const apptRow = receptionPage.locator('tbody tr', { hasText: testName }).first();
     await expect(apptRow).toBeVisible({ timeout: 10_000 });
     await apptRow.click();

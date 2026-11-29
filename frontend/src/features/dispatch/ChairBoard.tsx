@@ -14,7 +14,7 @@ interface Chair {
 }
 export function ChairBoard({ dentistId }: { dentistId: string }) {
   const { t } = useTranslation();
-  const k = (key: string, o?: Record<string, unknown>) => t(`uiScheduling.chairBoard.${key}`, o);
+  const k = (key: string, o?: Record<string, unknown>) => t(`uiScheduling.chairBoard.${key}`, o ?? {});
   const chairs = useQuery({
     queryKey: ['appointments', 'chairs'],
     queryFn: async () => (await api.get<{data: Chair[]}>('/queue/chairs')).data.data,

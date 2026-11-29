@@ -42,7 +42,7 @@ const blank = () => ({
 
 export default function WaitlistPage() {
   const { t } = useTranslation();
-  const l = (key: string, opts?: Record<string, unknown>) => t(`uiScheduling.waitlistPage.${key}`, opts);
+  const l = (key: string, opts?: Record<string, unknown>) => t(`uiScheduling.waitlistPage.${key}`, opts ?? {});
   const qc = useQueryClient();
   const [params, setParams] = useSearchParams();
   const [form, setForm] = useState(blank);

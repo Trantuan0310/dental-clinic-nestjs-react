@@ -33,8 +33,8 @@ Bảng 3.1. Các module nghiệp vụ của máy chủ ứng dụng
 
 | Module | Trách nhiệm chính | Số API |
 |---|---|---|
-| auth | Đăng nhập, làm mới token, quên mật khẩu, thiết lập tài khoản | 9 |
-| users, roles | Người dùng, vai trò, quyền | 16 |
+| auth | Đăng nhập, làm mới token, đăng xuất, quên mật khẩu, thiết lập tài khoản | 8 |
+| users, roles | Người dùng, vai trò, quyền, buộc đăng xuất khỏi mọi thiết bị | 17 |
 | patients | Hồ sơ bệnh nhân, tìm kiếm, gộp hồ sơ, xem dữ liệu liên module, lịch sử theo răng | 21 |
 | patient-history | Liên kết tra cứu lịch sử khám, bệnh nhân gửi đánh giá bác sĩ | 4 |
 | appointments | Lịch hẹn, lịch làm việc, giờ trống, check-in, hàng chờ, bảng ghế, danh sách chờ | 54 |
@@ -59,7 +59,7 @@ Bảng 3.1. Các module nghiệp vụ của máy chủ ứng dụng
 
 ### 3.2.1. Nguyên tắc thiết kế
 
-Cơ sở dữ liệu PostgreSQL [@postgres] gồm 71 bảng và 44 kiểu liệt kê, được xây dựng qua 53 lần migration của Prisma [@prisma]. Các nguyên tắc chung:
+Cơ sở dữ liệu PostgreSQL [@postgres] gồm 71 bảng và 44 kiểu liệt kê, được xây dựng qua 54 lần migration của Prisma [@prisma]. Các nguyên tắc chung:
 
 - **Khóa chính UUID phiên bản 7**: không đoán được (an toàn khi xuất hiện trong đường dẫn), tăng dần theo thời gian nên chèn và đánh chỉ mục hiệu quả. Các mã con người đọc (mã bệnh nhân `PAT-2026-00461`, mã hóa đơn `INV-2026-000123`) được sinh riêng từ sequence.
 - **Xóa mềm** bằng cột `deleted_at` cho dữ liệu nghiệp vụ, giữ lịch sử và cho phép khôi phục; các truy vấn mặc định bỏ qua bản ghi đã xóa.
@@ -380,7 +380,7 @@ Sổ đồng thuận lưu nguyên văn và phiên bản văn bản mà bệnh nh
 
 Luồng xác thực theo Hình 3.17: mã truy cập JWT [@jwt] ngắn hạn gửi kèm mỗi yêu cầu, mã làm mới dài hạn nằm trong cookie HttpOnly, được thay mới sau mỗi lần dùng và lưu dạng băm trong cơ sở dữ liệu để thu hồi được. Nếu một mã làm mới đã dùng rồi lại được gửi lên (dấu hiệu bị đánh cắp), hệ thống thu hồi toàn bộ phiên đăng nhập của tài khoản đó và ghi sự kiện REFRESH_REUSE_DETECTED vào nhật ký kiểm toán. Người dùng chỉ tự đăng xuất trên máy đang dùng; buộc một tài khoản đăng xuất khỏi mọi thiết bị là thao tác của quản trị (khi nghi tài khoản bị lộ hoặc mất máy). Thao tác này ghi thời điểm thu hồi vào tài khoản, và mọi mã truy cập phát hành trước thời điểm đó bị từ chối ngay dù chưa hết 15 phút. Để chống dò mật khẩu, mỗi địa chỉ chỉ được thử đăng nhập 5 lần mỗi phút, và tài khoản bị khóa 15 phút khi nhập sai mật khẩu quá 5 lần liên tiếp.
 
-Mọi nơi đặt mật khẩu (đường dẫn thiết lập tài khoản, quên mật khẩu, đổi mật khẩu) dùng một quy tắc chung, định nghĩa một lần ở máy chủ và lặp lại ở giao diện để báo lỗi trước khi gửi: dài từ 8 đến 128 ký tự, có cả chữ và số, không chứa phần tên của email, không nằm trong danh sách mật khẩu phổ biến. Màn hình đăng nhập không kiểm tra độ dài: mật khẩu quá ngắn chỉ là một mật khẩu sai và nhận đúng câu trả lời chung "Email hoặc mật khẩu không đúng", nên kẻ dò không suy ra được quy tắc; giới hạn 128 ký tự ở cả hai phía ngăn việc gửi chuỗi rất dài để làm tốn tài nguyên băm Argon2 [@argon2].
+Mọi nơi đặt mật khẩu (đường dẫn thiết lập tài khoản, quên mật khẩu, đổi mật khẩu) dùng một quy tắc chung, định nghĩa một lần ở máy chủ và lặp lại ở giao diện để báo lỗi trước khi gửi: dài từ 8 đến 128 ký tự, có cả chữ và số, không chứa phần tên của email, không nằm trong danh sách mật khẩu phổ biến. Màn hình đăng nhập không áp quy tắc nào lên mật khẩu: mọi mật khẩu sai, dù ngắn hay dài, đều nhận cùng một câu trả lời "Email hoặc mật khẩu không đúng", nên kẻ dò không suy ra được quy tắc hay tài khoản nào tồn tại. Chuỗi dài bất thường được coi là sai ngay mà không đem băm, tránh làm tốn tài nguyên của thuật toán Argon2 [@argon2].
 
 ::: {custom-style="Ảnh"}
 ![](hinh/3-14-tuan-tu-xac-thuc.png){width=14cm}
@@ -440,7 +440,7 @@ Mọi màn hình nội bộ dùng chung một bố cục (Hình 3.19), nhờ đ�
 Hình 3.19. Bản phác thảo bố cục chung của giao diện nội bộ
 :::
 
-Màn hình quan trọng nhất của bác sĩ là phiên khám (Hình 3.20). Sơ đồ răng ban đầu được thiết kế dạng lưới ô vuông 16 × 2, nhưng dạng này khó nhận biết vị trí răng vì không giống hình dạng hàm thật. Bản thiết kế cuối vẽ hai cung răng như nhìn từ mặt nhai (1), tô theo tình trạng từng răng; bấm một răng thì khung bên phải (2) hiện tình trạng, ghi chú và các lần điều trị trước của răng đó, còn danh sách điều trị của phiên và tổng tiền nằm ngay bên dưới (3). Cả ba vùng nằm trên một tab, nên bác sĩ xem lịch sử, ghi điều trị và kiểm tra tổng tiền mà không phải rời màn hình.
+Màn hình quan trọng nhất của bác sĩ là phiên khám (Hình 3.20). Sơ đồ răng được vẽ thành hai cung răng như nhìn từ mặt nhai (1), giống hình dạng hàm thật để bác sĩ nhận ra ngay vị trí từng răng, mỗi răng tô màu theo tình trạng; bấm một răng thì khung bên phải (2) hiện tình trạng, ghi chú và các lần điều trị trước của răng đó, còn danh sách điều trị của phiên và tổng tiền nằm ngay bên dưới (3). Cả ba vùng nằm trên một tab, nên bác sĩ xem lịch sử, ghi điều trị và kiểm tra tổng tiền mà không phải rời màn hình.
 
 ::: {custom-style="Ảnh"}
 ![](hinh/3-37-mockup-phien-kham.png){width=15cm}

@@ -133,5 +133,13 @@ export const en = {
   },
   dialog: { cancel: 'Cancel', confirm: 'Confirm' },
   exporting: 'Exporting…',
-  yes: 'Yes', no: 'No'
+  yes: 'Yes', no: 'No',
+  formErrors: {
+    required: "Please fill in this field.",
+    notNumber: "Please enter a number.",
+    numberMin: "The minimum is {{min}}.",
+    numberMax: "The maximum is {{max}}.",
+    textMin: "Use at least {{min}} characters.",
+    textMax: "Use at most {{max}} characters.",
+  },
 };

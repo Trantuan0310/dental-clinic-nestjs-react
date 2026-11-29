@@ -44,7 +44,7 @@ export function AdjustmentModal({ open, onClose, periodId, lineItem }: Props) {
     reset,
     watch,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({
+  } = useForm<z.input<typeof schema>, unknown, FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { type: 'BONUS', amountVnd: 1000000, reason: '' },
   });

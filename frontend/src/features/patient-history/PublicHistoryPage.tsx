@@ -64,7 +64,7 @@ const empty = (text: string) => <p className="text-sm text-gray-500 dark:text-su
 /** What the patient sees behind their history link: read-only, no staff notes. */
 export default function PublicHistoryPage() {
   const { t } = useTranslation();
-  const k = (key: string, o?: Record<string, unknown>) => t(`uiPatientHistory.page.${key}`, o);
+  const k = (key: string, o?: Record<string, unknown>) => t(`uiPatientHistory.page.${key}`, o ?? {});
   const { ma = '' } = useParams();
   const history = useQuery({
     queryKey: ['public-patient-history', ma],

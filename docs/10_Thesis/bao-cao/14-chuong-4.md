@@ -13,9 +13,9 @@ Bảng 4.1. Môi trường và công cụ phát triển
 | Thành phần | Công cụ, phiên bản |
 |---|---|
 | Ngôn ngữ | TypeScript 5 (cả máy chủ và giao diện) |
-| Máy chủ ứng dụng | Node.js (22 khi kiểm thử, 24 trong bản triển khai), NestJS 10, Prisma 5, class-validator, Zod, Passport JWT, Argon2 |
+| Máy chủ ứng dụng | Node.js (22 khi kiểm thử, 24 trong bản triển khai), NestJS 11, Prisma 5, class-validator, Zod 4, Passport JWT, Argon2 |
 | Cơ sở dữ liệu | PostgreSQL 16 |
-| Giao diện | React 18, Vite 5, TanStack Query 5, React Router 6, React Hook Form, Zod, Tailwind CSS 3, Recharts 3, i18next |
+| Giao diện | React 18, Vite 5, TanStack Query 5, React Router 7, React Hook Form, Zod 4, Tailwind CSS 3, Recharts 3, i18next |
 | Kiểm thử | Jest 29 (đơn vị và API), Playwright 1.61 (đầu cuối) |
 | Chất lượng mã | ESLint, Prettier, kiểm tra kiểu TypeScript |
 | Triển khai | Docker, Docker Compose, Nginx, máy chủ ảo Linux |
@@ -24,7 +24,7 @@ Bảng 4.1. Môi trường và công cụ phát triển
 
 ## 4.2. Tổ chức mã nguồn
 
-Mã nguồn được đặt trong một kho duy nhất gồm hai phần chính và các thư mục hỗ trợ (Bảng 4.2). Tổng cộng phần máy chủ có khoảng 51 nghìn dòng mã (không tính kiểm thử), phần giao diện khoảng 55 nghìn dòng.
+Mã nguồn được đặt trong một kho duy nhất gồm hai phần chính và các thư mục hỗ trợ (Bảng 4.2). Tổng cộng phần máy chủ có khoảng 51 nghìn dòng mã (không tính kiểm thử), phần giao diện khoảng 58 nghìn dòng.
 
 ::: {custom-style="bảng"}
 Bảng 4.2. Cấu trúc thư mục chính của mã nguồn
@@ -34,7 +34,7 @@ Bảng 4.2. Cấu trúc thư mục chính của mã nguồn
 |---|---|
 | `backend/src/<module>/` | Mỗi module nghiệp vụ: `*.controller.ts` (API), `*.service.ts` (quy tắc nghiệp vụ), `dto/` (kiểm tra dữ liệu vào), `domain/` (hàm thuần tính toán), `*.spec.ts` (kiểm thử) |
 | `backend/src/common/` | Guard xác thực, phân quyền, giới hạn theo dòng; tiện ích ngày giờ theo múi giờ phòng khám; sự kiện miền; dịch vụ email |
-| `backend/prisma/` | Lược đồ dữ liệu, 53 migration, dữ liệu khởi tạo và dữ liệu mẫu |
+| `backend/prisma/` | Lược đồ dữ liệu, 54 migration, dữ liệu khởi tạo và dữ liệu mẫu |
 | `backend/test/` | Kiểm thử API chạy trên PostgreSQL thật |
 | `frontend/src/features/<chức năng>/` | Trang và thành phần giao diện theo chức năng, kèm hook gọi API |
 | `frontend/src/components/ui/` | Thư viện thành phần dùng chung (nút, ô nhập, bảng, hộp thoại, thông báo…) |
@@ -98,11 +98,11 @@ idOf(ref: string): string | undefined {
 
 Mỗi trang được tải lười (`React.lazy`) nên trình duyệt chỉ tải mã của trang đang mở. Mọi lời gọi API đi qua TanStack Query với khóa truy vấn theo tài nguyên; sau mỗi thao tác ghi, các khóa liên quan được làm mới để mọi màn hình đồng bộ. Hóa đơn đang chờ thanh toán tự làm mới mỗi 8 giây để hiện ngay khoản chuyển khoản vừa về.
 
-Toàn bộ chữ giao diện nằm trong tệp ngôn ngữ tiếng Việt và tiếng Anh; bản tiếng Anh được tách thành gói riêng, chỉ tải khi cần. Để màn hình không bao giờ hiện mã khóa thô (như `uiScheduling.bookingActionConfirmed`), bước kiểm tra mã nguồn dùng trình biên dịch TypeScript dò mọi khóa được gọi, kể cả khóa ghép động từ hằng số, và báo lỗi nếu khóa thiếu ở một trong hai ngôn ngữ hoặc tham số chèn không khớp; khi chạy kiểm thử đầu cuối, khóa nào bị thiếu lúc hiển thị cũng làm kịch bản thất bại. Sơ đồ răng được vẽ bằng SVG theo đường cong hình chữ U, mỗi răng là một nút dùng được bằng bàn phím; thay đổi tình trạng răng tự lưu sau 1,5 giây và có hoàn tác.
+Toàn bộ chữ giao diện nằm trong tệp ngôn ngữ tiếng Việt và tiếng Anh; bản tiếng Anh được tách thành gói riêng, chỉ tải khi cần. Bước kiểm tra mã nguồn dò mọi khóa chữ được gọi, kể cả khóa ghép động từ hằng số, và báo lỗi nếu khóa thiếu ở một trong hai ngôn ngữ hoặc tham số chèn không khớp. Sơ đồ răng được vẽ bằng SVG theo đường cong hình chữ U, mỗi răng là một nút dùng được bằng bàn phím; thay đổi tình trạng răng tự lưu sau 1,5 giây và có hoàn tác.
 
-Thông báo lỗi cũng theo ngôn ngữ của người dùng ở cả hai đầu. Phía máy chủ, lớp kiểm tra dữ liệu đầu vào (`ValidationPipe`) viết lại các thông báo mặc định tiếng Anh của thư viện class-validator thành câu tiếng Việt có tên trường dễ hiểu (ví dụ "Họ và tên cần ít nhất 2 ký tự"), còn các thông báo nghiệp vụ được viết sẵn bằng tiếng Việt. Phía giao diện, thông báo kiểm tra sẵn có của trình duyệt (vốn theo ngôn ngữ của trình duyệt, như "Please fill out this field.") được thay bằng câu theo ngôn ngữ đang chọn. Mọi ngày giờ hiển thị theo múi giờ của phòng khám (UTC+7) bất kể máy người xem đặt ở đâu, kể cả trên các trang bệnh nhân mở từ đường dẫn trong tin nhắn.
+Thông báo lỗi cũng theo ngôn ngữ của người dùng ở cả hai đầu. Phía máy chủ, lớp kiểm tra dữ liệu đầu vào (`ValidationPipe`) trả về câu tiếng Việt có tên trường dễ hiểu (ví dụ "Họ và tên cần ít nhất 2 ký tự"); phía giao diện, thông báo kiểm tra của biểu mẫu hiện theo ngôn ngữ đang chọn. Mọi ngày giờ hiển thị theo múi giờ của phòng khám (UTC+7) bất kể máy người xem đặt ở đâu, kể cả trên các trang bệnh nhân mở từ đường dẫn trong tin nhắn.
 
-Giao diện có chế độ tối. Ngoài các lớp màu khai báo riêng cho chế độ tối, một lớp CSS dự phòng tự đổi các lớp màu sáng chưa có biến thể tối (nền trắng, chữ xám đậm, viền nhạt) sang màu tương ứng của chế độ tối, trừ các vùng bắt buộc giữ nền sáng như mã QR và logo. Trong hộp thoại dài, hàng nút Lưu/Hủy luôn nằm cố định ở đáy để không bị khuất khi biểu mẫu cuộn.
+Giao diện có chế độ sáng và chế độ tối; các vùng bắt buộc giữ nền sáng như mã QR và logo không đổi màu. Trong hộp thoại dài, hàng nút Lưu/Hủy luôn nằm ở đáy hộp thoại khi biểu mẫu cuộn.
 
 ## 4.5. Kết quả giao diện các chức năng
 
@@ -287,6 +287,6 @@ Các khóa bí mật (khóa ký JWT, mật khẩu cơ sở dữ liệu, khóa d�
 
 ## 4.7. Kết luận chương
 
-Chương 4 đã trình bày môi trường phát triển, cách tổ chức khoảng 106 nghìn dòng mã và các điểm cài đặt quan trọng: phân quyền khai báo trên từng API, chống đặt trùng lịch bằng khóa tư vấn, đóng phiên khám bằng giao dịch và sự kiện miền, webhook không ghi trùng, ẩn danh bệnh nhân khi làm việc với AI.
+Chương 4 đã trình bày môi trường phát triển, cách tổ chức khoảng 110 nghìn dòng mã và các điểm cài đặt quan trọng: phân quyền khai báo trên từng API, chống đặt trùng lịch bằng khóa tư vấn, đóng phiên khám bằng giao dịch và sự kiện miền, webhook không ghi trùng, ẩn danh bệnh nhân khi làm việc với AI.
 
 Kết quả giao diện được minh họa qua một luồng hoàn chỉnh: bệnh nhân đặt lịch, lễ tân tiếp nhận, bác sĩ khám và điều trị theo răng, hóa đơn được thanh toán bằng VietQR và tự đối soát, bệnh nhân tra cứu lịch sử khám, quản lý theo dõi lương và chỉ số vận hành. Hệ thống được kiểm tra tự động qua 10 bước trước mỗi lần cập nhật và triển khai bằng Docker; Chương 5 đánh giá hệ thống qua kiểm thử và đối chiếu với mục tiêu đề tài.

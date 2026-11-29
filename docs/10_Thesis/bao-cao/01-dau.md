@@ -112,9 +112,9 @@ TÓM TẮT ĐỒ ÁN
 
 Đồ án xây dựng GenSmile, một ứng dụng web quản lý toàn bộ hoạt động của một phòng khám nha khoa nhiều bác sĩ: hồ sơ bệnh nhân, lịch hẹn và đặt lịch trực tuyến, tiếp nhận và hàng chờ, phiên khám với sơ đồ răng và lịch sử điều trị theo từng răng, kế hoạch điều trị và báo giá, hóa đơn và thanh toán (kể cả chuyển khoản VietQR được đối soát tự động), nhân sự, ca làm việc và tính lương, kho vật tư, nhắc lịch qua email và SMS, bảng điều khiển và báo cáo cho quản lý. Bệnh nhân có thể tự đặt lịch, xác nhận hoặc dời lịch và tra cứu lịch sử khám qua đường dẫn bảo mật mà không cần tài khoản. Điểm nổi bật của hệ thống là lịch sử điều trị theo từng răng, chống đặt trùng lịch ở mức cơ sở dữ liệu và đối soát chuyển khoản tự động.
 
-Hệ thống dùng kiến trúc ứng dụng một trang (React) gọi REST API (NestJS) trên cơ sở dữ liệu PostgreSQL, gồm 24 module nghiệp vụ, khoảng 340 điểm cuối API và 71 bảng dữ liệu. Phân quyền theo vai trò với 133 mã quyền, kết hợp giới hạn theo từng dòng dữ liệu (bác sĩ chỉ thấy bệnh nhân của mình) và nhật ký kiểm toán cho mọi thao tác nhạy cảm. Đồ án tích hợp mô hình ngôn ngữ lớn ở dạng có kiểm soát: AI chỉ soạn nháp và đề xuất, người dùng duyệt mới thực hiện, mô hình không nhìn thấy tên hay số điện thoại bệnh nhân.
+Hệ thống dùng kiến trúc ứng dụng một trang (React) gọi REST API (NestJS) trên cơ sở dữ liệu PostgreSQL, gồm 24 module nghiệp vụ, 343 điểm cuối API và 71 bảng dữ liệu. Phân quyền theo vai trò với 133 mã quyền, kết hợp giới hạn theo từng dòng dữ liệu (bác sĩ chỉ thấy bệnh nhân của mình) và nhật ký kiểm toán cho mọi thao tác nhạy cảm. Đồ án tích hợp mô hình ngôn ngữ lớn ở dạng có kiểm soát: AI chỉ soạn nháp và đề xuất, người dùng duyệt mới thực hiện, mô hình không nhìn thấy tên hay số điện thoại bệnh nhân.
 
-Chất lượng được bảo đảm bằng 1.808 kiểm thử đơn vị (bao phủ 76,6% số dòng mã service và controller), 113 kiểm thử API trên PostgreSQL thật và 122 kịch bản kiểm thử giao diện tự động, chạy trong 10 bước kiểm tra liên tục trước mỗi lần cập nhật. Hệ thống đã được triển khai bằng Docker trên máy chủ ảo và đáp ứng các mục tiêu trong phiếu giao đề tài, trừ phần lưu trữ phim X-quang được để lại làm hướng phát triển.
+Chất lượng được bảo đảm bằng 1.814 kiểm thử đơn vị (bao phủ 76,6% số dòng mã service và controller), 113 kiểm thử API trên PostgreSQL thật và 123 kịch bản kiểm thử giao diện tự động, chạy trong 10 bước kiểm tra liên tục trước mỗi lần cập nhật. Hệ thống đã được triển khai bằng Docker trên máy chủ ảo và đáp ứng các mục tiêu trong phiếu giao đề tài, trừ phần lưu trữ phim X-quang được để lại làm hướng phát triển.
 
 **Từ khóa:** quản lý phòng khám nha khoa, sơ đồ răng FDI, đặt lịch trực tuyến, VietQR, phân quyền theo vai trò, mô hình ngôn ngữ lớn, NestJS, React, PostgreSQL.
 
@@ -217,6 +217,7 @@ DANH MỤC TỪ VIẾT TẮT
 | HTML | HyperText Markup Language | Ngôn ngữ đánh dấu siêu văn bản |
 | HTTP | Hypertext Transfer Protocol | Giao thức truyền siêu văn bản |
 | HTTPS | HTTP Secure | HTTP có mã hóa |
+| IP | Internet Protocol | Giao thức Internet; địa chỉ IP là địa chỉ của máy trên mạng |
 | ISO/IEC | International Organization for Standardization / International Electrotechnical Commission | Tổ chức Tiêu chuẩn hóa Quốc tế / Ủy ban Kỹ thuật Điện Quốc tế |
 | JSON | JavaScript Object Notation | Định dạng dữ liệu dạng văn bản |
 | JSONB | JSON Binary | Kiểu dữ liệu JSON lưu dạng nhị phân của PostgreSQL |
@@ -238,6 +239,7 @@ DANH MỤC TỪ VIẾT TẮT
 | UML | Unified Modeling Language | Ngôn ngữ mô hình hóa thống nhất |
 | UTC | Coordinated Universal Time | Giờ phối hợp quốc tế |
 | UUID | Universally Unique Identifier | Định danh duy nhất toàn cục |
+| WCAG | Web Content Accessibility Guidelines | Hướng dẫn về khả năng tiếp cận nội dung web |
 
 [[NGAT]]
 
@@ -252,6 +254,7 @@ DANH MỤC THUẬT NGỮ
 | Sơ đồ răng (dental chart) | Tình trạng từng răng (bình thường, sâu, đã hàn, bọc mão, đã nhổ, implant, cần nhổ) được lưu thành một bản chụp cho mỗi phiên khám. |
 | Hàng chờ (queue) | Danh sách bệnh nhân đã check-in trong ngày, chờ bác sĩ gọi vào khám. |
 | Nhắc tái khám (recall) | Lời nhắc định kỳ gửi cho bệnh nhân đến hạn kiểm tra lại (ví dụ 6 tháng cạo vôi). |
+| Điểm cuối API (endpoint) | Một địa chỉ cùng phương thức HTTP mà máy chủ cung cấp cho một thao tác, ví dụ `POST /appointments` để tạo lịch hẹn. |
 | Đối soát (reconciliation) | Khớp một giao dịch chuyển khoản ngân hàng với hóa đơn tương ứng. |
 | Webhook | Lời gọi HTTP mà một hệ thống ngoài (ví dụ ngân hàng) gửi tới hệ thống khi có sự kiện. |
 | Nhật ký kiểm toán (audit log) | Bản ghi về việc ai đã làm gì, lúc nào, trên dữ liệu nào; ứng dụng chỉ ghi thêm, không có chức năng sửa hay xóa. |

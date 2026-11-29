@@ -57,6 +57,38 @@ describe('JwtStrategy.validate', () => {
       ).rejects.toThrow('Phiên đăng nhập đã bị thu hồi');
     });
 
+    it('refuses a token issued in the same second, just before the revocation', async () => {
+      const prisma = createPrismaMock();
+      const at = new Date('2026-11-28T10:00:00.700Z');
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+        id: 'u-1',
+        email: 'a@clinic.local',
+        deactivatedAt: null,
+        deletedAt: null,
+        status: 'ACTIVE',
+        sessionsRevokedAt: at,
+        userRoles: [],
+      });
+      const strategy = new JwtStrategy(prisma as never);
+      const second = Math.floor(at.getTime() / 1000);
+      await expect(
+        strategy.validate(
+          {} as never,
+          { sub: 'u-1', iat: second, issuedAtMs: at.getTime() - 300 } as never,
+        ),
+      ).rejects.toThrow('Phiên đăng nhập đã bị thu hồi');
+      // An older token without the millisecond claim, same second: refused too.
+      await expect(
+        strategy.validate({} as never, { sub: 'u-1', iat: second } as never),
+      ).rejects.toThrow('Phiên đăng nhập đã bị thu hồi');
+      // Signed in again a moment later, still in that second: accepted.
+      const ok = await strategy.validate(
+        {} as never,
+        { sub: 'u-1', iat: second, issuedAtMs: at.getTime() + 5 } as never,
+      );
+      expect(ok.sub).toBe('u-1');
+    });
+
     it('accepts a token issued after signing in again', async () => {
       const result = await strategyFor().validate(
         {} as never,
