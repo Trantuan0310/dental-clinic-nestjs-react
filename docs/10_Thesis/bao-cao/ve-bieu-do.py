@@ -32,14 +32,14 @@ plt.rcParams.update({
 # (nhóm, đơn vị, API, E2E)
 NHOM = [
     ("Bệnh nhân (BN)", 89, 10, 11),
-    ("Lịch hẹn, tiếp nhận (LH)", 625, 21, 18),
+    ("Lịch hẹn, tiếp nhận (LH)", 627, 21, 18),
     ("Khám, điều trị (KB)", 242, 17, 7),
     ("Hóa đơn, thanh toán (TT)", 118, 11, 7),
     ("Nhân sự, lương (NS)", 298, 23, 9),
     ("Kho vật tư (KH)", 27, 4, 3),
     ("Báo cáo (BC)", 58, 1, 9),
     ("Trợ lý AI (AI)", 80, 0, 7),
-    ("Quản trị, phân quyền (QT)", 192, 23, 19),
+    ("Quản trị, phân quyền (QT)", 195, 23, 20),
     ("Hạ tầng, giao diện chung", 79, 3, 32),
 ]
 

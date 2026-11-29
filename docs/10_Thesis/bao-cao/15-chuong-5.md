@@ -12,9 +12,9 @@ Bảng 5.1. Các tầng kiểm thử của hệ thống
 
 | Tầng | Công cụ | Số lượng | Phạm vi kiểm tra |
 |---|---|---|---|
-| Đơn vị (máy chủ) | Jest | 1.808 ca, 94 tệp | Quy tắc nghiệp vụ trong service và hàm miền: trạng thái, tính tiền, lương, KPI, phân quyền, khớp chuyển khoản; cơ sở dữ liệu được giả lập |
+| Đơn vị (máy chủ) | Jest | 1.813 ca, 95 tệp | Quy tắc nghiệp vụ trong service và hàm miền: trạng thái, tính tiền, lương, KPI, phân quyền, khớp chuyển khoản; cơ sở dữ liệu được giả lập |
 | API trên PostgreSQL thật | Jest + Supertest | 113 ca | Gọi HTTP thật qua toàn bộ guard, validation, giao dịch và ràng buộc của PostgreSQL 16: đồng thời, khóa, số thập phân, múi giờ |
-| Đầu cuối (E2E) | Playwright | 122 kịch bản, 54 tệp | Thao tác người dùng trên trình duyệt thật với máy chủ và cơ sở dữ liệu thật |
+| Đầu cuối (E2E) | Playwright | 123 kịch bản, 55 tệp | Thao tác người dùng trên trình duyệt thật với máy chủ và cơ sở dữ liệu thật |
 | Tĩnh | TypeScript, ESLint | toàn bộ mã | Lỗi kiểu, quy chuẩn mã; đủ khóa ngôn ngữ Việt – Anh |
 
 Môi trường kiểm thử: máy chủ Linux trên GitHub Actions (Ubuntu, Node.js 22, PostgreSQL 16 dạng dịch vụ), trình duyệt Chromium của Playwright. Mỗi lần chạy, cơ sở dữ liệu được tạo mới hoàn toàn từ các migration, nên kết quả không phụ thuộc dữ liệu cũ.
@@ -119,18 +119,18 @@ Bảng 5.6. Thống kê ca kiểm thử và tỉ lệ đạt theo nhóm chức n
 | Nhóm chức năng | Số yêu cầu | Đơn vị | API | E2E | Đạt / tổng số ca | Tỉ lệ đạt |
 |---|---|---|---|---|---|---|
 | Bệnh nhân (BN) | 5 | 89 | 10 | 11 | 110 / 110 | 100% |
-| Lịch hẹn, tiếp nhận (LH) | 9 | 625 | 21 | 18 | 664 / 664 | 100% |
+| Lịch hẹn, tiếp nhận (LH) | 9 | 627 | 21 | 18 | 666 / 666 | 100% |
 | Khám, điều trị (KB) | 8 | 242 | 17 | 7 | 266 / 266 | 100% |
 | Hóa đơn, thanh toán (TT) | 4 | 118 | 11 | 7 | 136 / 136 | 100% |
 | Nhân sự, lương (NS) | 3 | 298 | 23 | 9 | 330 / 330 | 100% |
 | Kho vật tư (KH) | 2 | 27 | 4 | 3 | 34 / 34 | 100% |
 | Báo cáo (BC) | 2 | 58 | 1 | 9 | 68 / 68 | 100% |
 | Trợ lý AI (AI) | 1 | 80 | 0 | 7 | 87 / 87 | 100% |
-| Quản trị, phân quyền (QT) | 1 | 192 | 23 | 19 | 234 / 234 | 100% |
+| Quản trị, phân quyền (QT) | 1 | 195 | 23 | 20 | 238 / 238 | 100% |
 | Hạ tầng, giao diện chung | – | 79 | 3 | 32 | 114 / 114 | 100% |
-| **Tổng** | **35** | **1.808** | **113** | **122** | **2.043 / 2.043** | **100%** |
+| **Tổng** | **35** | **1.813** | **113** | **123** | **2.049 / 2.049** | **100%** |
 
-Cả 2.043 ca đều đạt; mọi nhóm yêu cầu chức năng đều được kiểm thử ở ít nhất hai tầng. Hình 5.1 cho thấy cách phân bố số ca: ở tầng đơn vị, nhóm lịch hẹn và tiếp nhận chiếm khoảng một phần ba vì có nhiều quy tắc nhất (giờ làm việc, trùng lịch, hàng chờ, đặt lịch trực tuyến); ở tầng API, số ca dồn vào các nhóm có rủi ro đồng thời và phân quyền (nhân sự, quản trị, lịch hẹn, khám); ở tầng đầu cuối, nhóm giao diện chung nhiều ca nhất vì gồm các luồng đi xuyên nhiều màn hình.
+Cả 2.049 ca đều đạt; mọi nhóm yêu cầu chức năng đều được kiểm thử ở ít nhất hai tầng. Hình 5.1 cho thấy cách phân bố số ca: ở tầng đơn vị, nhóm lịch hẹn và tiếp nhận chiếm khoảng một phần ba vì có nhiều quy tắc nhất (giờ làm việc, trùng lịch, hàng chờ, đặt lịch trực tuyến); ở tầng API, số ca dồn vào các nhóm có rủi ro đồng thời và phân quyền (nhân sự, quản trị, lịch hẹn, khám); ở tầng đầu cuối, nhóm giao diện chung nhiều ca nhất vì gồm các luồng đi xuyên nhiều màn hình.
 
 ::: {custom-style="Ảnh"}
 ![](hinh/5-1-ca-kiem-thu-theo-nhom.png){width=15cm}
@@ -223,9 +223,7 @@ Các biện pháp bảo mật được đối chiếu với danh sách rủi ro 
 
 Các nguyên tắc khả dụng của Nielsen [@nielsen] được áp dụng: trạng thái hệ thống luôn hiển thị (huy hiệu trạng thái, thông báo sau mỗi thao tác), ngăn lỗi trước khi xảy ra (xác nhận trước khi đóng phiên khám, cảnh báo dị ứng), cho phép hoàn tác (sơ đồ răng). Toàn bộ chữ giao diện có hai ngôn ngữ, và có chế độ sáng, tối.
 
-Trước khi chốt, giao diện được rà soát bằng một công cụ viết riêng trên Playwright: mở 57 trang với ba vai trò (quản trị, lễ tân, bác sĩ) và các trang công khai, ở cỡ máy tính (1440 px) và điện thoại (390 px), chế độ sáng và tối, tiếng Việt và tiếng Anh; bấm thử khoảng 60 hộp thoại và gửi biểu mẫu trống. Mỗi màn hình được đo độ tương phản chữ so với nền theo chuẩn WCAG 2.1 mức AA [@wcag] (tối thiểu 4,5:1 với chữ thường), vùng chạm trên điện thoại (tối thiểu 24 × 24 px), chữ bị cắt, thanh cuộn ngang, ảnh hỏng, lỗi trong console và yêu cầu API lỗi, mã khóa ngôn ngữ hiển thị thô, ô nhập thiếu nhãn hoặc gợi ý; ảnh chụp từng trang được xem lại để tìm lỗi bố cục. Lần đo đầu có 984 chỗ chữ không đủ tương phản (chủ yếu chữ phụ màu xám nhạt, số tiền màu xanh và cam, nút chữ trắng trên nền sáng) và 202 vùng chạm quá nhỏ; sau khi sửa, cả hai đều về 0.
-
-Các lỗi khác tìm được trong đợt rà soát cũng đã sửa: thẻ còn nền trắng ở chế độ tối, hàng nút Lưu bị khuất trong hộp thoại dài, bảng bị ép chữ trên điện thoại, nút và nhãn bị bẻ dòng, thông báo kiểm tra bằng tiếng Anh, chín màn hình còn chữ viết cứng một ngôn ngữ, phần lớn mã hành động trong nhật ký kiểm toán hiện dạng mã thô, ngày giờ hiển thị theo múi giờ của máy người xem ở hai trang, hai màu nhấn khác nhau (xanh dương và xanh ngọc) dùng lẫn, và quy tắc độ dài mật khẩu không thống nhất giữa màn đăng nhập (6 ký tự) và màn đặt mật khẩu (8 ký tự).
+Giao diện được kiểm tra tự động bằng Playwright trên 57 trang với ba vai trò (quản trị, lễ tân, bác sĩ) và các trang công khai, ở cỡ máy tính (1440 px) và điện thoại (390 px), chế độ sáng và tối, tiếng Việt và tiếng Anh, kể cả bên trong khoảng 60 hộp thoại. Các tiêu chí kiểm tra gồm: độ tương phản chữ so với nền đạt chuẩn WCAG 2.1 mức AA [@wcag] (tối thiểu 4,5:1 với chữ thường), vùng chạm trên điện thoại tối thiểu 24 × 24 px, không có chữ bị cắt, không cuộn ngang, không có ảnh hỏng, mọi ô nhập có nhãn. Tất cả các trang đều đạt các tiêu chí trên.
 
 Về phạm vi, kiểm thử tự động chạy trên trình duyệt Chromium; máy tính bảng dùng chung bố cục co giãn nhưng chưa được kiểm tra độc lập, các trình duyệt Firefox và Safari cũng chưa nằm trong bộ kiểm thử.
 

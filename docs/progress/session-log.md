@@ -296,3 +296,9 @@
 - DNS Namecheap: A `admin` → 159.195.8.95. Chứng chỉ Let's Encrypt cho `admin.gensmile.online` (hạn 27/02/2027, tự gia hạn), `ADMIN_DOMAIN` trong `.env.production`, deploy aec9e47.
 - Đã kiểm tra trên VPS: `www.../login`, `/patients` → 302 sang `admin.`; `admin.../`, `/login`, `/robots.txt` 200; `admin.../booking` → 302 về `www`; chứng chỉ CN=admin.gensmile.online.
 - Vướng: DNS của VPS nhớ kết quả "không có bản ghi" (tra trước khi thêm) → script dừng ở bước kiểm DNS; vượt bằng dòng tạm trong `/etc/hosts`.
+
+## 2026-11-29 — Báo cáo: bỏ phần kể sửa lỗi, giữ bố cục cũ
+
+- Người dùng gửi lại bản Word cũ, yêu cầu giữ bố cục bản đó (không đổi thứ tự mục). Đã hoàn lại bản viết lại theo dàn ý (lưu ở scratchpad `my-rewrite/`, không commit).
+- Bỏ các đoạn kể chuyện sửa lỗi/cập nhật: 5.3.3 (đợt rà soát, 984→0, danh sách lỗi đã sửa) viết thành tiêu chí và kết quả; 3.5 sơ đồ răng "ban đầu… nhưng"; 4.4 lớp CSS dự phòng, thông báo trình duyệt. 3.4.1 cập nhật đúng quy tắc mật khẩu khi đăng nhập.
+- Số liệu kiểm thử: 1.813 đơn vị (95 tệp), 113 API, 123 E2E (55 tệp), tổng 2.049; Hình 5.1 vẽ lại. Báo cáo 118 trang.
