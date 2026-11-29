@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { JwtModule } from '@nestjs/jwt';
+import { JwtModule, type JwtSignOptions } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthController } from './auth.controller';
@@ -23,7 +23,9 @@ import { AuditModule } from '../audit/audit.module';
         return {
           secret,
           signOptions: {
-            expiresIn: configService.get<string>('JWT_ACCESS_TTL') || '15m',
+            // e.g. "15m", "1h" (ms-style duration string).
+            expiresIn: (configService.get<string>('JWT_ACCESS_TTL') ||
+              '15m') as JwtSignOptions['expiresIn'],
           },
         };
       },

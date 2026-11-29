@@ -116,3 +116,4 @@ Cập nhật lần cuối: 08/11/2026 (sau các PR #87 đến #95).
 - Tra tên miền con trước khi thêm bản ghi làm DNS của VPS nhớ kết quả âm tới ~1 giờ: kiểm tra bản ghi bằng `dig @1.1.1.1`/máy chủ DNS gốc, và trên VPS dùng `curl --resolve` hoặc dòng tạm trong /etc/hosts.
 - Báo cáo: KHÔNG thêm dòng "Nguồn: …" dưới hình/bảng — người dùng đã yêu cầu bỏ (dù dàn ý ghi có); không đổi bố cục báo cáo khi không được yêu cầu.
 - Thời điểm thu hồi phiên phải so theo mili-giây: `iat` của JWT chỉ có giây, mã cấp cùng giây trước lệnh thu hồi sẽ lọt — thêm claim ms.
+- Nâng cấp NestJS 11 (Express 5): đường dẫn có `(.*)` phải đổi sang `{*name}` — chỉ hiện thành cảnh báo LegacyRouteConverter lúc khởi động, test không bắt được; luôn đọc log khởi động sau khi nâng cấp.

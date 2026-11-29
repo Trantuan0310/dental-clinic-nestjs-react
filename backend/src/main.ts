@@ -36,7 +36,7 @@ async function bootstrap() {
   // /api/v1/* (the versioning layer still appends the `/v1` segment).
   // Exclude health, docs and the brand preview from the API prefix.
   app.setGlobalPrefix('api', {
-    exclude: ['health', 'health/ready', 'docs/(.*)', '__brand-preview'],
+    exclude: ['health', 'health/ready', 'docs/{*path}', '__brand-preview'],
   });
 
   app.use(cookieParser());

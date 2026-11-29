@@ -315,3 +315,11 @@
 - Thư viện: `npm audit fix` (không lên bản lớn) vá proxy-addr (nghiêm trọng, giả mạo IP), compression, axios, follow-redirects. Còn lại cần lên bản lớn (NestJS 11+, nodemailer 10, zod 4, react-router 7, i18next) — đề xuất làm riêng.
 - Không lỗi: mọi API có khai báo quyền hoặc công khai có chủ đích; 343 API với dữ liệu sai (đã và chưa đăng nhập) không lỗi 500; duyệt 168 trang × 3 vai trò + công khai không lỗi thật (2 báo nhầm: menu ngôn ngữ đóng, nút "+" trong suốt); log máy chủ sạch.
 - Kiểm tra: backend 1.814 + 113 API; frontend typecheck/build; E2E 123/123. Báo cáo cập nhật số ca (2.050).
+
+## 2026-11-29 — Bản cuối: nâng cấp thư viện, 0 lỗ hổng
+
+- Backend: NestJS 10 → 11.2 (Express 5), @nestjs/config 4, schedule 6, swagger 11, throttler 6, event-emitter 3, jwt 11, passport 11; nodemailer 10; zod 4; bỏ gói `openai` không dùng; `overrides` cho multer, body-parser, qs, file-type, js-yaml, lodash, uuid. Sửa: kiểu `expiresIn` (jwt 11), `crypto.randomUUID` thay `uuid`, đường dẫn loại trừ `docs/{*path}` (cú pháp Express 5). `npm audit --omit=dev`: 0.
+- Frontend: react-router 7, i18next 27 + react-i18next 18, zod 4, @hookform/resolvers 5. Sửa kiểu `t()` (không nhận options undefined), `useForm<input, unknown, output>` với `z.coerce`, bỏ cờ `future` của router. Thông báo lỗi biểu mẫu mặc định theo ngôn ngữ (`lib/zodMessages.ts`, khóa `uiCommon.formErrors`) — trước đây màn cấu hình lương hiện tiếng Anh. `npm audit --omit=dev`: 0.
+- E2E `booking-clinic-time`: xử lý ô ngày có "+N lịch hẹn" khi chạy lại trên cùng CSDL.
+- Kiểm tra: backend 1.814 + 113 API; frontend typecheck/lint/build; nodemailer 10 nạp bằng require và gửi thử được.
+- E2E: kịch bản luồng dài dựa vào trang 1 của danh sách lịch hôm nay → tìm theo tên bệnh nhân trước khi chọn dòng. Toàn bộ E2E trên CSDL mới dựng như CI (`e2e_fresh`): 122 đạt, 1 bỏ qua có chủ đích (previsit-roles chỉ chạy trên `dental_e2e`, đã đạt ở các lượt trước).

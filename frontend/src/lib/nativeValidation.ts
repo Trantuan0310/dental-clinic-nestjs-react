@@ -5,7 +5,7 @@ type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 /** The message for the first failed constraint, in the app's language. */
 export function nativeValidationMessage(el: Field): string {
   const v = el.validity;
-  const k = (key: string, o?: Record<string, unknown>) => i18n.t(`uiCommon.nativeValidation.${key}`, o);
+  const k = (key: string, o?: Record<string, unknown>) => i18n.t(`uiCommon.nativeValidation.${key}`, o ?? {});
   if (v.valueMissing) {
     if (el instanceof HTMLSelectElement) return k('valueMissingSelect');
     if (el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio')) return k('valueMissingCheck');

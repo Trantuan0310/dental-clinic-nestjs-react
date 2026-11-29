@@ -61,7 +61,7 @@ export default function RescheduleRequestsPage() {
 
 function RequestCard({ row, onApprove, busy, canApprove }: { row: RequestRow; onApprove: (startAt?: string) => void; busy: boolean; canApprove: boolean }) {
   const { t } = useTranslation();
-  const k = (key: string, o?: Record<string, unknown>) => t(`uiScheduling.rescheduleRequests.${key}`, o);
+  const k = (key: string, o?: Record<string, unknown>) => t(`uiScheduling.rescheduleRequests.${key}`, o ?? {});
   const [selected, setSelected] = useState('');
   const noteOnly = !row.requestedStartAt;
   return (

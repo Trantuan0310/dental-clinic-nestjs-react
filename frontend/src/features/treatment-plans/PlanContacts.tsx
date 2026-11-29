@@ -18,7 +18,7 @@ export function PlanContacts({
   canRecord: boolean;
 }) {
   const { t } = useTranslation();
-  const k = (key: string, o?: Record<string, unknown>) => t(`uiPlans.contacts.${key}`, o);
+  const k = (key: string, o?: Record<string, unknown>) => t(`uiPlans.contacts.${key}`, o ?? {});
   const qc = useQueryClient();
   const [draft, setDraft] = useState(false),
     [channel, setChannel] = useState('PHONE'),

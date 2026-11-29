@@ -151,7 +151,7 @@ export function ServicePicker({
                 >
                   <span className="font-medium text-gray-900 dark:text-surface-100">{s.name}</span>
                   <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                    <span className="font-semibold text-brand-700 dark:text-brand-300">{servicePriceText(s, t)}</span>
+                    <span className="font-semibold text-brand-700 dark:text-brand-300">{servicePriceText(s, (k, o) => t(k, o ?? {}))}</span>
                     <span className="inline-flex items-center gap-1 text-gray-500 dark:text-surface-400">
                       <Clock className="h-3.5 w-3.5" aria-hidden />
                       {t("uiScheduling.bookingWizard.minutes", { count: s.durationMinutes })}

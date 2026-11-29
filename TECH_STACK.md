@@ -10,7 +10,7 @@
 | Layer       | Công nghệ            | Lý do chính |
 | ----------- | -------------------- | ----------- |
 | Runtime     | Node.js 22 (LTS)     | Hệ sinh thái TS dày đặc, đủ nhanh cho MVP |
-| Backend     | NestJS 10            | Opinionated, DDD-friendly, DI built-in |
+| Backend     | NestJS 11            | Opinionated, DDD-friendly, DI built-in |
 | Language    | TypeScript 5 (strict) | An toàn kiểu, editor hỗ trợ mạnh |
 | Frontend    | React 18 + Vite + TS | Phổ biến, hire dễ, Vite nhanh |
 | Database    | PostgreSQL 16        | Quan hệ mạnh, JSONB cho linh hoạt, FOSS |
