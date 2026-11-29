@@ -290,3 +290,9 @@
 - Tách tên miền: `ADMIN_DOMAIN` (để trống = một tên miền như cũ). nginx `frontend/nginx/{single,split}.conf.template`, chọn bởi `docker-entrypoint.d/18-gensmile-site.sh`; trang nhân viên mở trên tên miền chính → 302 sang `admin.`, trang bệnh nhân trên `admin.` → về tên miền chính; `admin.` có `noindex`. `staffAppUrl()` cho link gửi nhân viên (sửa email cảnh báo nhắc lịch trước đây trỏ `/booking-requests` về trang công khai). Frontend `config/sites.ts` + `SiteLink`. `CORS_ORIGIN` nhận danh sách.
 - VPS: `scripts/admin-subdomain-vps.sh admin.gensmile.online` (kiểm DNS, certbot standalone vào `$TLS_CERT_DIR/admin/`, tự gia hạn, ghi `.env.production`) rồi `deploy-vps.sh`. Hướng dẫn `docs/08_Deployment/SUBDOMAIN_ADMIN.md`.
 - Kiểm tra: backend 1.813 test; frontend typecheck/lint/build; nginx thật với chứng chỉ tự ký (curl + Playwright trên gensmile.test/admin.gensmile.test: landing, đăng nhập ở admin, giữ phiên khi tải lại, chuyển hướng hai chiều); chế độ một tên miền `nginx -t` đạt; E2E liên quan 10/10. Chưa build được image Docker tại chỗ (không có daemon) — CI build.
+
+## 2026-11-29 — Tách tên miền đã chạy trên VPS
+
+- DNS Namecheap: A `admin` → 159.195.8.95. Chứng chỉ Let's Encrypt cho `admin.gensmile.online` (hạn 27/02/2027, tự gia hạn), `ADMIN_DOMAIN` trong `.env.production`, deploy aec9e47.
+- Đã kiểm tra trên VPS: `www.../login`, `/patients` → 302 sang `admin.`; `admin.../`, `/login`, `/robots.txt` 200; `admin.../booking` → 302 về `www`; chứng chỉ CN=admin.gensmile.online.
+- Vướng: DNS của VPS nhớ kết quả "không có bản ghi" (tra trước khi thêm) → script dừng ở bước kiểm DNS; vượt bằng dòng tạm trong `/etc/hosts`.

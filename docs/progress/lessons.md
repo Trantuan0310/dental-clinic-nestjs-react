@@ -113,3 +113,4 @@ Cập nhật lần cuối: 08/11/2026 (sau các PR #87 đến #95).
 - Muốn thu hồi JWT ngay mà không thêm bảng danh sách đen: lưu một mốc thời gian trên user và so với `iat` trong strategy vốn đã đọc user mỗi yêu cầu — không tốn thêm truy vấn.
 - `npm run lint` của backend có `--fix` và định dạng lại cả file không liên quan: trước khi commit xem `git status`, kiểm lint riêng file đã sửa bằng `npx eslint <thư mục> --max-warnings 0`.
 - Thử nginx nhiều tên miền không cần DNS/Docker: cài nginx, chứng chỉ tự ký có SAN, `curl --noproxy '*' --resolve` và Chromium `--host-resolver-rules` với biến proxy đã gỡ (proxy của môi trường chặn tên miền giả).
+- Tra tên miền con trước khi thêm bản ghi làm DNS của VPS nhớ kết quả âm tới ~1 giờ: kiểm tra bản ghi bằng `dig @1.1.1.1`/máy chủ DNS gốc, và trên VPS dùng `curl --resolve` hoặc dòng tạm trong /etc/hosts.
