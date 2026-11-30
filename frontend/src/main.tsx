@@ -6,9 +6,11 @@ import { AppRoutes } from '@/routes/AppRoutes';
 import { AppToaster } from '@/components/ui/Toast';
 import '@/locales';
 import { installNativeValidationMessages } from '@/lib/nativeValidation';
+import { installStaleChunkReload } from '@/lib/staleChunk';
 import '@/index.css';
 
 installNativeValidationMessages();
+installStaleChunkReload();
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>

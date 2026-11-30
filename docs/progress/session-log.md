@@ -183,3 +183,8 @@
 
 - Người dùng bỏ phương án 24/24: muốn cấu hình bình thường + lịch hẹn sẵn 9h30 với BS Trần Tuấn Anh (tuanstyle0310@gmail.com). 30/11 9h30 đã qua (lúc đó ~21h) → đề xuất 01/12 9h30.
 - `backend/prisma/seed-demo-appointment.ts` + `scripts/demo-appointment-vps.sh` (`DEMO_APPT_AT`, `DEMO_DENTIST`, tùy chọn `DEMO_SERVICE`, `DEMO_PATIENT`): tạo lịch CONFIRMED kèm appointment_services, gán bác sĩ KHAM_TQ + TRAM_COMPOSITE (lâu dài), hủy lịch mở khác của bệnh nhân trong ngày, báo trùng giờ; chạy lại giữ nguyên. Thử cục bộ: trùng 9h15 báo lỗi đúng; 21h30 tạo được, chạy lại không trùng. Kịch bản thêm mục 3.1b.
+
+## 2026-11-30 — Tab cũ sau deploy tự tải lại
+
+- Lỗi người dùng gặp: "Failed to fetch dynamically imported module …/WaitlistPage-….js" (tab mở trước deploy, tên file mới). Thêm `lib/staleChunk.ts` (bắt `vite:preloadError`, tải lại tối đa 1 lần/30 giây) và `components/RouteError.tsx` làm `errorElement` gốc (lỗi bản cũ thì tự tải lại, lỗi khác hiện thông báo vi/en có nút Tải lại). typecheck, lint (khóa i18n) và build đạt.
+- "Tra cứu lịch hẹn" công khai chỉ tìm yêu cầu đặt online (`booking_requests`); lịch do lễ tân/script tạo không hiện ở đó — đúng thiết kế.
