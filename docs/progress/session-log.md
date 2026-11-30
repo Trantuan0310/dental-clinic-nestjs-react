@@ -144,3 +144,8 @@
 
 - `scripts/clinic-hours-vps.sh 24h|normal`: sửa `CLINIC_HOURS`/`CLINIC_SUNDAY_HOURS` trong `.env.production` (giữ bản sao `.bak-…`) rồi deploy lại (giao diện đọc giờ lúc build). Ca bác sĩ demo trong `seed-demo-defense.ts` đổi thành 00:00–23:59.
 - Thử cục bộ với giờ 24/24: Chủ nhật 06/12 bác sĩ demo có 95 khung 00:00–23:30; bác sĩ không có lịch vẫn NO_SCHEDULE. Chưa chạy trên VPS.
+
+## 2026-11-30 — Cập nhật kịch bản demo theo script
+
+- `KICH_BAN_DEMO_BAO_VE.md`: mục 3 viết lại — 3.1 ba lệnh trên VPS (deploy nhánh, `clinic-hours-vps.sh 24h`, `demo-defense-vps.sh`) thay cho các bước làm tay (chọn bệnh nhân, thêm dị ứng, mở ca, sửa env); 3.2 bốn cửa sổ Chrome profile riêng với `admin.gensmile.online`; 3.4 dọn sau buổi bảo vệ. Bỏ mục lỗi tập dượt 25/11 (đã sửa hết), số kiểm thử 1.814/113/123. `HUONG_DAN_THUYET_TRINH_DEMO.md` mục 0 dùng cùng ba lệnh. Docx/pdf xuất lại trong `out-demo/`.
+- Script nạp dữ liệu: lần chạy đầu trên VPS báo "Không có tài khoản quản trị" (tra vai trò theo tên) → đã đổi sang tra theo `roles.code`; chờ người dùng chạy lại.

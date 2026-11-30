@@ -8,15 +8,20 @@
 
 ---
 
-## 0. Nạp dữ liệu demo (một lệnh, chạy trên VPS)
+## 0. Nạp dữ liệu demo (chạy trên VPS)
 
-Script có trên VPS sau khi nhánh đã gộp vào `main` và deploy, hoặc sau khi deploy thẳng nhánh: `git fetch origin; git show origin/claude/trusting-gauss-8544yk:scripts/deploy-vps.sh > /tmp/deploy-vps.sh; bash /tmp/deploy-vps.sh origin/claude/trusting-gauss-8544yk`. Chạy hôm trước hoặc sáng hôm bảo vệ, thay ngày bằng ngày bảo vệ:
+Chạy hôm trước hoặc sáng hôm bảo vệ, mỗi lệnh chờ xong mới chạy lệnh sau; thay ngày bằng ngày bảo vệ. Ba lệnh này giống mục 3.1 của `KICH_BAN_DEMO_BAO_VE.md`:
 
 ```bash
-cd /opt/dental-clinic/production; DEMO_DATE=2026-12-05 bash scripts/demo-defense-vps.sh
+cd /opt/dental-clinic/production
+git fetch origin; git show origin/claude/trusting-gauss-8544yk:scripts/deploy-vps.sh > /tmp/deploy-vps.sh; bash /tmp/deploy-vps.sh origin/claude/trusting-gauss-8544yk
+bash scripts/clinic-hours-vps.sh 24h
+DEMO_DATE=2026-12-05 bash scripts/demo-defense-vps.sh
 ```
 
-Script tự làm các việc sau:
+Lệnh 1 deploy nhánh có các script demo; code hệ thống giống hệt `main`. Lệnh 2 mở cửa 24/24 (xem mục 0.0). Lệnh 3 nạp dữ liệu demo.
+
+Lệnh 3 tự làm các việc sau:
 
 1. Chọn bệnh nhân demo: nam, 25–60 tuổi, có ít nhất 3 lần khám đã đóng, đã điều trị răng 37 (không có thì răng hàm 36, 47 hoặc 46), ưu tiên người tên Sơn.
 2. Thêm dị ứng **Penicillin** cho bệnh nhân đó, và đổi các đơn Amoxicillin cũ của người này sang Clindamycin.
@@ -76,7 +81,7 @@ Mỗi tab là **một cửa sổ Chrome dùng profile riêng**. Hai tab trong c�
 Ngoài bốn tab trên còn cần:
 
 - **Slide** cho Phần A, gồm 5 slide (mục A.1 đến A.5), mở ở một cửa sổ riêng.
-- **Terminal** đã dán sẵn lệnh mô phỏng ngân hàng (mục 3.4 của kịch bản cũ). Khóa chỉ dán lúc chuẩn bị, không chụp màn hình.
+- **Terminal** đã dán sẵn lệnh mô phỏng ngân hàng (mục 3.3 của `KICH_BAN_DEMO_BAO_VE.md`). Khóa chỉ dán lúc chuẩn bị, không chụp màn hình.
 - **Video dự phòng** quay sẵn từng bước B1 đến B6.
 
 Chuyển giữa các cửa sổ bằng **Alt+Tab** (macOS: **Cmd+`**). Phóng to trình duyệt 125% để máy chiếu đọc rõ.
