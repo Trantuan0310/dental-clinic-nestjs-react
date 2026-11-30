@@ -213,3 +213,7 @@
 ## 2026-11-30 — Kịch bản demo luồng chính + AI
 
 - `DEMO_TUNG_BUOC.md` viết lại: Phần 1 luồng chính 7 bước có 3 chỗ AI (tóm tắt hồ sơ ở Dashboard bác sĩ, AI soạn từ ghi nhanh, AI soạn tin nhắc lịch); Phần 2 trợ lý AI dạng chat (hỏi đáp + thẻ đề xuất đặt lịch), AI nhận xét báo cáo, Dashboard. Mỗi bước AI có cách làm tay khi AI rơi về mẫu. Lưu ý: câu người dùng gõ vào trợ lý (có tên) vẫn đi tới AI; chỉ kết quả công cụ là mã P1.
+
+## 2026-11-30 — Demo hai kịch bản
+
+- `DEMO_TUNG_BUOC.md` tách thành Kịch bản A (luồng chính, không AI, A1–A7) và Kịch bản B (luồng chính + 5 bước AI B1–B5 chèn đúng chỗ, có bảng thứ tự và cách làm khi AI không chạy).
