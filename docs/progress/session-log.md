@@ -164,3 +164,9 @@
 
 - VPS đã chạy được script: bệnh nhân Dương Văn Sơn (răng 37), 5 bác sĩ mở ca 00:00–23:59 từ 30/11 đến 06/12, giờ 24/24, đặt trước 0 phút.
 - Người dùng muốn bác sĩ demo là Trần Tuấn Anh → thêm `DEMO_DENTIST` (một phần họ tên hoặc email; khớp ≠ 1 thì báo lỗi kèm danh sách bác sĩ). Bệnh nhân vẫn ưu tiên răng 37, tên Sơn, rồi người đã khám với bác sĩ đó. Thử cục bộ: chọn đúng, tên sai thì in danh sách.
+
+## 2026-11-30 — Mọi bác sĩ nhận mọi dịch vụ (demo)
+
+- `seed-demo-defense.ts`: gán mọi dịch vụ đang hoạt động cho mọi bác sĩ đang làm; dòng gán thêm có `effective_from = 2000-01-01` để `DEMO_CLEANUP` đóng đúng những dòng đó (`effective_to` = hôm nay). Bỏ danh sách KHAM_TQ/TRAM_COMPOSITE.
+- Thử cục bộ (giờ 24/24, đặt trước 0 phút, lúc 20:48): dịch vụ 90 phút có giờ 21:00–22:15 hôm nay và 00:00–22:15 ngày mai; 30 phút tới 23:15. Dọn: gỡ 171 dòng, còn 104 dòng gốc; chạy lại không gán trùng.
+- Lưu ý khi thử API giờ trống: giới hạn 30 lần/phút cho mỗi điểm cuối, vượt thì trả "Bạn thao tác quá nhanh" (dễ nhầm là không có giờ).

@@ -16,7 +16,7 @@ Chạy hôm trước hoặc sáng hôm bảo vệ, mỗi lệnh chờ xong mới
 cd /opt/dental-clinic/production
 git fetch origin; git show origin/claude/trusting-gauss-8544yk:scripts/deploy-vps.sh > /tmp/deploy-vps.sh; bash /tmp/deploy-vps.sh origin/claude/trusting-gauss-8544yk
 bash scripts/clinic-hours-vps.sh 24h
-DEMO_DATE=2026-12-05 bash scripts/demo-defense-vps.sh
+DEMO_DATE=2026-12-05 DEMO_DENTIST="Trần Tuấn Anh" bash scripts/demo-defense-vps.sh
 ```
 
 Lệnh 1 deploy nhánh có các script demo; code hệ thống giống hệt `main`. Lệnh 2 mở cửa 24/24 và tạm bỏ quy tắc đặt trước 2 giờ (xem mục 0.0). Lệnh 3 nạp dữ liệu demo.
@@ -25,7 +25,7 @@ Lệnh 3 tự làm các việc sau:
 
 1. Chọn bệnh nhân demo: nam, 25–60 tuổi, có ít nhất 3 lần khám đã đóng, đã điều trị răng 37 (không có thì răng hàm 36, 47 hoặc 46), ưu tiên người tên Sơn.
 2. Thêm dị ứng **Penicillin** cho bệnh nhân đó, và đổi các đơn Amoxicillin cũ của người này sang Clindamycin.
-3. Bảo đảm bác sĩ đã điều trị răng đó làm được hai dịch vụ "Khám tổng quát & tư vấn" và "Trám răng composite".
+3. Chọn bác sĩ demo theo `DEMO_DENTIST` (không ghi thì lấy bác sĩ đã điều trị răng đó), và gán **mọi dịch vụ** đang hoạt động cho **mọi bác sĩ**.
 4. Mở ca **00:00–23:59** cho **mọi bác sĩ** trong 7 ngày tính từ ngày bảo vệ (đổi số ngày bằng `DEMO_DAYS=…`).
 5. Hủy lịch hẹn còn mở trong ngày đó và các yêu cầu đặt lịch đang chờ của bệnh nhân này, để làm lại kịch bản từ đầu.
 
@@ -44,7 +44,7 @@ Lễ tân      : letan1@demo.gensmile.online
 **Chép kết quả này ra giấy.** Trong tài liệu, "anh Sơn" và "răng 37" chỉ là tên minh họa: khi demo, dùng đúng họ tên, SĐT, ngày sinh, số răng và tài khoản bác sĩ mà script in ra. Script không đọc và không đổi mật khẩu. Chạy lại lệnh thì vẫn ra cùng bệnh nhân đó.
 
 - **Mỗi lần tập dượt xong:** chạy lại lệnh để dọn lịch hẹn của ngày demo.
-- **Sau buổi bảo vệ:** chạy `DEMO_CLEANUP=1 bash scripts/demo-defense-vps.sh` để xóa ca mở thêm.
+- **Sau buổi bảo vệ:** chạy `DEMO_CLEANUP=1 bash scripts/demo-defense-vps.sh` để xóa ca mở thêm và gỡ dịch vụ gán thêm.
 
 Script **không** làm được các việc sau, cần tự làm (xem `KICH_BAN_DEMO_BAO_VE.md`, mục 3):
 

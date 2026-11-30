@@ -6,8 +6,8 @@
  *    hàm 36/46/47). Ưu tiên răng 37, rồi người tên Sơn; người đã có dị ứng Penicillin (lần chạy trước) thắng khi ngang điểm.
  * 2. Thêm dị ứng "Penicillin"; đơn thuốc cũ nhóm Penicillin của người này đổi sang Clindamycin.
  * 3. Bác sĩ demo = DEMO_DENTIST (một phần họ tên hoặc email) nếu có, không thì bác sĩ đã
- *    điều trị răng đó gần nhất; bảo đảm bác sĩ làm được
- *    "Khám tổng quát & tư vấn" và "Trám răng composite".
+ *    điều trị răng đó gần nhất. Mọi bác sĩ đang làm được gán mọi dịch vụ đang hoạt động
+ *    (dòng gán thêm bắt đầu từ 01/01/2000 để DEMO_CLEANUP gỡ đúng những dòng đó).
  * 4. Mở ca 00:00–23:59 cho mọi bác sĩ đang làm, DEMO_DAYS ngày (mặc định 7) từ ngày demo:
  *    ngoại lệ "Thay đổi giờ làm trong ngày". Cùng giờ mở cửa 24/24 (scripts/clinic-hours-vps.sh 24h),
  *    bệnh nhân đặt online được mọi giờ (vẫn trước ít nhất BOOKING_MIN_LEAD_MIN, mặc định 2 giờ).
@@ -18,7 +18,7 @@
  *   từ backend:  DEMO_DATE=2026-12-05 npx ts-node --transpile-only prisma/seed-demo-defense.ts
  *   trên VPS:    DEMO_DATE=2026-12-05 bash scripts/demo-defense-vps.sh
  * DEMO_DATE mặc định là hôm nay (giờ Việt Nam). Chạy lại an toàn.
- * Sau buổi bảo vệ: DEMO_CLEANUP=1 … để xóa ngoại lệ mở ca.
+ * Sau buổi bảo vệ: DEMO_CLEANUP=1 … để xóa ca mở thêm và gỡ dịch vụ gán thêm.
  */
 import { PrismaClient } from '@prisma/client';
 import { isPenicillin } from './demo-teeth';
@@ -27,7 +27,8 @@ import { DEMO_PATIENT_NOTE } from './seed-demo-charts';
 const REASON = 'Ca demo bảo vệ đồ án';
 const ALLERGY = 'Penicillin';
 const TEETH = [37, 36, 47, 46];
-const SERVICES = ['KHAM_TQ', 'TRAM_COMPOSITE'];
+/** Start date marking the dentist–service assignments this script adds. */
+const DEMO_SERVICE_FROM = new Date('2000-01-01');
 const YEAR_MS = 365.25 * 24 * 3600 * 1000;
 
 const vnToday = () => new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
@@ -49,7 +50,13 @@ async function main() {
         where: { reason: REASON, deletedAt: null },
         data: { deletedAt: new Date() },
       });
-      console.log(`Đã xóa ${r.count} ngoại lệ "${REASON}".`);
+      const sv = await prisma.dentistService.updateMany({
+        where: { effectiveFrom: DEMO_SERVICE_FROM, effectiveTo: null },
+        data: { effectiveTo: new Date(`${vnToday()}T00:00:00Z`) },
+      });
+      console.log(
+        `Đã xóa ${r.count} ca "${REASON}" và gỡ ${sv.count} dịch vụ gán thêm cho bác sĩ.`,
+      );
       return;
     }
 
@@ -189,24 +196,25 @@ async function main() {
       swapped++;
     }
 
-    // 3. The dentist can do the demo services.
-    const services = await prisma.service.findMany({ where: { code: { in: SERVICES } } });
-    const added: string[] = [];
-    for (const s of services) {
-      const open = await prisma.dentistService.findFirst({
-        where: { dentistId, serviceId: s.id, effectiveTo: null },
-      });
-      if (open) continue;
-      await prisma.dentistService.create({
-        data: {
-          dentistId,
-          serviceId: s.id,
-          effectiveFrom: new Date('2026-01-01'),
-          createdBy: admin.id,
-        },
-      });
-      added.push(s.name);
-    }
+    // 3. Every active dentist can do every active service. Rows added here start
+    // on DEMO_SERVICE_FROM, so DEMO_CLEANUP closes exactly these.
+    const services = await prisma.service.findMany({
+      where: { isActive: true, category: { isActive: true } },
+      select: { id: true },
+    });
+    const open = await prisma.dentistService.findMany({
+      where: { effectiveTo: null, dentistId: { in: [...dentists] } },
+      select: { dentistId: true, serviceId: true },
+    });
+    const has = new Set(open.map(o => `${o.dentistId}|${o.serviceId}`));
+    const toAdd = [...dentists].flatMap(d =>
+      services
+        .filter(sv => !has.has(`${d}|${sv.id}`))
+        .map(sv => ({ dentistId: d, serviceId: sv.id })),
+    );
+    await prisma.dentistService.createMany({
+      data: toAdd.map(x => ({ ...x, effectiveFrom: DEMO_SERVICE_FROM, createdBy: admin.id })),
+    });
 
     // 4. Every active dentist works 00:00–23:59 for DEMO_DAYS days from the demo
     // day, so a patient can book any hour with any dentist (the clinic's own
@@ -280,7 +288,7 @@ Bệnh nhân   : ${p.fullName} (${p.code})
   Răng demo : ${tooth} (${p.encounters.length} lần khám đã đóng)
 Bác sĩ demo : ${dentist?.fullName} — đăng nhập ${dentist?.email}
 Ca làm      : ${allDentists.length} bác sĩ làm 00:00–23:59 từ ${day.split('-').reverse().join('/')} đến ${lastDay} ("${REASON}")
-  Dịch vụ thêm: ${added.length ? added.join(', ') : 'không cần (đã có)'}
+Dịch vụ     : mọi bác sĩ nhận cả ${services.length} dịch vụ (gán thêm ${toAdd.length})
 Lễ tân      : ${desk?.email ?? '(chưa có tài khoản lễ tân)'}
 Quản trị    : ${admin.email}
 Đã đổi ${swapped} thuốc nhóm Penicillin sang Clindamycin; hủy ${cancelled.count} lịch hẹn và ${requests.count} yêu cầu đặt lịch còn mở trong ngày/đang chờ.

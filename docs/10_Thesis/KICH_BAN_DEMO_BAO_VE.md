@@ -42,7 +42,7 @@ git fetch origin; git show origin/claude/trusting-gauss-8544yk:scripts/deploy-vp
 # 2. Mở cửa 24/24, cả Chủ nhật, và tạm bỏ quy tắc đặt trước 2 giờ (tự deploy lại bản đang chạy)
 bash scripts/clinic-hours-vps.sh 24h
 # 3. Nạp dữ liệu demo cho ngày bảo vệ
-DEMO_DATE=2026-12-05 bash scripts/demo-defense-vps.sh
+DEMO_DATE=2026-12-05 DEMO_DENTIST="Trần Tuấn Anh" bash scripts/demo-defense-vps.sh
 ```
 
 Lệnh 3 tự làm các việc trước đây phải làm tay:
@@ -51,7 +51,7 @@ Lệnh 3 tự làm các việc trước đây phải làm tay:
 |---|---|
 | Chọn bệnh nhân demo | Chọn một bệnh nhân nam, 25–60 tuổi, là dữ liệu mẫu. Người đó phải có ít nhất 3 lần khám đã đóng, đã điều trị răng 37 (không có thì răng 36, 47 hoặc 46), và số điện thoại không trùng người khác. Script ưu tiên người tên Sơn. |
 | Dị ứng | Thêm `Penicillin` vào hồ sơ; các đơn Amoxicillin cũ của người này được đổi sang Clindamycin. |
-| Bác sĩ demo | Lấy bác sĩ ghi trong `DEMO_DENTIST="…"` (một phần họ tên hoặc email); không ghi thì lấy bác sĩ đã điều trị răng đó. Script bảo đảm bác sĩ làm được "Khám tổng quát & tư vấn" và "Trám răng composite". |
+| Bác sĩ demo, dịch vụ | Bác sĩ demo là người ghi trong `DEMO_DENTIST="…"` (một phần họ tên hoặc email); không ghi thì là bác sĩ đã điều trị răng đó. **Mọi bác sĩ** được gán **mọi dịch vụ** đang hoạt động, nên khách chọn dịch vụ nào, bác sĩ nào cũng đặt được. |
 | Mở ca | Thêm ngoại lệ "Thay đổi giờ làm trong ngày" **00:00–23:59** cho **mọi bác sĩ** trong 7 ngày tính từ `DEMO_DATE` (đổi bằng `DEMO_DAYS=…`). Giờ trống phải vừa trong giờ mở cửa (lệnh 2) vừa trong ca làm (lệnh 3), nên cần cả hai lệnh. |
 | Dọn dữ liệu | Hủy lịch hẹn còn mở trong ngày đó và các yêu cầu đặt lịch đang chờ của bệnh nhân này. |
 
@@ -126,7 +126,7 @@ Kết quả đúng: lần đầu `{"success":true,"outcome":"recorded"}`; chạy
 ```bash
 cd /opt/dental-clinic/production
 bash scripts/clinic-hours-vps.sh normal               # trả giờ mở cửa T2–T7 08:00–12:00 · 13:30–19:00, CN nghỉ; đặt trước 2 giờ
-DEMO_CLEANUP=1 bash scripts/demo-defense-vps.sh      # xóa các ca 00:00–23:59 đã mở thêm
+DEMO_CLEANUP=1 bash scripts/demo-defense-vps.sh      # xóa các ca 00:00–23:59 đã mở thêm, gỡ dịch vụ đã gán thêm
 ```
 
 ## 4. Kịch bản chi tiết
