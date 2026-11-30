@@ -129,3 +129,7 @@
 - Rút gọn theo góp ý: quy tắc mật khẩu và buộc đăng xuất (3.4.1), tên miền con (3.1, 4.6.2), ba đoạn ở 4.4, đoạn dữ liệu sai (5.3) và tiêu chí WCAG (5.3.3); bỏ KT-BM-12, KT-BM-13.
 - Viết lại Tóm tắt (24 module, 343 API, 71 bảng, 1.814/113/123 ca kiểm thử); năm học 2026–2027.
 - Nhật ký quá 300 dòng: mục 30/10–25/11 chuyển sang `archive/session-log-2026-11a.md`.
+
+## 2026-11-30 — Hướng dẫn thuyết trình và demo
+
+- `docs/10_Thesis/HUONG_DAN_THUYET_TRINH_DEMO.md` (+ docx/pdf trong `out-demo/`): Phần A nói tổng quan 5 phút (bài toán, luồng chính 6 bước, quy mô, kiến trúc, lý do chọn luồng demo), Phần B demo 9 phút theo 4 tab (bệnh nhân, lễ tân, bác sĩ, quản trị) từng bước bấm, Phần C kết; bảng nhắc nhanh một trang. Tên nút đã đối chiếu với `locales`. Chuẩn bị và câu hỏi hội đồng vẫn ở `KICH_BAN_DEMO_BAO_VE.md`.
