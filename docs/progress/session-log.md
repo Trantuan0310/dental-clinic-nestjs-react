@@ -201,3 +201,7 @@
 ## 2026-11-30 — Kịch bản demo bản chốt
 
 - `HUONG_DAN_THUYET_TRINH_DEMO.md`: giờ làm việc bình thường; mục 0.a chuẩn bị một lần (deploy nhánh, normal, cleanup), 0.b trước demo 5–10 phút `DEMO_APPT_AT=now DEMO_DENTIST=tuanstyle0310@gmail.com DEMO_PATIENT=0909869678`; B1 khách mới đặt online cho ngày mai (✂), B2 lễ tân duyệt yêu cầu (✂) + check-in lịch hôm nay của anh Sơn; B3 bác sĩ Trần Tuấn Anh; bảng nhắc nhanh, thứ tự cắt cập nhật. Kịch bản cũ ghi phương án đang dùng là 3.1b.
+
+## 2026-11-30 — Demo từng bước (bản ngắn)
+
+- `docs/10_Thesis/DEMO_TUNG_BUOC.md` (+ docx/pdf): 7 bước luồng chính, chỉ thao tác và dữ liệu nhập, không lời nói; tên nút đã đối chiếu locales.
