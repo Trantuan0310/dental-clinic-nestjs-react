@@ -159,3 +159,8 @@
 ## 2026-11-30 — Demo: tạm bỏ quy tắc đặt online trước 2 giờ
 
 - `clinic-hours-vps.sh 24h` đặt thêm `BOOKING_MIN_LEAD_MIN=0` (giao diện lấy số này từ API, không cần build lại phần quy tắc); `normal` trả về 120. Thử cục bộ lúc 20:24: có giờ trống từ 20:30. Tài liệu demo cập nhật lời nói và checklist.
+
+## 2026-11-30 — Chọn bác sĩ demo
+
+- VPS đã chạy được script: bệnh nhân Dương Văn Sơn (răng 37), 5 bác sĩ mở ca 00:00–23:59 từ 30/11 đến 06/12, giờ 24/24, đặt trước 0 phút.
+- Người dùng muốn bác sĩ demo là Trần Tuấn Anh → thêm `DEMO_DENTIST` (một phần họ tên hoặc email; khớp ≠ 1 thì báo lỗi kèm danh sách bác sĩ). Bệnh nhân vẫn ưu tiên răng 37, tên Sơn, rồi người đã khám với bác sĩ đó. Thử cục bộ: chọn đúng, tên sai thì in danh sách.

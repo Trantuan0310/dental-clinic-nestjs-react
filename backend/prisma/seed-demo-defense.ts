@@ -5,7 +5,8 @@
  *    người khác, có ít nhất 3 lần khám đã đóng và đã điều trị răng 37 (không có thì răng
  *    hàm 36/46/47). Ưu tiên răng 37, rồi người tên Sơn; người đã có dị ứng Penicillin (lần chạy trước) thắng khi ngang điểm.
  * 2. Thêm dị ứng "Penicillin"; đơn thuốc cũ nhóm Penicillin của người này đổi sang Clindamycin.
- * 3. Bác sĩ demo = bác sĩ đã điều trị răng đó gần nhất; bảo đảm bác sĩ làm được
+ * 3. Bác sĩ demo = DEMO_DENTIST (một phần họ tên hoặc email) nếu có, không thì bác sĩ đã
+ *    điều trị răng đó gần nhất; bảo đảm bác sĩ làm được
  *    "Khám tổng quát & tư vấn" và "Trám răng composite".
  * 4. Mở ca 00:00–23:59 cho mọi bác sĩ đang làm, DEMO_DAYS ngày (mặc định 7) từ ngày demo:
  *    ngoại lệ "Thay đổi giờ làm trong ngày". Cùng giờ mở cửa 24/24 (scripts/clinic-hours-vps.sh 24h),
@@ -111,6 +112,34 @@ async function main() {
       );
     }
 
+    // DEMO_DENTIST (part of the name, or the e-mail) picks the demo dentist; by
+    // default it is whoever last treated the demo tooth.
+    const wanted = process.env.DEMO_DENTIST?.trim();
+    let chosenDentist: string | undefined;
+    if (wanted) {
+      const found = await prisma.user.findMany({
+        where: {
+          id: { in: [...dentists] },
+          OR: [
+            { email: { equals: wanted, mode: 'insensitive' } },
+            { fullName: { contains: wanted, mode: 'insensitive' } },
+          ],
+        },
+        select: { id: true, fullName: true, email: true },
+      });
+      if (found.length !== 1) {
+        const all = await prisma.user.findMany({
+          where: { id: { in: [...dentists] } },
+          select: { fullName: true, email: true },
+        });
+        throw new Error(
+          `DEMO_DENTIST="${wanted}" khớp ${found.length} bác sĩ. Bác sĩ đang làm: ` +
+            all.map(u => `${u.fullName} <${u.email}>`).join('; '),
+        );
+      }
+      chosenDentist = found[0].id;
+    }
+
     type Pick = { p: (typeof candidates)[number]; tooth: number; dentistId: string; score: number };
     const picks: Pick[] = [];
     for (const p of candidates) {
@@ -122,12 +151,15 @@ async function main() {
             x.treatments.some(t => asList(t.toothNumbers).includes(String(tooth))),
         );
         if (!e) continue;
-        // Tooth 37 first, then a "Sơn"; the allergy breaks ties so a re-run keeps the same patient.
+        // Tooth 37 first, then a "Sơn", then history with the chosen dentist; the
+        // allergy breaks ties so a re-run keeps the same patient.
+        const seenByChosen = p.encounters.some(x => x.dentistId === chosenDentist);
         const score =
           -100 * rank +
           (/Sơn$/.test(p.fullName) ? 10 : 0) +
+          (seenByChosen ? 5 : 0) +
           (asList(p.allergies).includes(ALLERGY) ? 1 : 0);
-        picks.push({ p, tooth, dentistId: e.dentistId, score });
+        picks.push({ p, tooth, dentistId: chosenDentist ?? e.dentistId, score });
         break;
       }
     }

@@ -51,7 +51,7 @@ Lệnh 3 tự làm các việc trước đây phải làm tay:
 |---|---|
 | Chọn bệnh nhân demo | Chọn một bệnh nhân nam, 25–60 tuổi, là dữ liệu mẫu. Người đó phải có ít nhất 3 lần khám đã đóng, đã điều trị răng 37 (không có thì răng 36, 47 hoặc 46), và số điện thoại không trùng người khác. Script ưu tiên người tên Sơn. |
 | Dị ứng | Thêm `Penicillin` vào hồ sơ; các đơn Amoxicillin cũ của người này được đổi sang Clindamycin. |
-| Bác sĩ demo | Lấy bác sĩ đã điều trị răng đó; bảo đảm bác sĩ làm được "Khám tổng quát & tư vấn" và "Trám răng composite". |
+| Bác sĩ demo | Lấy bác sĩ ghi trong `DEMO_DENTIST="…"` (một phần họ tên hoặc email); không ghi thì lấy bác sĩ đã điều trị răng đó. Script bảo đảm bác sĩ làm được "Khám tổng quát & tư vấn" và "Trám răng composite". |
 | Mở ca | Thêm ngoại lệ "Thay đổi giờ làm trong ngày" **00:00–23:59** cho **mọi bác sĩ** trong 7 ngày tính từ `DEMO_DATE` (đổi bằng `DEMO_DAYS=…`). Giờ trống phải vừa trong giờ mở cửa (lệnh 2) vừa trong ca làm (lệnh 3), nên cần cả hai lệnh. |
 | Dọn dữ liệu | Hủy lịch hẹn còn mở trong ngày đó và các yêu cầu đặt lịch đang chờ của bệnh nhân này. |
 

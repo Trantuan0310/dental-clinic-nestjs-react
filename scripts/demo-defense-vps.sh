@@ -21,5 +21,5 @@ die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 # The migrate image carries prisma/ and ts-node; rebuild it so it has the
 # current script.
 compose build migrate
-compose run --rm -e DEMO_DATE="${DEMO_DATE:-}" -e DEMO_DAYS="${DEMO_DAYS:-}" -e DEMO_CLEANUP="${DEMO_CLEANUP:-}" migrate \
+compose run --rm -e DEMO_DATE="${DEMO_DATE:-}" -e DEMO_DENTIST="${DEMO_DENTIST:-}" -e DEMO_DAYS="${DEMO_DAYS:-}" -e DEMO_CLEANUP="${DEMO_CLEANUP:-}" migrate \
   node node_modules/ts-node/dist/bin.js --transpile-only prisma/seed-demo-defense.ts
