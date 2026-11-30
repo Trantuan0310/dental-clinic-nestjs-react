@@ -8,7 +8,46 @@
 
 ---
 
-## 0. Chuẩn bị bốn tab
+## 0. Nạp dữ liệu demo (một lệnh, chạy trên VPS)
+
+Chạy hôm trước hoặc sáng hôm bảo vệ, sau khi đã deploy bản mới nhất. Thay ngày bằng ngày bảo vệ:
+
+```bash
+cd /opt/dental-clinic/production; git pull; DEMO_DATE=2026-12-05 bash scripts/demo-defense-vps.sh
+```
+
+Script tự làm các việc sau:
+
+1. Chọn bệnh nhân demo: nam, 25–60 tuổi, có ít nhất 3 lần khám đã đóng, đã điều trị răng 37 (không có thì răng hàm 36, 47 hoặc 46), ưu tiên người tên Sơn.
+2. Thêm dị ứng **Penicillin** cho bệnh nhân đó, và đổi các đơn Amoxicillin cũ của người này sang Clindamycin.
+3. Bảo đảm bác sĩ đã điều trị răng đó làm được hai dịch vụ "Khám tổng quát & tư vấn" và "Trám răng composite".
+4. Mở ca **06:00–23:30** cho bác sĩ đó trong ngày bảo vệ, kể cả khi bảo vệ buổi tối.
+5. Hủy lịch hẹn còn mở trong ngày đó và các yêu cầu đặt lịch đang chờ của bệnh nhân này, để làm lại kịch bản từ đầu.
+
+Kết quả in ra có dạng như sau (số liệu lấy từ lần chạy thử trên máy cục bộ):
+
+```
+Bệnh nhân   : Bùi Minh Hùng (PAT-2026-00070)
+  SĐT       : 0945939336
+  Ngày sinh : 22/03/1973
+  Dị ứng    : Penicillin
+  Răng demo : 37 (12 lần khám đã đóng)
+Bác sĩ demo : BS. Trần Thu Hà — đăng nhập bacsi2@demo.gensmile.online
+Lễ tân      : letan1@demo.gensmile.online
+```
+
+**Chép kết quả này ra giấy.** Trong tài liệu, "anh Sơn" và "răng 37" chỉ là tên minh họa: khi demo, dùng đúng họ tên, SĐT, ngày sinh, số răng và tài khoản bác sĩ mà script in ra. Script không đọc và không đổi mật khẩu. Chạy lại lệnh thì vẫn ra cùng bệnh nhân đó.
+
+- **Mỗi lần tập dượt xong:** chạy lại lệnh để dọn lịch hẹn của ngày demo.
+- **Sau buổi bảo vệ:** chạy `DEMO_CLEANUP=1 bash scripts/demo-defense-vps.sh` để xóa ca mở thêm.
+
+Script **không** làm được các việc sau, cần tự làm (xem `KICH_BAN_DEMO_BAO_VE.md`, mục 3):
+
+- Giờ đặt online vẫn theo giờ mở cửa của phòng khám. Nếu bảo vệ sau khoảng 17:00 hoặc vào Chủ nhật, dùng phương án ở B1 hoặc mục 3.5 của kịch bản cũ.
+- Kiểm tra AI và VietQR.
+- Dán khóa vào lệnh mô phỏng ngân hàng.
+
+## 0.1. Chuẩn bị bốn tab
 
 Mỗi tab là **một cửa sổ Chrome dùng profile riêng**. Hai tab trong cùng một profile sẽ dùng chung phiên đăng nhập, nên không đăng nhập được hai vai cùng lúc. Có thể tạo profile ở biểu tượng người dùng góc phải trên → **Thêm**.
 

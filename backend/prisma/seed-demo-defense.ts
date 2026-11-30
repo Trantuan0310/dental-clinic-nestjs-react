@@ -1,0 +1,243 @@
+/**
+ * Chuẩn bị dữ liệu cho buổi demo bảo vệ (docs/10_Thesis/HUONG_DAN_THUYET_TRINH_DEMO.md).
+ *
+ * 1. Chọn bệnh nhân demo: nam, 25–60 tuổi, là dữ liệu mẫu, số điện thoại không trùng
+ *    người khác, có ít nhất 3 lần khám đã đóng và đã điều trị răng 37 (không có thì răng
+ *    hàm 36/46/47). Ưu tiên răng 37, rồi người tên Sơn; người đã có dị ứng Penicillin (lần chạy trước) thắng khi ngang điểm.
+ * 2. Thêm dị ứng "Penicillin"; đơn thuốc cũ nhóm Penicillin của người này đổi sang Clindamycin.
+ * 3. Bác sĩ demo = bác sĩ đã điều trị răng đó gần nhất; bảo đảm bác sĩ làm được
+ *    "Khám tổng quát & tư vấn" và "Trám răng composite".
+ * 4. Mở ca cho bác sĩ demo trong ngày demo: ngoại lệ "Thay đổi giờ làm trong ngày" 06:00–23:30.
+ * 5. Hủy lịch hẹn còn mở và yêu cầu đặt lịch đang chờ của bệnh nhân này trong ngày demo,
+ *    để chạy lại kịch bản từ đầu.
+ * 6. In ra thông tin cần nhập khi demo và email các tài khoản (không in, không đổi mật khẩu).
+ *
+ *   từ backend:  DEMO_DATE=2026-12-05 npx ts-node --transpile-only prisma/seed-demo-defense.ts
+ *   trên VPS:    DEMO_DATE=2026-12-05 bash scripts/demo-defense-vps.sh
+ * DEMO_DATE mặc định là hôm nay (giờ Việt Nam). Chạy lại an toàn.
+ * Sau buổi bảo vệ: DEMO_CLEANUP=1 … để xóa ngoại lệ mở ca.
+ */
+import { PrismaClient } from '@prisma/client';
+import { isPenicillin } from './demo-teeth';
+import { DEMO_PATIENT_NOTE } from './seed-demo-charts';
+
+const REASON = 'Ca demo bảo vệ đồ án';
+const ALLERGY = 'Penicillin';
+const TEETH = [37, 36, 47, 46];
+const SERVICES = ['KHAM_TQ', 'TRAM_COMPOSITE'];
+const YEAR_MS = 365.25 * 24 * 3600 * 1000;
+
+const vnToday = () => new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+const time = (hhmm: string) => new Date(`1970-01-01T${hhmm}:00Z`);
+const asList = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : []);
+
+async function main() {
+  const prisma = new PrismaClient();
+  try {
+    const day = process.env.DEMO_DATE || vnToday();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day))
+      throw new Error(`DEMO_DATE phải có dạng YYYY-MM-DD, nhận "${day}"`);
+    const date = new Date(`${day}T00:00:00Z`);
+    const dayStart = new Date(`${day}T00:00:00+07:00`);
+    const dayEnd = new Date(dayStart.getTime() + 24 * 3600 * 1000);
+
+    if (process.env.DEMO_CLEANUP) {
+      const r = await prisma.scheduleOverride.updateMany({
+        where: { reason: REASON, deletedAt: null },
+        data: { deletedAt: new Date() },
+      });
+      console.log(`Đã xóa ${r.count} ngoại lệ "${REASON}".`);
+      return;
+    }
+
+    const admin = await prisma.user.findFirst({
+      where: { deletedAt: null, userRoles: { some: { role: { name: 'Quản trị viên' } } } },
+      select: { id: true, email: true },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (!admin) throw new Error('Không có tài khoản quản trị');
+
+    // 1. Patient.
+    const now = Date.now();
+    const candidates = await prisma.patient.findMany({
+      where: {
+        notes: DEMO_PATIENT_NOTE,
+        deletedAt: null,
+        gender: 'MALE',
+        primaryPhone: { not: null },
+        dob: { lte: new Date(now - 25 * YEAR_MS), gte: new Date(now - 60 * YEAR_MS) },
+      },
+      select: {
+        id: true,
+        code: true,
+        fullName: true,
+        dob: true,
+        primaryPhone: true,
+        allergies: true,
+        encounters: {
+          where: { status: 'COMPLETED' },
+          orderBy: { startedAt: 'desc' },
+          select: {
+            dentistId: true,
+            startedAt: true,
+            treatments: { select: { toothNumbers: true, procedure: true } },
+          },
+        },
+      },
+      orderBy: { code: 'asc' },
+    });
+    const phones = await prisma.patient.groupBy({
+      by: ['primaryPhone'],
+      where: { deletedAt: null, primaryPhone: { in: candidates.map(c => c.primaryPhone!) } },
+      _count: true,
+    });
+    const shared = new Set(phones.filter(p => p._count > 1).map(p => p.primaryPhone));
+    const dentists = new Set((await usersWithRole(prisma, 'Bác sĩ')).map(u => u.id));
+
+    type Pick = { p: (typeof candidates)[number]; tooth: number; dentistId: string; score: number };
+    const picks: Pick[] = [];
+    for (const p of candidates) {
+      if (p.encounters.length < 3 || shared.has(p.primaryPhone)) continue;
+      for (const [rank, tooth] of TEETH.entries()) {
+        const e = p.encounters.find(
+          x =>
+            dentists.has(x.dentistId) &&
+            x.treatments.some(t => asList(t.toothNumbers).includes(String(tooth))),
+        );
+        if (!e) continue;
+        // Tooth 37 first, then a "Sơn"; the allergy breaks ties so a re-run keeps the same patient.
+        const score =
+          -100 * rank +
+          (/Sơn$/.test(p.fullName) ? 10 : 0) +
+          (asList(p.allergies).includes(ALLERGY) ? 1 : 0);
+        picks.push({ p, tooth, dentistId: e.dentistId, score });
+        break;
+      }
+    }
+    picks.sort((a, b) => b.score - a.score);
+    const pick = picks[0];
+    if (!pick) throw new Error('Không tìm được bệnh nhân demo phù hợp (cần dữ liệu mẫu 6 tháng)');
+    const { p, tooth, dentistId } = pick;
+
+    // 2. Allergy, and no penicillin-group drug in his old prescriptions.
+    const allergies = asList(p.allergies);
+    if (!allergies.includes(ALLERGY)) {
+      await prisma.patient.update({
+        where: { id: p.id },
+        data: { allergies: [...allergies, ALLERGY] },
+      });
+    }
+    const lines = await prisma.prescriptionLine.findMany({
+      where: { deletedAt: null, prescription: { encounter: { patientId: p.id } } },
+      select: { id: true, drugName: true },
+    });
+    let swapped = 0;
+    for (const l of lines.filter(x => isPenicillin(x.drugName))) {
+      await prisma.prescriptionLine.update({
+        where: { id: l.id },
+        data: { drugName: 'Clindamycin 300mg', dosage: '1 viên', frequency: '3 lần/ngày' },
+      });
+      swapped++;
+    }
+
+    // 3. The dentist can do the demo services.
+    const services = await prisma.service.findMany({ where: { code: { in: SERVICES } } });
+    const added: string[] = [];
+    for (const s of services) {
+      const open = await prisma.dentistService.findFirst({
+        where: { dentistId, serviceId: s.id, effectiveTo: null },
+      });
+      if (open) continue;
+      await prisma.dentistService.create({
+        data: {
+          dentistId,
+          serviceId: s.id,
+          effectiveFrom: new Date('2026-01-01'),
+          createdBy: admin.id,
+        },
+      });
+      added.push(s.name);
+    }
+
+    // 4. Open the dentist's day.
+    await prisma.scheduleOverride.updateMany({
+      where: { dentistId, date, reason: REASON, deletedAt: null },
+      data: { deletedAt: new Date(), deletedBy: admin.id },
+    });
+    await prisma.scheduleOverride.create({
+      data: {
+        dentistId,
+        date,
+        kind: 'CHANGED_HOURS',
+        startTime: time('06:00'),
+        endTime: time('23:30'),
+        reason: REASON,
+        createdBy: admin.id,
+      },
+    });
+
+    // 5. A clean demo day for this patient.
+    const cancelled = await prisma.appointment.updateMany({
+      where: {
+        patientId: p.id,
+        deletedAt: null,
+        startAt: { gte: dayStart, lt: dayEnd },
+        status: { in: ['SCHEDULED', 'CONFIRMED', 'CHECKED_IN'] },
+      },
+      data: {
+        status: 'CANCELLED',
+        cancelledAt: new Date(),
+        cancelledBy: admin.id,
+        cancelledReason: 'Dọn dữ liệu trước buổi demo',
+      },
+    });
+    const requests = await prisma.bookingRequest.updateMany({
+      where: {
+        phone: p.primaryPhone!,
+        status: { in: ['PENDING_REVIEW', 'NEEDS_INFORMATION', 'PROPOSED', 'PATIENT_ACCEPTED'] },
+      },
+      data: { status: 'CANCELLED' },
+    });
+
+    // 6. What to type during the demo.
+    const dentist = await prisma.user.findUnique({
+      where: { id: dentistId },
+      select: { fullName: true, email: true },
+    });
+    const desk = await firstUser(prisma, 'Lễ tân');
+    const dob = p.dob.toISOString().slice(0, 10).split('-').reverse().join('/');
+    console.log(`
+=== Dữ liệu demo ngày ${day.split('-').reverse().join('/')} ===
+Bệnh nhân   : ${p.fullName} (${p.code})
+  SĐT       : ${p.primaryPhone}
+  Ngày sinh : ${dob}
+  Dị ứng    : ${[...new Set([...allergies, ALLERGY])].join(', ')}
+  Răng demo : ${tooth} (${p.encounters.length} lần khám đã đóng)
+Bác sĩ demo : ${dentist?.fullName} — đăng nhập ${dentist?.email}
+  Ca ngày demo: 06:00–23:30 ("${REASON}")
+  Dịch vụ thêm: ${added.length ? added.join(', ') : 'không cần (đã có)'}
+Lễ tân      : ${desk?.email ?? '(chưa có tài khoản lễ tân)'}
+Quản trị    : ${admin.email}
+Đã đổi ${swapped} thuốc nhóm Penicillin sang Clindamycin; hủy ${cancelled.count} lịch hẹn và ${requests.count} yêu cầu đặt lịch còn mở trong ngày/đang chờ.
+Mật khẩu giữ nguyên, script không đọc hay đổi mật khẩu.`);
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+async function usersWithRole(prisma: PrismaClient, role: string) {
+  return prisma.user.findMany({
+    where: { status: 'ACTIVE', deletedAt: null, userRoles: { some: { role: { name: role } } } },
+    select: { id: true, email: true },
+    orderBy: { createdAt: 'asc' },
+  });
+}
+
+async function firstUser(prisma: PrismaClient, role: string) {
+  return (await usersWithRole(prisma, role))[0];
+}
+
+main().catch(e => {
+  console.error(e instanceof Error ? e.message : e);
+  process.exit(1);
+});

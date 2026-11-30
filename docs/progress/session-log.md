@@ -133,3 +133,9 @@
 ## 2026-11-30 — Hướng dẫn thuyết trình và demo
 
 - `docs/10_Thesis/HUONG_DAN_THUYET_TRINH_DEMO.md` (+ docx/pdf trong `out-demo/`): Phần A nói tổng quan 5 phút (bài toán, luồng chính 6 bước, quy mô, kiến trúc, lý do chọn luồng demo), Phần B demo 9 phút theo 4 tab (bệnh nhân, lễ tân, bác sĩ, quản trị) từng bước bấm, Phần C kết; bảng nhắc nhanh một trang. Tên nút đã đối chiếu với `locales`. Chuẩn bị và câu hỏi hội đồng vẫn ở `KICH_BAN_DEMO_BAO_VE.md`.
+
+## 2026-11-30 — Script nạp dữ liệu demo bảo vệ
+
+- `backend/prisma/seed-demo-defense.ts` + `scripts/demo-defense-vps.sh` (`DEMO_DATE=YYYY-MM-DD`, mặc định hôm nay; `DEMO_CLEANUP=1` xóa ca mở thêm): chọn bệnh nhân demo (nam 25–60, ≥3 lần khám đã đóng, đã điều trị răng 37/36/47/46, SĐT không trùng, ưu tiên tên Sơn), thêm dị ứng Penicillin + đổi Amoxicillin cũ sang Clindamycin, bảo đảm bác sĩ demo có KHAM_TQ và TRAM_COMPOSITE, mở ca 06:00–23:30 ngày demo, hủy lịch hẹn mở/yêu cầu đặt lịch đang chờ của bệnh nhân; in SĐT, ngày sinh, răng, email tài khoản (không đụng mật khẩu).
+- Thử trên `demobv`: chọn Bùi Minh Hùng, răng 37, bacsi2; chạy lại ra cùng người; API giờ trống ngày demo: bác sĩ demo 06:00–23:30 (54 khung), bác sĩ khác 08:00–19:00; "Tìm hồ sơ cũ" bằng SĐT + ngày sinh trả đúng người.
+- Hướng dẫn thuyết trình thêm mục 0 "Nạp dữ liệu demo". Chưa chạy trên VPS (container không vào được VPS).
