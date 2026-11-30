@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Đổi giờ mở cửa phòng khám (CLINIC_HOURS, CLINIC_SUNDAY_HOURS trong .env.production)
-# rồi deploy lại: máy chủ dùng giờ này cho đặt lịch online, trang chủ hiện giờ này
+# rồi deploy lại đúng bản đang chạy: máy chủ dùng giờ này cho đặt lịch online, trang chủ hiện giờ này
 # (giao diện đọc lúc build nên phải build lại).
 #
 #   cd /opt/dental-clinic/production
@@ -34,6 +34,7 @@ set_var CLINIC_HOURS "$WEEK"
 set_var CLINIC_SUNDAY_HOURS "$SUNDAY"
 grep -E '^CLINIC_(SUNDAY_)?HOURS=' "$ENV_FILE"
 
-git fetch origin
-git show origin/main:scripts/deploy-vps.sh > /tmp/deploy-vps.sh
-bash /tmp/deploy-vps.sh
+# Redeploy the commit that is running now (main or the branch deployed for the demo).
+REF="$(git rev-parse HEAD)"
+git show "$REF:scripts/deploy-vps.sh" > /tmp/deploy-vps.sh
+bash /tmp/deploy-vps.sh "$REF"
