@@ -217,3 +217,7 @@
 ## 2026-11-30 — Demo hai kịch bản
 
 - `DEMO_TUNG_BUOC.md` tách thành Kịch bản A (luồng chính, không AI, A1–A7) và Kịch bản B (luồng chính + 5 bước AI B1–B5 chèn đúng chỗ, có bảng thứ tự và cách làm khi AI không chạy).
+
+## 2026-11-30 — Demo: thêm lời nói từng bước
+
+- `DEMO_TUNG_BUOC.md`: thêm dòng **Nói** cho mọi bước của kịch bản A và B (mở đầu, từng thao tác chính, lời kết riêng cho A và B). 11 trang.
