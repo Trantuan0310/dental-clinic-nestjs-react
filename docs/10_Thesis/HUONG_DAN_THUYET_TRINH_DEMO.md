@@ -21,7 +21,7 @@ Script tự làm các việc sau:
 1. Chọn bệnh nhân demo: nam, 25–60 tuổi, có ít nhất 3 lần khám đã đóng, đã điều trị răng 37 (không có thì răng hàm 36, 47 hoặc 46), ưu tiên người tên Sơn.
 2. Thêm dị ứng **Penicillin** cho bệnh nhân đó, và đổi các đơn Amoxicillin cũ của người này sang Clindamycin.
 3. Bảo đảm bác sĩ đã điều trị răng đó làm được hai dịch vụ "Khám tổng quát & tư vấn" và "Trám răng composite".
-4. Mở ca **06:00–23:30** cho bác sĩ đó trong ngày bảo vệ, kể cả khi bảo vệ buổi tối.
+4. Mở ca **00:00–23:59** cho bác sĩ đó trong ngày bảo vệ.
 5. Hủy lịch hẹn còn mở trong ngày đó và các yêu cầu đặt lịch đang chờ của bệnh nhân này, để làm lại kịch bản từ đầu.
 
 Kết quả in ra có dạng như sau (số liệu lấy từ lần chạy thử trên máy cục bộ):
@@ -43,9 +43,24 @@ Lễ tân      : letan1@demo.gensmile.online
 
 Script **không** làm được các việc sau, cần tự làm (xem `KICH_BAN_DEMO_BAO_VE.md`, mục 3):
 
-- Giờ đặt online vẫn theo giờ mở cửa của phòng khám. Nếu bảo vệ sau khoảng 17:00 hoặc vào Chủ nhật, dùng phương án ở B1 hoặc mục 3.5 của kịch bản cũ.
+- Đặt giờ mở cửa của phòng khám: xem mục 0.0 ngay dưới đây.
 - Kiểm tra AI và VietQR.
 - Dán khóa vào lệnh mô phỏng ngân hàng.
+
+## 0.0. Mở cửa phòng khám 24/24 (cho buổi demo)
+
+Mặc định phòng khám chỉ nhận đặt online trong giờ mở cửa (T2–T7, 08:00–12:00 và 13:30–19:00; Chủ nhật nghỉ). Nếu không mở 24/24 thì bảo vệ buổi tối hoặc Chủ nhật, khách sẽ không đặt online được. Chạy trên VPS:
+
+```bash
+cd /opt/dental-clinic/production; bash scripts/clinic-hours-vps.sh 24h
+```
+
+Script sửa `CLINIC_HOURS` và `CLINIC_SUNDAY_HOURS` trong `.env.production` thành `00:00 – 23:59`, lưu bản sao của file cũ, rồi deploy lại. Phải deploy lại vì trang chủ đọc giờ mở cửa lúc build.
+
+- Sau khi chạy, trang chủ và trợ lý AI sẽ hiện giờ mở cửa "00:00 – 23:59".
+- Giờ mở cửa không tự mở ca cho bác sĩ. Bác sĩ demo được mở ca cả ngày bằng lệnh ở mục 0; các bác sĩ khác vẫn làm theo lịch cũ.
+- Đặt online vẫn phải trước giờ hẹn ít nhất 2 giờ.
+- **Sau buổi bảo vệ**, trả về giờ cũ bằng `bash scripts/clinic-hours-vps.sh normal`.
 
 ## 0.1. Chuẩn bị bốn tab
 
@@ -181,7 +196,7 @@ Quy ước: **Tab** là cửa sổ cần mở; **Bấm** là thao tác; **Nói**
 >
 > Khách cũ chỉ cần nhập số điện thoại và ngày sinh là hệ thống nhận ra hồ sơ. Yêu cầu này chưa thành lịch hẹn cho đến khi lễ tân duyệt."
 
-**Nếu sau khoảng 17:00 không còn giờ trống:** chọn **ngày mai**. Ở bước B2, sau khi duyệt, dùng **Lịch hẹn → Khách vãng lai** để tiếp nhận anh Sơn ngay hôm nay.
+**Nếu không còn giờ trống** (đặt online phải trước ít nhất 2 giờ): chọn **ngày mai**. Ở bước B2, sau khi duyệt, dùng **Lịch hẹn → Khách vãng lai** để tiếp nhận anh Sơn ngay hôm nay.
 
 ### B2. Lễ tân duyệt và check-in (1 phút) — Tab 2 – Lễ tân
 

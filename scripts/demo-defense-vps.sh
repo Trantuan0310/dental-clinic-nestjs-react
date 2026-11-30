@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Chuẩn bị dữ liệu cho buổi demo bảo vệ (backend/prisma/seed-demo-defense.ts):
 # chọn bệnh nhân demo và thêm dị ứng Penicillin, bảo đảm bác sĩ demo làm được dịch vụ
-# khám và trám, mở ca 06:00–23:30 cho bác sĩ đó trong ngày demo, dọn lịch hẹn còn mở
+# khám và trám, mở ca 00:00–23:59 cho bác sĩ đó trong ngày demo, dọn lịch hẹn còn mở
 # của bệnh nhân trong ngày; in ra SĐT, ngày sinh, răng, email các tài khoản.
 # Chạy lại an toàn.
 #

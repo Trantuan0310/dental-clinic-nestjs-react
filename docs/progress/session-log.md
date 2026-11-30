@@ -139,3 +139,8 @@
 - `backend/prisma/seed-demo-defense.ts` + `scripts/demo-defense-vps.sh` (`DEMO_DATE=YYYY-MM-DD`, mặc định hôm nay; `DEMO_CLEANUP=1` xóa ca mở thêm): chọn bệnh nhân demo (nam 25–60, ≥3 lần khám đã đóng, đã điều trị răng 37/36/47/46, SĐT không trùng, ưu tiên tên Sơn), thêm dị ứng Penicillin + đổi Amoxicillin cũ sang Clindamycin, bảo đảm bác sĩ demo có KHAM_TQ và TRAM_COMPOSITE, mở ca 06:00–23:30 ngày demo, hủy lịch hẹn mở/yêu cầu đặt lịch đang chờ của bệnh nhân; in SĐT, ngày sinh, răng, email tài khoản (không đụng mật khẩu).
 - Thử trên `demobv`: chọn Bùi Minh Hùng, răng 37, bacsi2; chạy lại ra cùng người; API giờ trống ngày demo: bác sĩ demo 06:00–23:30 (54 khung), bác sĩ khác 08:00–19:00; "Tìm hồ sơ cũ" bằng SĐT + ngày sinh trả đúng người.
 - Hướng dẫn thuyết trình thêm mục 0 "Nạp dữ liệu demo". Chưa chạy trên VPS (container không vào được VPS).
+
+## 2026-11-30 — Mở cửa 24/24 cho buổi demo
+
+- `scripts/clinic-hours-vps.sh 24h|normal`: sửa `CLINIC_HOURS`/`CLINIC_SUNDAY_HOURS` trong `.env.production` (giữ bản sao `.bak-…`) rồi deploy lại (giao diện đọc giờ lúc build). Ca bác sĩ demo trong `seed-demo-defense.ts` đổi thành 00:00–23:59.
+- Thử cục bộ với giờ 24/24: Chủ nhật 06/12 bác sĩ demo có 95 khung 00:00–23:30; bác sĩ không có lịch vẫn NO_SCHEDULE. Chưa chạy trên VPS.

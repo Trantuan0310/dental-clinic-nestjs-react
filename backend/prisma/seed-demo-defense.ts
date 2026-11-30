@@ -7,7 +7,7 @@
  * 2. Thêm dị ứng "Penicillin"; đơn thuốc cũ nhóm Penicillin của người này đổi sang Clindamycin.
  * 3. Bác sĩ demo = bác sĩ đã điều trị răng đó gần nhất; bảo đảm bác sĩ làm được
  *    "Khám tổng quát & tư vấn" và "Trám răng composite".
- * 4. Mở ca cho bác sĩ demo trong ngày demo: ngoại lệ "Thay đổi giờ làm trong ngày" 06:00–23:30.
+ * 4. Mở ca cho bác sĩ demo trong ngày demo: ngoại lệ "Thay đổi giờ làm trong ngày" 00:00–23:59.
  * 5. Hủy lịch hẹn còn mở và yêu cầu đặt lịch đang chờ của bệnh nhân này trong ngày demo,
  *    để chạy lại kịch bản từ đầu.
  * 6. In ra thông tin cần nhập khi demo và email các tài khoản (không in, không đổi mật khẩu).
@@ -169,8 +169,8 @@ async function main() {
         dentistId,
         date,
         kind: 'CHANGED_HOURS',
-        startTime: time('06:00'),
-        endTime: time('23:30'),
+        startTime: time('00:00'),
+        endTime: time('23:59'),
         reason: REASON,
         createdBy: admin.id,
       },
@@ -214,7 +214,7 @@ Bệnh nhân   : ${p.fullName} (${p.code})
   Dị ứng    : ${[...new Set([...allergies, ALLERGY])].join(', ')}
   Răng demo : ${tooth} (${p.encounters.length} lần khám đã đóng)
 Bác sĩ demo : ${dentist?.fullName} — đăng nhập ${dentist?.email}
-  Ca ngày demo: 06:00–23:30 ("${REASON}")
+  Ca ngày demo: 00:00–23:59 ("${REASON}")
   Dịch vụ thêm: ${added.length ? added.join(', ') : 'không cần (đã có)'}
 Lễ tân      : ${desk?.email ?? '(chưa có tài khoản lễ tân)'}
 Quản trị    : ${admin.email}
