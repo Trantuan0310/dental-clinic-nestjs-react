@@ -192,7 +192,7 @@ Quy ước: **Tab** là cửa sổ cần mở; **Bấm** là thao tác; **Nói**
 
 1. Bước **Dịch vụ**: gõ `khám` vào ô tìm kiếm → chọn **Khám tổng quát & tư vấn**. Chỉ vào giá tham khảo và thời lượng trên thẻ.
 2. Bước **Bác sĩ**: chỉ vào số năm kinh nghiệm và số sao → bấm **Xem hồ sơ** của bác sĩ demo → **Chọn bác sĩ này và xem giờ trống**.
-3. Bước **Thời gian**: **Ngày** chọn hôm nay → **Giờ còn trống** chọn giờ sớm nhất → **Tiếp tục**.
+3. Bước **Thời gian**: **Ngày** chọn hôm nay → **Giờ còn trống** chọn giờ **cách hiện tại khoảng 10–20 phút** (thường là giờ sớm nhất hoặc giờ kế tiếp) → **Tiếp tục**. Không chọn giờ xa hơn, để bác sĩ khám ngay sau khi check-in.
 4. Bước **Thông tin**: nhập **Số điện thoại** và **Ngày sinh** của anh Sơn → bấm **Tìm hồ sơ cũ** (họ tên tự điền) → tích ô đồng ý → **Gửi yêu cầu đặt lịch**. Màn hình hiện "Đã gửi yêu cầu đặt lịch".
 
 **Nói:**
@@ -210,7 +210,9 @@ Quy ước: **Tab** là cửa sổ cần mở; **Bấm** là thao tác; **Nói**
 1. Menu **Yêu cầu đặt lịch** (có số đỏ) → dòng của anh Sơn → **Xử lý yêu cầu**.
 2. Chỉ vào ô **Hồ sơ bệnh nhân của yêu cầu này**: hệ thống gợi ý đúng hồ sơ cũ.
 3. **Xác nhận lịch hẹn** → hiện thông báo "Đã xác nhận lịch hẹn".
-4. Menu **Lịch hẹn** → gõ số điện thoại vào ô tìm kiếm → bấm dòng của anh Sơn → **Có thể check-in sớm từ …** → chọn lý do **Bệnh nhân đến sớm** → **Check-in sớm**.
+4. Menu **Lịch hẹn** → gõ số điện thoại vào ô tìm kiếm → bấm dòng của anh Sơn → **Check-in** (giờ hẹn còn dưới 15 phút nên check-in được ngay). Nếu nút hiện **Có thể check-in sớm từ …** thì chọn lý do **Bệnh nhân đến sớm** → **Check-in sớm**.
+
+**Quan trọng:** lễ tân phải **xác nhận trước giờ hẹn**. Nếu giờ hẹn trôi qua mà chưa xác nhận, hệ thống báo "Giờ hẹn đã qua, hãy đề xuất giờ khác hoặc từ chối yêu cầu". Khi đó bấm **đề xuất giờ khác**, hoặc dùng **Lịch hẹn → Khách vãng lai**.
 
 **Nói:**
 
@@ -271,7 +273,7 @@ Quy ước: **Tab** là cửa sổ cần mở; **Bấm** là thao tác; **Nói**
 1. **Tab 4 – Quản trị**: **Dashboard**, khoảng **6 tháng** → chỉ vào thẻ **Chỉ số vận hành**: vạch đen là mục tiêu, nhãn **Đạt mục tiêu / Chấp nhận được / Cần cải thiện**.
 2. ✂ Menu **Báo cáo** → chỉ vào doanh thu theo dịch vụ và công nợ.
 3. Đặt **Tab 4** và **Tab 3** cạnh nhau. Menu bác sĩ chỉ có **Hàng chờ của tôi, Lịch của tôi, Bệnh nhân của tôi, Lương của tôi…**, không có Nhân sự hay Bảng lương.
-4. ✂ **Tab 4**: menu **Nhật ký kiểm toán**, lọc hôm nay → thấy check-in sớm, đóng phiên khám và tiền chuyển khoản vừa ghi.
+4. ✂ **Tab 4**: menu **Nhật ký kiểm toán**, lọc hôm nay → thấy duyệt đặt lịch, check-in, đóng phiên khám và tiền chuyển khoản vừa ghi.
 
 **Nói:**
 
@@ -299,8 +301,8 @@ Quy ước: **Tab** là cửa sổ cần mở; **Bấm** là thao tác; **Nói**
 |---|---|---|---|
 | A | Slide | Bài toán → Luồng chính → Quy mô → Kiến trúc → Chọn luồng demo | "24 module, 343 API, 71 bảng, khoảng 2.000 kiểm thử" |
 | B0 | 4 Quản trị | Lướt 7 nhóm menu | "Toàn bộ hệ thống; giờ đi luồng chính" |
-| B1 | 1 Bệnh nhân | Dịch vụ → Bác sĩ → Giờ → **Tìm hồ sơ cũ** → Gửi | "Nhận ra khách cũ; giờ trống tính tự động" |
-| B2 | 2 Lễ tân | Yêu cầu đặt lịch → Xác nhận → Lịch hẹn → **Check-in sớm** | "Không đặt trùng được" |
+| B1 | 1 Bệnh nhân | Dịch vụ → Bác sĩ → Giờ cách 10–20 phút → **Tìm hồ sơ cũ** → Gửi | "Nhận ra khách cũ; giờ trống tính tự động" |
+| B2 | 2 Lễ tân | Yêu cầu đặt lịch → **Xác nhận ngay** → Lịch hẹn → **Check-in** | "Không đặt trùng được" |
 | B3 | 3 Bác sĩ | Bắt đầu khám → Lý do khám → **Răng 37** → Trám → **Amoxicillin** → Clindamycin → Đóng phiên | "Cảnh báo dị ứng theo nhóm thuốc" |
 | B4 | 2 Lễ tân + Terminal | Hóa đơn → Phát hành → **lệnh ngân hàng** → Đã thanh toán → Hẹn tiếp | "Tiền về tự ghi, không ghi trùng" |
 | B5 | 2 → 1 | Gửi link tra cứu → Sao chép → dán ở Tab 1 | "Không cần tài khoản, chỉ lưu mã băm" |

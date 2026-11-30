@@ -170,3 +170,7 @@
 - `seed-demo-defense.ts`: gán mọi dịch vụ đang hoạt động cho mọi bác sĩ đang làm; dòng gán thêm có `effective_from = 2000-01-01` để `DEMO_CLEANUP` đóng đúng những dòng đó (`effective_to` = hôm nay). Bỏ danh sách KHAM_TQ/TRAM_COMPOSITE.
 - Thử cục bộ (giờ 24/24, đặt trước 0 phút, lúc 20:48): dịch vụ 90 phút có giờ 21:00–22:15 hôm nay và 00:00–22:15 ngày mai; 30 phút tới 23:15. Dọn: gỡ 171 dòng, còn 104 dòng gốc; chạy lại không gán trùng.
 - Lưu ý khi thử API giờ trống: giới hạn 30 lần/phút cho mỗi điểm cuối, vượt thì trả "Bạn thao tác quá nhanh" (dễ nhầm là không có giờ).
+
+## 2026-11-30 — Kịch bản: đặt giờ gần, check-in thường
+
+- Hai tài liệu demo: bước ① chọn giờ cách 10–20 phút; bước ② xác nhận ngay (quá giờ hẹn thì không xác nhận được) rồi bấm Check-in thường, check-in sớm chỉ là phương án phụ; bảng nhắc nhanh, nhật ký kiểm toán cập nhật theo.

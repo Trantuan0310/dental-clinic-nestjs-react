@@ -18,7 +18,7 @@ Một bệnh nhân đi hết vòng nghiệp vụ, qua 4 vai: **bệnh nhân → 
 |---|---|---|---|
 | 0:00–1:00 | Mở đầu | — | Bài toán, 4 nhóm người dùng, kiến trúc 1 câu |
 | 1:00–2:30 | ① Bệnh nhân đặt lịch online | Bệnh nhân | Nhận ra khách cũ bằng SĐT + ngày sinh; chống đặt trùng |
-| 2:30–3:30 | ② Lễ tân duyệt, check-in sớm | Lễ tân | Gợi ý hồ sơ khớp; quy tắc giờ check-in |
+| 2:30–3:30 | ② Lễ tân duyệt, check-in | Lễ tân | Gợi ý hồ sơ khớp; quy tắc giờ check-in |
 | 3:30–7:30 | ③ Bác sĩ khám | Bác sĩ | Dị ứng hiện đầu trang; lịch sử theo từng răng; **cảnh báo dị ứng theo nhóm thuốc**; đóng phiên khóa hồ sơ, tự sinh hóa đơn |
 | 7:30–10:00 | ④ Thu tiền QR, tiền về tự ghi | Lễ tân | VietQR; webhook ngân hàng **không ghi trùng**; hẹn tiếp ngay tại quầy |
 | 10:00–11:00 | ⑤ Bệnh nhân xem lịch sử trên điện thoại | Bệnh nhân | Đường dẫn bảo mật, không cần tài khoản |
@@ -142,7 +142,7 @@ Quy ước: **Làm** là thao tác, **Nói** là lời gợi ý (nói tự nhiê
 **Làm:**
 1. Trang **Đặt lịch khám**, bước **Dịch vụ**: gõ "khám" vào ô tìm kiếm (hoặc bấm nhóm dịch vụ) → chọn "Khám tổng quát & tư vấn" — chỉ vào giá tham khảo và thời lượng trên thẻ.
 2. Bước **Bác sĩ**: chỉ vào số năm kinh nghiệm, chức vụ, số sao → bấm **Xem hồ sơ** bác sĩ demo (đào tạo, công tác, giải thưởng, đánh giá của bệnh nhân đã khám) → **Chọn bác sĩ này và xem giờ trống**.
-3. Bước **Thời gian**: **Ngày** = hôm nay; **Giờ còn trống** = giờ sớm nhất → **Tiếp tục**.
+3. Bước **Thời gian**: **Ngày** chọn hôm nay → **Giờ còn trống** chọn giờ **cách hiện tại khoảng 10–20 phút** (thường là giờ sớm nhất hoặc giờ kế tiếp) → **Tiếp tục**. Không chọn giờ xa hơn, để bác sĩ khám ngay sau khi check-in.
 4. Bước **Thông tin**: gõ **Số điện thoại** và **Ngày sinh** → **Tìm hồ sơ cũ**: họ tên tự điền. Tích "Tôi đồng ý…" → **Gửi yêu cầu đặt lịch** → màn hình "Đã gửi yêu cầu đặt lịch".
 
 **Nói:** "Bệnh nhân chọn dịch vụ trước, rồi mới chọn bác sĩ làm được dịch vụ đó; đánh giá chỉ đến từ bệnh nhân đã khám thật, gửi qua trang lịch sử khám, và quản lý có thể ẩn kèm lý do. Danh sách giờ trống tính từ lịch làm việc của bác sĩ, trừ giờ đã có người, ngày nghỉ và thời gian đệm giữa hai ca. Bình thường đặt online phải trước ít nhất 2 giờ; hôm nay em tạm tắt quy tắc này để demo trọn luồng. Yêu cầu chưa thành lịch hẹn cho đến khi lễ tân duyệt; lúc tạo lịch hẹn, máy chủ lấy **khóa tư vấn** của PostgreSQL theo bác sĩ và bệnh nhân rồi kiểm tra trùng ngay trong giao dịch, nên hai lịch trùng giờ không bao giờ cùng được tạo — ca kiểm thử KT-LH-01 gửi hai yêu cầu đồng thời để chứng minh."
@@ -155,9 +155,11 @@ Quy ước: **Làm** là thao tác, **Nói** là lời gợi ý (nói tự nhiê
 1. Menu **Yêu cầu đặt lịch** (có số đỏ trên menu) → dòng của anh Sơn → **Xử lý yêu cầu**.
 2. Chỉ vào ô **Hồ sơ bệnh nhân của yêu cầu này**: hệ thống gợi ý đúng hồ sơ cũ ("hồ sơ này trùng ngày sinh và họ tên…").
 3. Bấm **Xác nhận lịch hẹn** → thông báo "Đã xác nhận lịch hẹn" (khách không có email thì có dòng nhắc gọi điện).
-4. Menu **Lịch hẹn** → ô tìm kiếm gõ SĐT → bấm dòng của anh Sơn → nút **Có thể check-in sớm từ …** → chọn lý do nhanh **Bệnh nhân đến sớm** → **Check-in sớm**.
+4. Menu **Lịch hẹn** → gõ số điện thoại vào ô tìm kiếm → bấm dòng của anh Sơn → **Check-in** (giờ hẹn còn dưới 15 phút nên check-in được ngay). Nếu nút hiện **Có thể check-in sớm từ …** thì chọn lý do **Bệnh nhân đến sớm** → **Check-in sớm**.
 
-**Nói:** "Hệ thống không tự tạo hồ sơ mới mà gợi ý hồ sơ trùng, vì tạo trùng sẽ tách lịch sử khám và dị ứng của khách. Check-in chỉ mở 15 phút trước giờ hẹn; check-in sớm hơn phải có lý do và được ghi nhật ký."
+**Quan trọng:** lễ tân phải **xác nhận trước giờ hẹn**. Nếu giờ hẹn trôi qua mà chưa xác nhận, hệ thống báo "Giờ hẹn đã qua, hãy đề xuất giờ khác hoặc từ chối yêu cầu". Khi đó bấm **đề xuất giờ khác**, hoặc dùng **Lịch hẹn → Khách vãng lai**.
+
+**Nói:** "Hệ thống không tự tạo hồ sơ mới mà gợi ý hồ sơ trùng, vì tạo trùng sẽ tách lịch sử khám và dị ứng của khách. Check-in mở từ 15 phút trước giờ hẹn; check-in sớm hơn phải có lý do và được ghi nhật ký."
 
 ### ③ Bác sĩ khám (3:30–7:30) — cửa sổ *Bác sĩ*
 
@@ -211,7 +213,7 @@ Trang hiện: lịch hẹn sắp tới (vừa đặt ở bước ④), các lầ
 2. ✂ Thẻ **Công suất theo giờ**: ô càng đậm giờ càng kín lịch.
 3. **Phân quyền** — để hai cửa sổ *Quản trị* và *Bác sĩ* cạnh nhau: menu quản trị có **Nhân sự, Bảng lương, Vai trò & quyền, Nhật ký kiểm toán**; menu bác sĩ chỉ có **Hàng chờ của tôi, Bệnh nhân của tôi, Lương của tôi…**
    **Nói:** "Phân quyền hai lớp: 133 mã quyền theo vai trò, và giới hạn theo dòng dữ liệu — bác sĩ chỉ xem được bệnh nhân mình khám hoặc có lịch với mình, kể cả khi tự gõ địa chỉ API."
-4. ✂ **Nhật ký kiểm toán**: lọc hôm nay → thấy check-in sớm, đóng phiên khám, `BANK_TRANSFER_RECORDED` vừa làm.
+4. ✂ **Nhật ký kiểm toán**: lọc hôm nay → thấy duyệt đặt lịch, check-in, đóng phiên khám, `BANK_TRANSFER_RECORDED` vừa làm.
 
 ### Kết (12:30–13:00)
 
