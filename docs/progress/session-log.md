@@ -155,3 +155,7 @@
 - Người dùng báo bệnh nhân chưa đặt được 24/24: giờ trống online = giờ mở cửa ∩ ca làm của bác sĩ; `clinic-hours-vps.sh 24h` chỉ mở giờ phòng khám, script cũ chỉ mở ca cho bác sĩ demo đúng một ngày.
 - `seed-demo-defense.ts`: mở ca 00:00–23:59 cho mọi bác sĩ đang làm, `DEMO_DAYS` ngày (mặc định 7) từ `DEMO_DATE`; dọn lại mọi ngoại lệ cùng lý do trước khi tạo. Thử cục bộ với giờ 24/24: 4 bác sĩ, Chủ nhật 95 khung 00:00–23:30; hôm nay từ 22:30 (trước ≥ 2 giờ).
 - Tài liệu demo cập nhật: phải chạy cả lệnh 2 (giờ mở cửa) và lệnh 3 (ca làm).
+
+## 2026-11-30 — Demo: tạm bỏ quy tắc đặt online trước 2 giờ
+
+- `clinic-hours-vps.sh 24h` đặt thêm `BOOKING_MIN_LEAD_MIN=0` (giao diện lấy số này từ API, không cần build lại phần quy tắc); `normal` trả về 120. Thử cục bộ lúc 20:24: có giờ trống từ 20:30. Tài liệu demo cập nhật lời nói và checklist.

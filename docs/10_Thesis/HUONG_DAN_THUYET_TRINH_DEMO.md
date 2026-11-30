@@ -19,7 +19,7 @@ bash scripts/clinic-hours-vps.sh 24h
 DEMO_DATE=2026-12-05 bash scripts/demo-defense-vps.sh
 ```
 
-Lệnh 1 deploy nhánh có các script demo; code hệ thống giống hệt `main`. Lệnh 2 mở cửa 24/24 (xem mục 0.0). Lệnh 3 nạp dữ liệu demo.
+Lệnh 1 deploy nhánh có các script demo; code hệ thống giống hệt `main`. Lệnh 2 mở cửa 24/24 và tạm bỏ quy tắc đặt trước 2 giờ (xem mục 0.0). Lệnh 3 nạp dữ liệu demo.
 
 Lệnh 3 tự làm các việc sau:
 
@@ -64,7 +64,7 @@ Script sửa `CLINIC_HOURS` và `CLINIC_SUNDAY_HOURS` trong `.env.production` th
 
 - Sau khi chạy, trang chủ và trợ lý AI sẽ hiện giờ mở cửa "00:00 – 23:59".
 - Giờ mở cửa không tự mở ca cho bác sĩ: giờ trống phải vừa trong giờ mở cửa vừa trong ca làm của bác sĩ. Lệnh nạp dữ liệu (lệnh 3) mở ca 00:00–23:59 cho mọi bác sĩ trong 7 ngày, nên phải chạy **cả hai lệnh** thì mới đặt được mọi giờ.
-- Đặt online vẫn phải trước giờ hẹn ít nhất 2 giờ.
+- Chế độ `24h` cũng tạm bỏ quy tắc "đặt online trước ít nhất 2 giờ" (`BOOKING_MIN_LEAD_MIN=0`), để đặt được giờ gần nhất rồi đi tiếp luồng khám, điều trị ngay.
 - **Sau buổi bảo vệ**, trả về giờ cũ bằng `bash scripts/clinic-hours-vps.sh normal`.
 
 ## 0.1. Chuẩn bị bốn tab
@@ -201,7 +201,7 @@ Quy ước: **Tab** là cửa sổ cần mở; **Bấm** là thao tác; **Nói**
 >
 > Khách cũ chỉ cần nhập số điện thoại và ngày sinh là hệ thống nhận ra hồ sơ. Yêu cầu này chưa thành lịch hẹn cho đến khi lễ tân duyệt."
 
-**Nếu không còn giờ trống** (đặt online phải trước ít nhất 2 giờ): chọn **ngày mai**. Ở bước B2, sau khi duyệt, dùng **Lịch hẹn → Khách vãng lai** để tiếp nhận anh Sơn ngay hôm nay.
+**Nếu không còn giờ trống:** chọn **ngày mai**. Ở bước B2, sau khi duyệt, dùng **Lịch hẹn → Khách vãng lai** để tiếp nhận anh Sơn ngay hôm nay.
 
 ### B2. Lễ tân duyệt và check-in (1 phút) — Tab 2 – Lễ tân
 

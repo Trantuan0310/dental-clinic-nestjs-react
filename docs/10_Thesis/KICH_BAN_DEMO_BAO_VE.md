@@ -39,7 +39,7 @@ Chạy trên VPS, mỗi lệnh chờ xong mới chạy lệnh sau. Thay `2026-12
 cd /opt/dental-clinic/production
 # 1. Deploy nhánh có các script demo (code hệ thống giống hệt main; deploy có sao lưu CSDL)
 git fetch origin; git show origin/claude/trusting-gauss-8544yk:scripts/deploy-vps.sh > /tmp/deploy-vps.sh; bash /tmp/deploy-vps.sh origin/claude/trusting-gauss-8544yk
-# 2. Phòng khám mở cửa 24/24, cả Chủ nhật (tự deploy lại bản đang chạy để trang chủ cập nhật giờ)
+# 2. Mở cửa 24/24, cả Chủ nhật, và tạm bỏ quy tắc đặt trước 2 giờ (tự deploy lại bản đang chạy)
 bash scripts/clinic-hours-vps.sh 24h
 # 3. Nạp dữ liệu demo cho ngày bảo vệ
 DEMO_DATE=2026-12-05 bash scripts/demo-defense-vps.sh
@@ -73,7 +73,7 @@ Kiểm tra sau khi chạy:
 
 - [ ] `curl -s https://gensmile.online/health` thấy `"status":"ok"`.
 - [ ] Trang chủ hiện giờ mở cửa 00:00 – 23:59.
-- [ ] Ở trang `/booking`, chọn một bác sĩ bất kỳ và một ngày trong 7 ngày đó (kể cả Chủ nhật): có giờ trống từ 00:00 tới 23:30. Riêng hôm nay chỉ có các giờ sau thời điểm hiện tại ít nhất 2 giờ.
+- [ ] Ở trang `/booking`, chọn một bác sĩ bất kỳ và một ngày trong 7 ngày đó (kể cả Chủ nhật): có giờ trống từ 00:00 tới 23:30. Hôm nay có giờ trống ngay sau thời điểm hiện tại, vì chế độ `24h` tạm bỏ quy tắc đặt trước 2 giờ.
 
 Những việc vẫn phải tự làm:
 
@@ -95,7 +95,7 @@ Những việc vẫn phải tự làm:
 - [ ] Phóng to trình duyệt 125% cho máy chiếu, tắt thông báo hệ điều hành, đóng các tab khác, sạc đầy pin.
 - [ ] Điện thoại có app ngân hàng để quét QR (**không chuyển tiền**).
 - [ ] Mở sẵn terminal có lệnh mô phỏng ngân hàng (mục 3.3), đã điền khóa, chỉ còn sửa mã hóa đơn.
-- [ ] Đặt online phải trước giờ hẹn **ít nhất 2 giờ**: ở bước ① chọn giờ trống sớm nhất mà trang hiện.
+- [ ] Ở bước ① chọn giờ trống sớm nhất mà trang hiện (thường chỉ vài phút sau giờ hiện tại), để làm tiếp luồng khám ngay.
 
 ### 3.3. Lệnh mô phỏng ngân hàng báo tiền về
 
@@ -125,7 +125,7 @@ Kết quả đúng: lần đầu `{"success":true,"outcome":"recorded"}`; chạy
 
 ```bash
 cd /opt/dental-clinic/production
-bash scripts/clinic-hours-vps.sh normal               # trả giờ mở cửa T2–T7 08:00–12:00 · 13:30–19:00, CN nghỉ
+bash scripts/clinic-hours-vps.sh normal               # trả giờ mở cửa T2–T7 08:00–12:00 · 13:30–19:00, CN nghỉ; đặt trước 2 giờ
 DEMO_CLEANUP=1 bash scripts/demo-defense-vps.sh      # xóa các ca 00:00–23:59 đã mở thêm
 ```
 
@@ -145,9 +145,9 @@ Quy ước: **Làm** là thao tác, **Nói** là lời gợi ý (nói tự nhiê
 3. Bước **Thời gian**: **Ngày** = hôm nay; **Giờ còn trống** = giờ sớm nhất → **Tiếp tục**.
 4. Bước **Thông tin**: gõ **Số điện thoại** và **Ngày sinh** → **Tìm hồ sơ cũ**: họ tên tự điền. Tích "Tôi đồng ý…" → **Gửi yêu cầu đặt lịch** → màn hình "Đã gửi yêu cầu đặt lịch".
 
-**Nói:** "Bệnh nhân chọn dịch vụ trước, rồi mới chọn bác sĩ làm được dịch vụ đó; đánh giá chỉ đến từ bệnh nhân đã khám thật, gửi qua trang lịch sử khám, và quản lý có thể ẩn kèm lý do. Danh sách giờ trống tính từ lịch làm việc của bác sĩ, trừ giờ đã có người, ngày nghỉ và thời gian đệm giữa hai ca. Đặt online phải trước ít nhất 2 giờ. Yêu cầu chưa thành lịch hẹn cho đến khi lễ tân duyệt; lúc tạo lịch hẹn, máy chủ lấy **khóa tư vấn** của PostgreSQL theo bác sĩ và bệnh nhân rồi kiểm tra trùng ngay trong giao dịch, nên hai lịch trùng giờ không bao giờ cùng được tạo — ca kiểm thử KT-LH-01 gửi hai yêu cầu đồng thời để chứng minh."
+**Nói:** "Bệnh nhân chọn dịch vụ trước, rồi mới chọn bác sĩ làm được dịch vụ đó; đánh giá chỉ đến từ bệnh nhân đã khám thật, gửi qua trang lịch sử khám, và quản lý có thể ẩn kèm lý do. Danh sách giờ trống tính từ lịch làm việc của bác sĩ, trừ giờ đã có người, ngày nghỉ và thời gian đệm giữa hai ca. Bình thường đặt online phải trước ít nhất 2 giờ; hôm nay em tạm tắt quy tắc này để demo trọn luồng. Yêu cầu chưa thành lịch hẹn cho đến khi lễ tân duyệt; lúc tạo lịch hẹn, máy chủ lấy **khóa tư vấn** của PostgreSQL theo bác sĩ và bệnh nhân rồi kiểm tra trùng ngay trong giao dịch, nên hai lịch trùng giờ không bao giờ cùng được tạo — ca kiểm thử KT-LH-01 gửi hai yêu cầu đồng thời để chứng minh."
 
-**Nếu lỗi / phương án B:** không còn giờ trống trong hôm nay (đặt online phải trước ít nhất 2 giờ) → chọn **ngày mai**, nói "lịch hẹn sẽ vào ngày mai"; đến bước ② lễ tân duyệt xong thì dùng **Lịch hẹn → Khách vãng lai** để tiếp nhận anh Sơn hôm nay (vẫn đúng nghiệp vụ: khách đến không hẹn).
+**Nếu lỗi / phương án B:** không còn giờ trống trong hôm nay → chọn **ngày mai**, nói "lịch hẹn sẽ vào ngày mai"; đến bước ② lễ tân duyệt xong thì dùng **Lịch hẹn → Khách vãng lai** để tiếp nhận anh Sơn hôm nay (vẫn đúng nghiệp vụ: khách đến không hẹn).
 
 ### ② Lễ tân duyệt và check-in (2:30–3:30) — cửa sổ *Lễ tân*
 
