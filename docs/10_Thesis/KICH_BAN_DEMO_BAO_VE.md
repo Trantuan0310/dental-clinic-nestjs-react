@@ -84,6 +84,21 @@ Những việc vẫn phải tự làm:
 | Mật khẩu ba tài khoản | Dùng email script in ra; mật khẩu giữ riêng, không ghi vào tài liệu. |
 | Video dự phòng | Quay màn hình từng phần ①–⑥, mỗi phần 1–2 phút; lưu trên máy và USB. |
 
+### 3.1b. Phương án lịch hẹn đặt sẵn (giờ làm việc bình thường)
+
+Dùng khi không mở 24/24: giờ mở cửa và lịch bác sĩ giữ nguyên, bỏ bước ① (khách đặt online), demo bắt đầu từ bước ② check-in.
+
+```bash
+cd /opt/dental-clinic/production
+bash scripts/clinic-hours-vps.sh normal                 # nếu trước đó đã bật 24h
+DEMO_CLEANUP=1 bash scripts/demo-defense-vps.sh         # gỡ ca và dịch vụ đã mở thêm (giữ bệnh nhân demo, dị ứng)
+DEMO_APPT_AT="2026-12-01 09:30" DEMO_DENTIST="tuanstyle0310@gmail.com" bash scripts/demo-appointment-vps.sh
+```
+
+Lệnh cuối tạo lịch hẹn **đã xác nhận** "Khám tổng quát & tư vấn" cho bệnh nhân demo dị ứng Penicillin, với bác sĩ đã chọn. Lệnh cũng gán lâu dài cho bác sĩ này hai dịch vụ dùng trong demo (khám tổng quát, trám composite), và báo lỗi nếu bác sĩ đã có lịch trùng giờ. Chạy lại lệnh này không tạo lịch hẹn trùng.
+
+Giờ hẹn phải là giờ **sắp tới**. Lịch hẹn quá giờ check-in hơn 30 phút sẽ bị hệ thống tự đánh dấu "không đến". Check-in mở từ 15 phút trước giờ hẹn; đến sớm hơn thì dùng **Check-in sớm** kèm lý do.
+
 ### 3.2. Sáng hôm bảo vệ (30 phút trước)
 
 - [ ] Chạy lại lệnh 3 với đúng ngày hôm nay, để dọn dữ liệu của lần tập dượt cuối.
