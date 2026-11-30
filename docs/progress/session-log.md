@@ -188,3 +188,7 @@
 
 - Lỗi người dùng gặp: "Failed to fetch dynamically imported module …/WaitlistPage-….js" (tab mở trước deploy, tên file mới). Thêm `lib/staleChunk.ts` (bắt `vite:preloadError`, tải lại tối đa 1 lần/30 giây) và `components/RouteError.tsx` làm `errorElement` gốc (lỗi bản cũ thì tự tải lại, lỗi khác hiện thông báo vi/en có nút Tải lại). typecheck, lint (khóa i18n) và build đạt.
 - "Tra cứu lịch hẹn" công khai chỉ tìm yêu cầu đặt online (`booking_requests`); lịch do lễ tân/script tạo không hiện ở đó — đúng thiết kế.
+
+## 2026-11-30 — Lịch đặt sẵn tạo nhầm bệnh nhân
+
+- Người dùng không tìm thấy lịch 23h theo SĐT 0909869678: script tự chọn bệnh nhân demo dị ứng Penicillin tên Sơn theo mã, mà dữ liệu mẫu có nhiều người dị ứng Penicillin → nhiều khả năng tạo cho người khác. Sửa: không có DEMO_PATIENT mà nhiều ứng viên thì dừng và in danh sách; lịch do script tạo trước đó (đánh dấu bằng lý do khám) trùng giờ thì tự hủy. Thử cục bộ đạt.

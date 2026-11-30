@@ -4,8 +4,8 @@
  *   DEMO_APPT_AT="2026-12-01 09:30"      giờ hẹn (giờ Việt Nam), bắt buộc
  *   DEMO_DENTIST="tuanstyle0310@gmail.com"  email hoặc một phần họ tên bác sĩ, bắt buộc
  *   DEMO_SERVICE=KHAM_TQ                 mã dịch vụ (mặc định Khám tổng quát & tư vấn)
- *   DEMO_PATIENT=PAT-2026-00491          mã hoặc SĐT bệnh nhân; mặc định bệnh nhân demo
- *                                        dị ứng Penicillin (ưu tiên tên Sơn)
+ *   DEMO_PATIENT=0909869678              mã hoặc SĐT bệnh nhân; bỏ trống thì chỉ được khi có
+ *                                        đúng một bệnh nhân demo dị ứng Penicillin
  *
  *   từ backend: DEMO_APPT_AT=… DEMO_DENTIST=… npx ts-node --transpile-only prisma/seed-demo-appointment.ts
  *   trên VPS:   DEMO_APPT_AT=… DEMO_DENTIST=… bash scripts/demo-appointment-vps.sh
@@ -18,6 +18,8 @@ import { PrismaClient } from '@prisma/client';
 import { DEMO_PATIENT_NOTE } from './seed-demo-charts';
 
 const DEMO_TREATMENT = 'TRAM_COMPOSITE';
+/** Marks the visits this script makes, so a re-run may replace them. */
+const DEMO_COMPLAINT = 'Đau răng hàm dưới bên trái khi ăn nhai';
 const OPEN = ['SCHEDULED', 'CONFIRMED', 'CHECKED_IN', 'IN_PROGRESS'] as const;
 const fmt = (d: Date) =>
   new Date(d.getTime() + 7 * 3600 * 1000).toISOString().slice(0, 16).replace('T', ' ');
@@ -96,7 +98,14 @@ async function main() {
       select: { id: true, code: true, fullName: true, primaryPhone: true, dob: true },
       orderBy: { code: 'asc' },
     });
-    const patient = patients.find(p => /Sơn$/.test(p.fullName)) ?? patients[0];
+    // Without DEMO_PATIENT, never guess between several patients: say who they are.
+    if (!key && patients.length > 1) {
+      throw new Error(
+        'Có nhiều bệnh nhân demo dị ứng Penicillin, hãy ghi DEMO_PATIENT=<SĐT hoặc mã>: ' +
+          patients.map(p => `${p.fullName} ${p.code} ${p.primaryPhone}`).join('; '),
+      );
+    }
+    const patient = patients[0];
     if (!patient) {
       throw new Error(
         key
@@ -135,6 +144,23 @@ async function main() {
           cancelledReason: 'Dọn dữ liệu trước buổi demo',
         },
       });
+      // A visit an earlier run made at this time (e.g. for another patient) gives way.
+      await prisma.appointment.updateMany({
+        where: {
+          dentistId: dentist.id,
+          deletedAt: null,
+          chiefComplaint: DEMO_COMPLAINT,
+          status: { in: ['SCHEDULED', 'CONFIRMED'] },
+          startAt: { lt: endAt },
+          endAt: { gt: startAt },
+        },
+        data: {
+          status: 'CANCELLED',
+          cancelledAt: new Date(),
+          cancelledBy: admin.id,
+          cancelledReason: 'Thay bằng lịch hẹn demo mới',
+        },
+      });
       const clash = await prisma.appointment.findFirst({
         where: {
           dentistId: dentist.id,
@@ -163,7 +189,7 @@ async function main() {
           appointmentType: 'CONSULTATION',
           visitKind: 'BOOKED',
           reason: service.name,
-          chiefComplaint: 'Đau răng hàm dưới bên trái khi ăn nhai',
+          chiefComplaint: DEMO_COMPLAINT,
           bufferBeforeMin: service.bufferBeforeMin,
           bufferAfterMin: service.bufferAfterMin,
           calculatedDurationMin: service.defaultDurationMin,

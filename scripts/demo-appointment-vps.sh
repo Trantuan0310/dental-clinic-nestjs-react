@@ -2,7 +2,7 @@
 # Đặt sẵn một lịch hẹn đã xác nhận cho buổi demo (backend/prisma/seed-demo-appointment.ts).
 #
 #   cd /opt/dental-clinic/production
-#   DEMO_APPT_AT="2026-12-01 09:30" DEMO_DENTIST="tuanstyle0310@gmail.com" bash scripts/demo-appointment-vps.sh
+#   DEMO_APPT_AT="2026-12-01 09:30" DEMO_DENTIST="tuanstyle0310@gmail.com" DEMO_PATIENT=0909869678 bash scripts/demo-appointment-vps.sh
 #   (tùy chọn) DEMO_SERVICE=KHAM_TQ  DEMO_PATIENT=<mã hoặc SĐT bệnh nhân>
 set -euo pipefail
 
