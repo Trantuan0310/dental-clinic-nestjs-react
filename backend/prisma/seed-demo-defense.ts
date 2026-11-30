@@ -50,12 +50,19 @@ async function main() {
       return;
     }
 
-    const admin = await prisma.user.findFirst({
-      where: { deletedAt: null, userRoles: { some: { role: { name: 'Quản trị viên' } } } },
-      select: { id: true, email: true },
-      orderBy: { createdAt: 'asc' },
-    });
-    if (!admin) throw new Error('Không có tài khoản quản trị');
+    // Recorded as the author of the changes below: the first administrator, else
+    // the first account at all (the field only needs a user).
+    const admin =
+      (await prisma.user.findFirst({
+        where: { deletedAt: null, userRoles: { some: { role: { code: 'clinic_admin' } } } },
+        select: { id: true, email: true },
+        orderBy: { createdAt: 'asc' },
+      })) ??
+      (await prisma.user.findFirst({
+        select: { id: true, email: true },
+        orderBy: { createdAt: 'asc' },
+      }));
+    if (!admin) throw new Error('Cơ sở dữ liệu chưa có tài khoản nào');
 
     // 1. Patient.
     const now = Date.now();
@@ -92,7 +99,15 @@ async function main() {
       _count: true,
     });
     const shared = new Set(phones.filter(p => p._count > 1).map(p => p.primaryPhone));
-    const dentists = new Set((await usersWithRole(prisma, 'Bác sĩ')).map(u => u.id));
+    const dentists = new Set((await usersWithRole(prisma, 'dentist')).map(u => u.id));
+    if (dentists.size === 0) {
+      const roles = await prisma.role.findMany({ select: { code: true, name: true } });
+      throw new Error(
+        `Không có bác sĩ đang hoạt động (vai trò mã "dentist"). Vai trò hiện có: ${roles
+          .map(r => `${r.code} (${r.name})`)
+          .join(', ')}`,
+      );
+    }
 
     type Pick = { p: (typeof candidates)[number]; tooth: number; dentistId: string; score: number };
     const picks: Pick[] = [];
@@ -204,7 +219,7 @@ async function main() {
       where: { id: dentistId },
       select: { fullName: true, email: true },
     });
-    const desk = await firstUser(prisma, 'Lễ tân');
+    const desk = await firstUser(prisma, 'receptionist');
     const dob = p.dob.toISOString().slice(0, 10).split('-').reverse().join('/');
     console.log(`
 === Dữ liệu demo ngày ${day.split('-').reverse().join('/')} ===
@@ -227,7 +242,7 @@ Mật khẩu giữ nguyên, script không đọc hay đổi mật khẩu.`);
 
 async function usersWithRole(prisma: PrismaClient, role: string) {
   return prisma.user.findMany({
-    where: { status: 'ACTIVE', deletedAt: null, userRoles: { some: { role: { name: role } } } },
+    where: { status: 'ACTIVE', deletedAt: null, userRoles: { some: { role: { code: role } } } },
     select: { id: true, email: true },
     orderBy: { createdAt: 'asc' },
   });
