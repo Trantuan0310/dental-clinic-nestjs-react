@@ -192,3 +192,8 @@
 ## 2026-11-30 — Lịch đặt sẵn tạo nhầm bệnh nhân
 
 - Người dùng không tìm thấy lịch 23h theo SĐT 0909869678: script tự chọn bệnh nhân demo dị ứng Penicillin tên Sơn theo mã, mà dữ liệu mẫu có nhiều người dị ứng Penicillin → nhiều khả năng tạo cho người khác. Sửa: không có DEMO_PATIENT mà nhiều ứng viên thì dừng và in danh sách; lịch do script tạo trước đó (đánh dấu bằng lý do khám) trùng giờ thì tự hủy. Thử cục bộ đạt.
+
+## 2026-11-30 — Lịch demo "now"; sửa chữ check-in lặp
+
+- Lịch 9h30 01/12 không check-in được hôm nay (check-in sớm chỉ trong ngày hẹn). `DEMO_APPT_AT=now` → mốc 5 phút kế tiếp sau ít nhất 5 phút (nằm trong khung check-in 15 phút) để khám ngay.
+- Nút hiện "Check-in mở lúc Check-in mở lúc 09:15 ngày 01/12.": khóa `checkInOpensDate` chỉ còn "{{time}} ngày {{date}}" (vi/en). typecheck, lint, build đạt.

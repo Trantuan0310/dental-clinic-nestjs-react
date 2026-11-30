@@ -92,7 +92,7 @@ Dùng khi không mở 24/24: giờ mở cửa và lịch bác sĩ giữ nguyên,
 cd /opt/dental-clinic/production
 bash scripts/clinic-hours-vps.sh normal                 # nếu trước đó đã bật 24h
 DEMO_CLEANUP=1 bash scripts/demo-defense-vps.sh         # gỡ ca và dịch vụ đã mở thêm (giữ bệnh nhân demo, dị ứng)
-DEMO_APPT_AT="2026-12-01 09:30" DEMO_DENTIST="tuanstyle0310@gmail.com" DEMO_PATIENT=0909869678 bash scripts/demo-appointment-vps.sh
+DEMO_APPT_AT=now DEMO_DENTIST="tuanstyle0310@gmail.com" DEMO_PATIENT=0909869678 bash scripts/demo-appointment-vps.sh   # hoặc "2026-12-01 09:30"
 ```
 
 Lệnh cuối tạo lịch hẹn **đã xác nhận** "Khám tổng quát & tư vấn" cho bệnh nhân demo dị ứng Penicillin, với bác sĩ đã chọn. Lệnh cũng gán lâu dài cho bác sĩ này hai dịch vụ dùng trong demo (khám tổng quát, trám composite), và báo lỗi nếu bác sĩ đã có lịch trùng giờ. Chạy lại lệnh này không tạo lịch hẹn trùng.

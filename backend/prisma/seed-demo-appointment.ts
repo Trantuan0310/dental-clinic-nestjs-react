@@ -1,7 +1,8 @@
 /**
  * Đặt sẵn một lịch hẹn đã xác nhận cho buổi demo (thay cho bước bệnh nhân tự đặt online).
  *
- *   DEMO_APPT_AT="2026-12-01 09:30"      giờ hẹn (giờ Việt Nam), bắt buộc
+ *   DEMO_APPT_AT="2026-12-01 09:30"      giờ hẹn (giờ Việt Nam), bắt buộc; "now" = 5–10 phút nữa,
+ *                                        check-in và khám được ngay
  *   DEMO_DENTIST="tuanstyle0310@gmail.com"  email hoặc một phần họ tên bác sĩ, bắt buộc
  *   DEMO_SERVICE=KHAM_TQ                 mã dịch vụ (mặc định Khám tổng quát & tư vấn)
  *   DEMO_PATIENT=0909869678              mã hoặc SĐT bệnh nhân; bỏ trống thì chỉ được khi có
@@ -27,7 +28,11 @@ const fmt = (d: Date) =>
 async function main() {
   const prisma = new PrismaClient();
   try {
-    const at = process.env.DEMO_APPT_AT?.trim() ?? '';
+    let at = process.env.DEMO_APPT_AT?.trim() ?? '';
+    // "now": the next 5-minute mark at least 5 minutes ahead, inside the
+    // check-in window (15 minutes before the start), so the visit can start at once.
+    if (at.toLowerCase() === 'now')
+      at = fmt(new Date(Math.ceil((Date.now() + 5 * 60_000) / 300_000) * 300_000));
     const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})$/.exec(at);
     if (!m) throw new Error(`DEMO_APPT_AT phải có dạng "YYYY-MM-DD HH:MM", nhận "${at}"`);
     const startAt = new Date(`${m[1]}T${m[2]}:00+07:00`);
