@@ -197,3 +197,7 @@
 
 - Lịch 9h30 01/12 không check-in được hôm nay (check-in sớm chỉ trong ngày hẹn). `DEMO_APPT_AT=now` → mốc 5 phút kế tiếp sau ít nhất 5 phút (nằm trong khung check-in 15 phút) để khám ngay.
 - Nút hiện "Check-in mở lúc Check-in mở lúc 09:15 ngày 01/12.": khóa `checkInOpensDate` chỉ còn "{{time}} ngày {{date}}" (vi/en). typecheck, lint, build đạt.
+
+## 2026-11-30 — Kịch bản demo bản chốt
+
+- `HUONG_DAN_THUYET_TRINH_DEMO.md`: giờ làm việc bình thường; mục 0.a chuẩn bị một lần (deploy nhánh, normal, cleanup), 0.b trước demo 5–10 phút `DEMO_APPT_AT=now DEMO_DENTIST=tuanstyle0310@gmail.com DEMO_PATIENT=0909869678`; B1 khách mới đặt online cho ngày mai (✂), B2 lễ tân duyệt yêu cầu (✂) + check-in lịch hôm nay của anh Sơn; B3 bác sĩ Trần Tuấn Anh; bảng nhắc nhanh, thứ tự cắt cập nhật. Kịch bản cũ ghi phương án đang dùng là 3.1b.

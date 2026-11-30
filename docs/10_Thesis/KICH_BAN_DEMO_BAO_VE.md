@@ -31,6 +31,8 @@ Một bệnh nhân đi hết vòng nghiệp vụ, qua 4 vai: **bệnh nhân → 
 
 Bản hướng dẫn nói và bấm từng tab nằm ở `HUONG_DAN_THUYET_TRINH_DEMO.md`. Mục này chỉ gồm phần chuẩn bị hệ thống và dữ liệu.
 
+> **Phương án đang dùng (30/11/2026): mục 3.1b**: giờ làm việc bình thường, lịch hẹn của anh Sơn đặt sẵn bằng `DEMO_APPT_AT=now` 5–10 phút trước demo, bác sĩ Trần Tuấn Anh. Phương án 24/24 ở mục 3.1 chỉ để tham khảo. Thứ tự bấm và lời nói theo `HUONG_DAN_THUYET_TRINH_DEMO.md`.
+
 ### 3.1. Một hoặc hai ngày trước: đưa bản mới lên VPS, mở cửa 24/24, nạp dữ liệu
 
 Chạy trên VPS, mỗi lệnh chờ xong mới chạy lệnh sau. Thay `2026-12-05` bằng ngày bảo vệ.
