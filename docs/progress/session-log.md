@@ -209,3 +209,7 @@
 ## 2026-11-30 — AI trên VPS rơi về bản mẫu
 
 - Log: `anthropic/claude-sonnet-4.5` bị cổng xKiro ngừng (404 model_retired từ 25/11). Thử trong container: sonnet 5.5 → 403, sonnet 4 → 404; lấy `/models` rồi gọi thử: 4 mô hình `openai/gpt-6.x` trả 200. Đề xuất `AI_MODEL=openai/gpt-6.2-sol` + `up -d backend`; chờ người dùng đổi và thử "AI soạn từ ghi nhanh".
+
+## 2026-11-30 — Kịch bản demo luồng chính + AI
+
+- `DEMO_TUNG_BUOC.md` viết lại: Phần 1 luồng chính 7 bước có 3 chỗ AI (tóm tắt hồ sơ ở Dashboard bác sĩ, AI soạn từ ghi nhanh, AI soạn tin nhắc lịch); Phần 2 trợ lý AI dạng chat (hỏi đáp + thẻ đề xuất đặt lịch), AI nhận xét báo cáo, Dashboard. Mỗi bước AI có cách làm tay khi AI rơi về mẫu. Lưu ý: câu người dùng gõ vào trợ lý (có tên) vẫn đi tới AI; chỉ kết quả công cụ là mã P1.
