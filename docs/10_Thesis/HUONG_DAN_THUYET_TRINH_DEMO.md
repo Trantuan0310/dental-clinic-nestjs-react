@@ -10,10 +10,10 @@
 
 ## 0. Nạp dữ liệu demo (một lệnh, chạy trên VPS)
 
-Chạy hôm trước hoặc sáng hôm bảo vệ, sau khi đã deploy bản mới nhất. Thay ngày bằng ngày bảo vệ:
+Script có trên VPS sau khi nhánh đã gộp vào `main` và đã deploy bằng lệnh deploy thường lệ. Chạy hôm trước hoặc sáng hôm bảo vệ, thay ngày bằng ngày bảo vệ:
 
 ```bash
-cd /opt/dental-clinic/production; git pull; DEMO_DATE=2026-12-05 bash scripts/demo-defense-vps.sh
+cd /opt/dental-clinic/production; DEMO_DATE=2026-12-05 bash scripts/demo-defense-vps.sh
 ```
 
 Script tự làm các việc sau:
