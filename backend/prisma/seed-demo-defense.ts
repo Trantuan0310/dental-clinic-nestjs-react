@@ -225,6 +225,9 @@ async function main() {
       (_, i) => new Date(date.getTime() + i * 24 * 3600 * 1000),
     );
     const allDentists = [...dentists];
+    const dentistNames = (await usersWithRole(prisma, 'dentist')).map(
+      u => `${u.fullName} <${u.email}>`,
+    );
     await prisma.scheduleOverride.updateMany({
       where: { reason: REASON, deletedAt: null },
       data: { deletedAt: new Date(), deletedBy: admin.id },
@@ -288,6 +291,7 @@ Bệnh nhân   : ${p.fullName} (${p.code})
   Răng demo : ${tooth} (${p.encounters.length} lần khám đã đóng)
 Bác sĩ demo : ${dentist?.fullName} — đăng nhập ${dentist?.email}
 Ca làm      : ${allDentists.length} bác sĩ làm 00:00–23:59 từ ${day.split('-').reverse().join('/')} đến ${lastDay} ("${REASON}")
+${dentistNames.map(n => '  - ' + n).join('\n')}
 Dịch vụ     : mọi bác sĩ nhận cả ${services.length} dịch vụ (gán thêm ${toAdd.length})
 Lễ tân      : ${desk?.email ?? '(chưa có tài khoản lễ tân)'}
 Quản trị    : ${admin.email}
@@ -300,8 +304,14 @@ Mật khẩu giữ nguyên, script không đọc hay đổi mật khẩu.`);
 
 async function usersWithRole(prisma: PrismaClient, role: string) {
   return prisma.user.findMany({
-    where: { status: 'ACTIVE', deletedAt: null, userRoles: { some: { role: { code: role } } } },
-    select: { id: true, email: true },
+    // Not only ACTIVE: an account still waiting for its first password is
+    // already listed on the booking page.
+    where: {
+      status: { not: 'DEACTIVATED' },
+      deletedAt: null,
+      userRoles: { some: { role: { code: role } } },
+    },
+    select: { id: true, email: true, fullName: true },
     orderBy: { createdAt: 'asc' },
   });
 }

@@ -174,3 +174,7 @@
 ## 2026-11-30 — Kịch bản: đặt giờ gần, check-in thường
 
 - Hai tài liệu demo: bước ① chọn giờ cách 10–20 phút; bước ② xác nhận ngay (quá giờ hẹn thì không xác nhận được) rồi bấm Check-in thường, check-in sớm chỉ là phương án phụ; bảng nhắc nhanh, nhật ký kiểm toán cập nhật theo.
+
+## 2026-11-30 — Mở ca cả cho bác sĩ chưa kích hoạt
+
+- Trang đặt lịch hiện ThS. BS Trần Tuấn Anh nhưng báo "quá gần" (ca hôm nay đã hết) → nghi tài khoản ở PENDING_SETUP nên script (lọc ACTIVE) không mở ca. Script giờ lấy mọi bác sĩ trừ DEACTIVATED và in tên từng bác sĩ được mở ca. Chờ người dùng chạy lại trên VPS.
