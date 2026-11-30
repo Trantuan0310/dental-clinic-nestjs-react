@@ -7,7 +7,9 @@
  * 2. Thêm dị ứng "Penicillin"; đơn thuốc cũ nhóm Penicillin của người này đổi sang Clindamycin.
  * 3. Bác sĩ demo = bác sĩ đã điều trị răng đó gần nhất; bảo đảm bác sĩ làm được
  *    "Khám tổng quát & tư vấn" và "Trám răng composite".
- * 4. Mở ca cho bác sĩ demo trong ngày demo: ngoại lệ "Thay đổi giờ làm trong ngày" 00:00–23:59.
+ * 4. Mở ca 00:00–23:59 cho mọi bác sĩ đang làm, DEMO_DAYS ngày (mặc định 7) từ ngày demo:
+ *    ngoại lệ "Thay đổi giờ làm trong ngày". Cùng giờ mở cửa 24/24 (scripts/clinic-hours-vps.sh 24h),
+ *    bệnh nhân đặt online được mọi giờ (vẫn trước ít nhất BOOKING_MIN_LEAD_MIN, mặc định 2 giờ).
  * 5. Hủy lịch hẹn còn mở và yêu cầu đặt lịch đang chờ của bệnh nhân này trong ngày demo,
  *    để chạy lại kịch bản từ đầu.
  * 6. In ra thông tin cần nhập khi demo và email các tài khoản (không in, không đổi mật khẩu).
@@ -174,22 +176,38 @@ async function main() {
       added.push(s.name);
     }
 
-    // 4. Open the dentist's day.
+    // 4. Every active dentist works 00:00–23:59 for DEMO_DAYS days from the demo
+    // day, so a patient can book any hour with any dentist (the clinic's own
+    // opening hours are CLINIC_HOURS: scripts/clinic-hours-vps.sh 24h).
+    const days = Math.max(1, Number(process.env.DEMO_DAYS) || 7);
+    const dates = Array.from(
+      { length: days },
+      (_, i) => new Date(date.getTime() + i * 24 * 3600 * 1000),
+    );
+    const allDentists = [...dentists];
     await prisma.scheduleOverride.updateMany({
-      where: { dentistId, date, reason: REASON, deletedAt: null },
+      where: { reason: REASON, deletedAt: null },
       data: { deletedAt: new Date(), deletedBy: admin.id },
     });
-    await prisma.scheduleOverride.create({
-      data: {
-        dentistId,
-        date,
-        kind: 'CHANGED_HOURS',
-        startTime: time('00:00'),
-        endTime: time('23:59'),
-        reason: REASON,
-        createdBy: admin.id,
-      },
+    await prisma.scheduleOverride.createMany({
+      data: allDentists.flatMap(id =>
+        dates.map(d => ({
+          dentistId: id,
+          date: d,
+          kind: 'CHANGED_HOURS' as const,
+          startTime: time('00:00'),
+          endTime: time('23:59'),
+          reason: REASON,
+          createdBy: admin.id,
+        })),
+      ),
     });
+    const lastDay = dates[dates.length - 1]
+      .toISOString()
+      .slice(0, 10)
+      .split('-')
+      .reverse()
+      .join('/');
 
     // 5. A clean demo day for this patient.
     const cancelled = await prisma.appointment.updateMany({
@@ -229,7 +247,7 @@ Bệnh nhân   : ${p.fullName} (${p.code})
   Dị ứng    : ${[...new Set([...allergies, ALLERGY])].join(', ')}
   Răng demo : ${tooth} (${p.encounters.length} lần khám đã đóng)
 Bác sĩ demo : ${dentist?.fullName} — đăng nhập ${dentist?.email}
-  Ca ngày demo: 00:00–23:59 ("${REASON}")
+Ca làm      : ${allDentists.length} bác sĩ làm 00:00–23:59 từ ${day.split('-').reverse().join('/')} đến ${lastDay} ("${REASON}")
   Dịch vụ thêm: ${added.length ? added.join(', ') : 'không cần (đã có)'}
 Lễ tân      : ${desk?.email ?? '(chưa có tài khoản lễ tân)'}
 Quản trị    : ${admin.email}

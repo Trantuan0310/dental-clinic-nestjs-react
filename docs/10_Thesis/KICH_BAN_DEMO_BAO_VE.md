@@ -52,7 +52,7 @@ Lệnh 3 tự làm các việc trước đây phải làm tay:
 | Chọn bệnh nhân demo | Chọn một bệnh nhân nam, 25–60 tuổi, là dữ liệu mẫu. Người đó phải có ít nhất 3 lần khám đã đóng, đã điều trị răng 37 (không có thì răng 36, 47 hoặc 46), và số điện thoại không trùng người khác. Script ưu tiên người tên Sơn. |
 | Dị ứng | Thêm `Penicillin` vào hồ sơ; các đơn Amoxicillin cũ của người này được đổi sang Clindamycin. |
 | Bác sĩ demo | Lấy bác sĩ đã điều trị răng đó; bảo đảm bác sĩ làm được "Khám tổng quát & tư vấn" và "Trám răng composite". |
-| Mở ca | Thêm ngoại lệ "Thay đổi giờ làm trong ngày" **00:00–23:59** cho bác sĩ demo đúng ngày bảo vệ. |
+| Mở ca | Thêm ngoại lệ "Thay đổi giờ làm trong ngày" **00:00–23:59** cho **mọi bác sĩ** trong 7 ngày tính từ `DEMO_DATE` (đổi bằng `DEMO_DAYS=…`). Giờ trống phải vừa trong giờ mở cửa (lệnh 2) vừa trong ca làm (lệnh 3), nên cần cả hai lệnh. |
 | Dọn dữ liệu | Hủy lịch hẹn còn mở trong ngày đó và các yêu cầu đặt lịch đang chờ của bệnh nhân này. |
 
 Kết quả in ra các thông tin cần dùng khi demo. **Chép ra giấy:**
@@ -73,7 +73,7 @@ Kiểm tra sau khi chạy:
 
 - [ ] `curl -s https://gensmile.online/health` thấy `"status":"ok"`.
 - [ ] Trang chủ hiện giờ mở cửa 00:00 – 23:59.
-- [ ] Ở trang `/booking`, chọn bác sĩ demo và ngày bảo vệ: có giờ trống tới 23:30.
+- [ ] Ở trang `/booking`, chọn một bác sĩ bất kỳ và một ngày trong 7 ngày đó (kể cả Chủ nhật): có giờ trống từ 00:00 tới 23:30. Riêng hôm nay chỉ có các giờ sau thời điểm hiện tại ít nhất 2 giờ.
 
 Những việc vẫn phải tự làm:
 
@@ -126,7 +126,7 @@ Kết quả đúng: lần đầu `{"success":true,"outcome":"recorded"}`; chạy
 ```bash
 cd /opt/dental-clinic/production
 bash scripts/clinic-hours-vps.sh normal               # trả giờ mở cửa T2–T7 08:00–12:00 · 13:30–19:00, CN nghỉ
-DEMO_CLEANUP=1 bash scripts/demo-defense-vps.sh      # xóa ca mở thêm của bác sĩ demo
+DEMO_CLEANUP=1 bash scripts/demo-defense-vps.sh      # xóa các ca 00:00–23:59 đã mở thêm
 ```
 
 ## 4. Kịch bản chi tiết

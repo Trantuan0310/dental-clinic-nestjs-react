@@ -8,7 +8,7 @@
 #   bash scripts/clinic-hours-vps.sh normal    # trả về T2–T7 08:00–12:00 · 13:30–19:00, CN nghỉ
 #
 # Giờ mở cửa không tự mở ca cho bác sĩ: lịch làm việc của từng bác sĩ vẫn quyết định
-# giờ trống (bác sĩ demo được mở ca cả ngày bằng scripts/demo-defense-vps.sh).
+# giờ trống (scripts/demo-defense-vps.sh mở ca 00:00–23:59 cho mọi bác sĩ trong 7 ngày).
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"

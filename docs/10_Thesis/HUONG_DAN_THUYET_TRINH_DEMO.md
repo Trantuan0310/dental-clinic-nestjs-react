@@ -26,7 +26,7 @@ Lệnh 3 tự làm các việc sau:
 1. Chọn bệnh nhân demo: nam, 25–60 tuổi, có ít nhất 3 lần khám đã đóng, đã điều trị răng 37 (không có thì răng hàm 36, 47 hoặc 46), ưu tiên người tên Sơn.
 2. Thêm dị ứng **Penicillin** cho bệnh nhân đó, và đổi các đơn Amoxicillin cũ của người này sang Clindamycin.
 3. Bảo đảm bác sĩ đã điều trị răng đó làm được hai dịch vụ "Khám tổng quát & tư vấn" và "Trám răng composite".
-4. Mở ca **00:00–23:59** cho bác sĩ đó trong ngày bảo vệ.
+4. Mở ca **00:00–23:59** cho **mọi bác sĩ** trong 7 ngày tính từ ngày bảo vệ (đổi số ngày bằng `DEMO_DAYS=…`).
 5. Hủy lịch hẹn còn mở trong ngày đó và các yêu cầu đặt lịch đang chờ của bệnh nhân này, để làm lại kịch bản từ đầu.
 
 Kết quả in ra có dạng như sau (số liệu lấy từ lần chạy thử trên máy cục bộ):
@@ -63,7 +63,7 @@ cd /opt/dental-clinic/production; bash scripts/clinic-hours-vps.sh 24h
 Script sửa `CLINIC_HOURS` và `CLINIC_SUNDAY_HOURS` trong `.env.production` thành `00:00 – 23:59`, lưu bản sao của file cũ, rồi deploy lại. Phải deploy lại vì trang chủ đọc giờ mở cửa lúc build.
 
 - Sau khi chạy, trang chủ và trợ lý AI sẽ hiện giờ mở cửa "00:00 – 23:59".
-- Giờ mở cửa không tự mở ca cho bác sĩ. Bác sĩ demo được mở ca cả ngày bằng lệnh ở mục 0; các bác sĩ khác vẫn làm theo lịch cũ.
+- Giờ mở cửa không tự mở ca cho bác sĩ: giờ trống phải vừa trong giờ mở cửa vừa trong ca làm của bác sĩ. Lệnh nạp dữ liệu (lệnh 3) mở ca 00:00–23:59 cho mọi bác sĩ trong 7 ngày, nên phải chạy **cả hai lệnh** thì mới đặt được mọi giờ.
 - Đặt online vẫn phải trước giờ hẹn ít nhất 2 giờ.
 - **Sau buổi bảo vệ**, trả về giờ cũ bằng `bash scripts/clinic-hours-vps.sh normal`.
 

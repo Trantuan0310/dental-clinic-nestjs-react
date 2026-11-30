@@ -149,3 +149,9 @@
 
 - `KICH_BAN_DEMO_BAO_VE.md`: mục 3 viết lại — 3.1 ba lệnh trên VPS (deploy nhánh, `clinic-hours-vps.sh 24h`, `demo-defense-vps.sh`) thay cho các bước làm tay (chọn bệnh nhân, thêm dị ứng, mở ca, sửa env); 3.2 bốn cửa sổ Chrome profile riêng với `admin.gensmile.online`; 3.4 dọn sau buổi bảo vệ. Bỏ mục lỗi tập dượt 25/11 (đã sửa hết), số kiểm thử 1.814/113/123. `HUONG_DAN_THUYET_TRINH_DEMO.md` mục 0 dùng cùng ba lệnh. Docx/pdf xuất lại trong `out-demo/`.
 - Script nạp dữ liệu: lần chạy đầu trên VPS báo "Không có tài khoản quản trị" (tra vai trò theo tên) → đã đổi sang tra theo `roles.code`; chờ người dùng chạy lại.
+
+## 2026-11-30 — Đặt lịch 24/24: mở ca cho mọi bác sĩ
+
+- Người dùng báo bệnh nhân chưa đặt được 24/24: giờ trống online = giờ mở cửa ∩ ca làm của bác sĩ; `clinic-hours-vps.sh 24h` chỉ mở giờ phòng khám, script cũ chỉ mở ca cho bác sĩ demo đúng một ngày.
+- `seed-demo-defense.ts`: mở ca 00:00–23:59 cho mọi bác sĩ đang làm, `DEMO_DAYS` ngày (mặc định 7) từ `DEMO_DATE`; dọn lại mọi ngoại lệ cùng lý do trước khi tạo. Thử cục bộ với giờ 24/24: 4 bác sĩ, Chủ nhật 95 khung 00:00–23:30; hôm nay từ 22:30 (trước ≥ 2 giờ).
+- Tài liệu demo cập nhật: phải chạy cả lệnh 2 (giờ mở cửa) và lệnh 3 (ca làm).
