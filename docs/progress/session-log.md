@@ -205,3 +205,7 @@
 ## 2026-11-30 — Demo từng bước (bản ngắn)
 
 - `docs/10_Thesis/DEMO_TUNG_BUOC.md` (+ docx/pdf): 7 bước luồng chính, chỉ thao tác và dữ liệu nhập, không lời nói; tên nút đã đối chiếu locales.
+
+## 2026-11-30 — AI trên VPS rơi về bản mẫu
+
+- Log: `anthropic/claude-sonnet-4.5` bị cổng xKiro ngừng (404 model_retired từ 25/11). Thử trong container: sonnet 5.5 → 403, sonnet 4 → 404; lấy `/models` rồi gọi thử: 4 mô hình `openai/gpt-6.x` trả 200. Đề xuất `AI_MODEL=openai/gpt-6.2-sol` + `up -d backend`; chờ người dùng đổi và thử "AI soạn từ ghi nhanh".

@@ -122,3 +122,4 @@ Cập nhật lần cuối: 08/11/2026 (sau các PR #87 đến #95).
 - Script chạy trên dữ liệu thật: tra vai trò theo `roles.code` (clinic_admin, receptionist, dentist), không theo tên hiển thị — tên có thể bị đổi trên VPS.
 - Deploy đổi tên file giao diện: tab mở từ trước bị lỗi "Failed to fetch dynamically imported module" — đã có tự tải lại; trước buổi demo vẫn nên F5 mọi tab sau mỗi lần deploy.
 - Script demo không được tự đoán đối tượng khi có nhiều ứng viên (bệnh nhân, bác sĩ): dừng và in danh sách, bắt ghi rõ — đoán sai làm người dùng mất thời gian tìm.
+- Cổng xKiro ngừng `anthropic/claude-sonnet-4.5` và `claude-sonnet-4` từ 25/11/2026 (404 model_retired); sonnet 5.5 vẫn 403 (chỉ công cụ chính thức). Mô hình gọi được 30/11: `openai/gpt-6.1-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`. Khi AI rơi về bản mẫu: đọc log `AI … failed`, rồi liệt kê `/models` và gọi thử từng mô hình trong container.
