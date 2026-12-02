@@ -1,8 +1,8 @@
 # CHƯƠNG 4. XÂY DỰNG VÀ TRIỂN KHAI HỆ THỐNG
 
-Chương này trình bày quá trình hiện thực thiết kế ở Chương 3 thành phần mềm: môi trường phát triển, tổ chức mã nguồn, các điểm cài đặt quan trọng ở máy chủ và giao diện, giao diện các chức năng tiêu biểu và cách hệ thống được triển khai, cập nhật.
+Chương này trình bày quá trình hiện thực thiết kế ở Chương 3 thành phần mềm: môi trường phát triển và tổ chức mã nguồn, cài đặt các thuật toán chính, các điểm cài đặt quan trọng khác ở máy chủ và giao diện, giao diện các chức năng tiêu biểu và cách hệ thống được triển khai, cập nhật.
 
-## 4.1. Môi trường và công cụ phát triển
+## 4.1. Môi trường phát triển và tổ chức mã nguồn
 
 Bảng 4.1 tóm tắt ngôn ngữ, khung phát triển và công cụ được dùng cho từng phần của hệ thống.
 
@@ -21,8 +21,6 @@ Bảng 4.1. Môi trường và công cụ phát triển
 | Triển khai | Docker, Docker Compose, Nginx, máy chủ ảo Linux |
 | Quản lý mã nguồn, CI | Git, GitHub, GitHub Actions |
 | Tài liệu API | OpenAPI (Swagger) sinh tự động |
-
-## 4.2. Tổ chức mã nguồn
 
 Mã nguồn được đặt trong một kho duy nhất gồm hai phần chính và các thư mục hỗ trợ (Bảng 4.2). Tổng cộng phần máy chủ có khoảng 51 nghìn dòng mã (không tính kiểm thử), phần giao diện khoảng 58 nghìn dòng.
 
@@ -43,26 +41,86 @@ Bảng 4.2. Cấu trúc thư mục chính của mã nguồn
 | `docs/` | Đặc tả nghiệp vụ, thiết kế, tài liệu API, hướng dẫn triển khai, báo cáo |
 | `scripts/` | Script triển khai, kiểm tra sau triển khai, dữ liệu mẫu |
 
-## 4.3. Cài đặt phía máy chủ
+## 4.2. Cài đặt thuật toán
 
-Các đoạn mã dưới đây được trích từ mã nguồn và rút gọn để dễ đọc; chỗ lược được đánh dấu bằng chú thích, ghi chú tiếng Việt sau dấu `//` là của tác giả.
+Các đoạn mã trong chương được trích từ mã nguồn và rút gọn để dễ đọc; chỗ lược được đánh dấu bằng chú thích, ghi chú tiếng Việt sau dấu `//` là của tác giả.
 
-### 4.3.1. Phân quyền và chống đặt trùng lịch
+### 4.2.1. Tính khung giờ còn trống
 
-Mỗi điểm cuối API khai báo mã quyền cần có; `JwtAuthGuard` xác thực mã truy cập, `PermissionsGuard` kiểm tra quyền trước khi vào hàm xử lý. Bên trong service, lớp phân quyền thứ hai giới hạn theo dòng dữ liệu: bác sĩ có quyền "riêng" chỉ thấy bệnh nhân mình đã khám hoặc đang có lịch.
+Thuật toán ở Mục 3.4.1 được cài đặt trong `appointments/domain/day-calendar.ts` thành hai hàm thuần: `buildDayCalendar` dựng lịch ngày (cửa sổ làm việc, khoảng bị chặn, lịch hẹn) từ dữ liệu đã nạp, và `freeSlots` sinh các giờ bắt đầu. Mọi phép tính thời gian dùng mốc tuyệt đối (mili-giây) rồi mới đổi sang giờ Việt Nam khi hiển thị, nên kết quả không phụ thuộc múi giờ của máy chủ.
 
-Kiểm tra "giờ này còn trống không" rồi mới ghi là hai bước tách rời, nên hai lễ tân cùng đặt một khung giờ có thể cùng thấy giờ còn trống. Hệ thống giải quyết bằng khóa tư vấn của PostgreSQL theo phạm vi giao dịch [@postgres]: việc đầu tiên trong giao dịch đặt lịch là lấy khóa theo bác sĩ và bệnh nhân, sau đó mới kiểm tra trùng và ghi. Giao dịch thứ hai phải chờ giao dịch thứ nhất kết thúc nên thấy lịch vừa được ghi và bị từ chối.
+```typescript
+export function freeSlots(cal: DayCalendar, durationMin: number, stepMin: number,
+                          notBefore: Date, buffers: Buffers = {}): string[] {
+  const stepMs = stepMin * 60_000, offsetMs = 7 * 3600_000;      // giờ Việt Nam UTC+7
+  const slots = new Set<string>();
+  for (const w of cal.windows) {
+    const lastStart = w.end.getTime() - durationMin * 60_000;  // lịch phải nằm trọn trong cửa sổ
+    // mốc lưới đầu tiên ≥ đầu cửa sổ, tính theo đồng hồ phòng khám
+    const first = Math.ceil((w.start.getTime() + offsetMs) / stepMs) * stepMs - offsetMs;
+    // … (lược: giờ đầu cửa sổ lệch lưới như 08:10 được thêm khi đủ xa mốc kế tiếp)
+    for (let t = first; t <= lastStart; t += stepMs) {
+      if (t <= notBefore.getTime()) continue;                  // quá gần hoặc đã qua
+      const slot = { start: new Date(t), end: new Date(t + durationMin * 60_000) };
+      // intervalProblem: kiểm tra giao với khoảng bị chặn và lịch hẹn (kể cả thời gian đệm)
+      if (!intervalProblem(cal, slot, { buffers })) slots.add(clinicHhmm(slot.start));
+    }
+  }
+  return [...slots].sort();
+}
+```
+
+Hàm `intervalProblem` cũng được dùng khi ghi lịch hẹn và trả về lý do cụ thể (ngoài giờ làm việc, trùng nghỉ phép, trùng lịch khác) để giao diện hiện cho người dùng. Kiểm thử đơn vị của hai hàm này gồm các tình huống: nghỉ trưa, ca đăng ký thêm, nghỉ phép nửa ngày, phòng khám nghỉ từ giữa ngày, thời gian đệm và ngày có giờ làm thay đổi.
+
+### 4.2.2. Chống đặt trùng lịch khi nhiều người đặt cùng lúc
+
+Kiểm tra "giờ này còn trống không" rồi mới ghi là hai bước tách rời, nên hai lễ tân cùng đặt một khung giờ có thể cùng thấy giờ còn trống. Hệ thống giải quyết bằng khóa tư vấn của PostgreSQL theo phạm vi giao dịch [@postgres]: việc đầu tiên trong giao dịch đặt lịch là lấy khóa theo bác sĩ và bệnh nhân, sau đó mới kiểm tra trùng và ghi. Giao dịch thứ hai phải chờ giao dịch thứ nhất kết thúc nên thấy lịch vừa được ghi và bị từ chối (Hình 3.3).
 
 ```typescript
 const write = async (tx: Prisma.TransactionClient) => {
   await this.lockDentist(tx, dto.dentistId);   // pg_advisory_xact_lock(1, hash(dentistId))
   await this.lockPatient(tx, dto.patientId);   // pg_advisory_xact_lock(2, hash(patientId))
-  // … kiểm tra giờ làm việc, ngày nghỉ, trùng lịch bác sĩ và bệnh nhân …
+  // … dựng lịch ngày, intervalProblem: giờ làm việc, ngày nghỉ, trùng lịch bác sĩ và bệnh nhân …
   return tx.appointment.create({ data: /* … */ });
 };
 ```
 
-Thời gian chờ khóa được giới hạn 5 giây; quá thời gian, người dùng nhận thông báo "Đang có thao tác khác trên lịch này, vui lòng thử lại" (mã 409) thay vì lỗi hệ thống.
+Khóa luôn được lấy theo cùng một thứ tự (bác sĩ trước, bệnh nhân sau) để hai giao dịch không chờ nhau vòng tròn. Thời gian chờ khóa được giới hạn 5 giây; quá thời gian, người dùng nhận thông báo "Đang có thao tác khác trên lịch này, vui lòng thử lại" (mã 409) thay vì lỗi hệ thống.
+
+### 4.2.3. Đối chiếu đơn thuốc với tiền sử dị ứng
+
+Thuật toán ở Mục 3.4.2 nằm trong `medical-records/domain/allergy-check.ts`. Hàm `normalizeTerm` chuẩn hóa chữ, `classesMentioned` tìm các nhóm thuốc mà một chuỗi nhắc tới, và `findAllergyConflicts` ghép từng dòng thuốc với từng dị ứng:
+
+```typescript
+export function normalizeTerm(value: string): string {
+  return value.normalize('NFD').replace(/\p{M}/gu, '')        // bỏ dấu tiếng Việt
+    .replace(/[đĐ]/g, 'd').toLowerCase()
+    .replace(/([a-z])(\d)/g, '$1 $2').replace(/(\d)([a-z])/g, '$1 $2')   // "amoxicillin500"
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+// Trong findAllergyConflicts, với mỗi dòng thuốc:
+const drug = normalizeTerm(line.drugName);
+const drugWords = drug.split(' ')                            // các từ chỉ hoạt chất
+  .filter(w => w.length >= 4 && !/\d/.test(w) && !FORM_WORDS.has(w));   // bỏ "viên", "mg"…
+const drugClasses = classesMentioned(drug);
+for (const allergy of recorded) {
+  for (const clause of allergy.clauses) {                    // từng vế của câu dị ứng
+    const clauseWords = new Set(clause.split(' '));
+    const direct = containsPhrase(drug, clause) || drugWords.some(w => clauseWords.has(w));
+    const link = direct ? undefined : classLink(clause, drugClasses);  // cùng nhóm, phản ứng chéo
+    if (direct || link) { conflicts.push({ lineIndex, drugName: line.drugName, /* … */ }); break; }
+  }
+}
+```
+
+Khi có xung đột, máy chủ từ chối lưu đơn và trả danh sách cặp xung đột; giao diện hiện hộp "Cảnh báo dị ứng thuốc". Bác sĩ chỉ lưu được khi nhập lý do, và lý do được ghi vào nhật ký kiểm toán. Bộ kiểm thử đơn vị của hàm gồm các tên biệt dược, cách viết không dấu, viết dính số, dị ứng ghi chung chung và câu phủ định "không dị ứng".
+
+## 4.3. Cài đặt phía máy chủ
+
+### 4.3.1. Phân quyền hai lớp
+
+Mỗi điểm cuối API khai báo mã quyền cần có; `JwtAuthGuard` xác thực mã truy cập, `PermissionsGuard` kiểm tra quyền trước khi vào hàm xử lý. Bên trong service, lớp phân quyền thứ hai giới hạn theo dòng dữ liệu: bác sĩ có quyền "riêng" chỉ thấy bệnh nhân mình đã khám hoặc đang có lịch.
 
 ### 4.3.2. Đóng phiên khám, hàng chờ và webhook ngân hàng
 
@@ -278,8 +336,6 @@ Bảng 4.3. Các bước kiểm tra trong quy trình tích hợp liên tục
 Môi trường thật gồm các container mô tả trong tệp Docker Compose (Hình 3.1). Script triển khai sao lưu cơ sở dữ liệu, lấy mã mới, đóng gói lại, chạy migration, khởi động lại máy chủ và giao diện, rồi kiểm tra máy chủ đã chạy đúng phiên bản vừa triển khai. Toàn bộ quá trình được thực hiện bằng một lệnh. Trang cho bệnh nhân chạy ở tên miền chính, trang quản trị ở tên miền con `admin.`.
 
 Các khóa bí mật (khóa ký JWT, mật khẩu cơ sở dữ liệu, khóa dịch vụ AI, khóa webhook ngân hàng) chỉ nằm trong tệp biến môi trường trên máy chủ, không có trong mã nguồn.
-
-## 4.7. Kết luận chương
 
 Chương 4 đã trình bày môi trường phát triển, cách tổ chức khoảng 110 nghìn dòng mã và các điểm cài đặt quan trọng: phân quyền khai báo trên từng API, chống đặt trùng lịch bằng khóa tư vấn, đóng phiên khám bằng giao dịch và sự kiện miền, webhook không ghi trùng, ẩn danh bệnh nhân khi làm việc với AI.
 

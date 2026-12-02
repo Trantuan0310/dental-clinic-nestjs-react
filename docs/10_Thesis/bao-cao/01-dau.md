@@ -114,7 +114,7 @@ TÓM TẮT ĐỒ ÁN
 
 Hệ thống gồm giao diện một trang viết bằng React, máy chủ REST API viết bằng NestJS và cơ sở dữ liệu PostgreSQL, với 24 module nghiệp vụ, 343 API và 71 bảng dữ liệu. Dữ liệu được bảo vệ bằng phân quyền theo vai trò (133 mã quyền) kết hợp giới hạn theo dòng dữ liệu, ví dụ bác sĩ chỉ xem được bệnh nhân của mình, và nhật ký kiểm toán cho các thao tác nhạy cảm. Trợ lý AI dựa trên mô hình ngôn ngữ lớn chỉ hỗ trợ tra cứu, soạn nháp và đề xuất; thao tác chỉ được thực hiện khi người dùng xác nhận, và thông tin định danh bệnh nhân không được gửi cho mô hình.
 
-Hệ thống được kiểm thử bằng 1.814 ca kiểm thử đơn vị, 113 ca kiểm thử API trên PostgreSQL và 123 kịch bản kiểm thử giao diện, chạy tự động trước mỗi lần cập nhật mã nguồn. Ứng dụng đã được triển khai bằng Docker trên máy chủ ảo và đáp ứng các mục tiêu của phiếu giao đề tài; lưu trữ phim X-quang được để lại làm hướng phát triển.
+Hệ thống được kiểm thử bằng 1.814 ca kiểm thử đơn vị, 113 ca kiểm thử API trên PostgreSQL và 123 kịch bản kiểm thử giao diện, chạy tự động trước mỗi lần cập nhật mã nguồn. Ứng dụng đã được triển khai bằng Docker trên máy chủ ảo, truy cập tại https://gensmile.online, và đáp ứng các mục tiêu của phiếu giao đề tài; lưu trữ phim X-quang được để lại làm hướng phát triển.
 
 **Từ khóa:** quản lý phòng khám nha khoa, sơ đồ răng FDI, đặt lịch trực tuyến, VietQR, phân quyền theo vai trò, mô hình ngôn ngữ lớn, NestJS, React, PostgreSQL.
 

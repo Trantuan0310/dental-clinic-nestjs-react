@@ -6,7 +6,7 @@ Chương này trình bày các kiến thức làm nền tảng cho đồ án: đ
 
 ### 1.1.1. Đặc điểm hoạt động
 
-Khác với khám bệnh thông thường, điều trị nha khoa thường kéo dài qua nhiều lần hẹn và gắn với từng chiếc răng cụ thể. Một bệnh nhân có thể vừa trám răng hàm dưới bên trái, vừa đang trong liệu trình bọc sứ răng cửa hàm trên, vừa được nhắc cạo vôi định kỳ sáu tháng một lần. Vì vậy, dữ liệu của phòng khám nha khoa có ba đặc điểm cần được phần mềm phản ánh, cũng là cách các phần mềm nha khoa chuyên dụng tổ chức hồ sơ [@opendental]:
+Khác với khám bệnh thông thường, điều trị nha khoa thường kéo dài qua nhiều lần hẹn và gắn với từng chiếc răng cụ thể. Một bệnh nhân có thể vừa trám răng hàm dưới bên trái, vừa đang trong liệu trình bọc sứ răng cửa hàm trên, vừa được nhắc khám và cạo vôi định kỳ. Khoảng cách giữa hai lần khám định kỳ nên tùy theo nguy cơ của từng người, thường từ 3 đến 24 tháng [@nice_recall], nên phần mềm cần lưu hạn tái khám riêng cho từng bệnh nhân thay vì một mốc chung. Vì vậy, dữ liệu của phòng khám nha khoa có ba đặc điểm cần được phần mềm phản ánh, cũng là cách các phần mềm nha khoa chuyên dụng tổ chức hồ sơ [@opendental]:
 
 - **Theo thời gian:** mỗi lần khám (phiên khám) ghi lại lý do khám, chẩn đoán, các thủ thuật đã làm, đơn thuốc và tình trạng răng tại thời điểm đó. Lịch sử phải được giữ nguyên, không ghi đè.
 - **Theo vị trí:** thủ thuật và tình trạng được gắn với số răng. Câu hỏi thường gặp của bác sĩ là "răng này đã làm gì, khi nào, ai làm".
@@ -33,11 +33,11 @@ Hình 1.1. Sơ đồ 32 răng vĩnh viễn đánh số theo hệ FDI
 
 ### 1.1.3. Yêu cầu pháp lý về hồ sơ và dữ liệu cá nhân
 
-Thông tư 46/2018/TT-BYT của Bộ Y tế quy định về hồ sơ bệnh án điện tử, trong đó nhấn mạnh việc bảo đảm tính toàn vẹn, khả năng truy vết người tạo và người sửa hồ sơ, cũng như phân quyền truy cập [@tt46]. Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân xếp dữ liệu về tình trạng sức khỏe vào nhóm dữ liệu cá nhân nhạy cảm, yêu cầu bên xử lý dữ liệu phải có biện pháp bảo vệ phù hợp và chỉ xử lý trong phạm vi cần thiết [@nd13]. Hai văn bản này định hướng nhiều quyết định của đồ án: hồ sơ khám sau khi đóng chỉ được bổ sung chứ không được sửa đè, mọi thao tác nhạy cảm đều ghi nhật ký kiểm toán, nhân viên chỉ thấy dữ liệu cần cho công việc của mình, và dữ liệu nhận diện bệnh nhân không được gửi cho dịch vụ AI bên ngoài.
+Luật Khám bệnh, chữa bệnh năm 2023 yêu cầu cơ sở khám chữa bệnh lập, lưu trữ hồ sơ bệnh án cho người bệnh và cho phép dùng hồ sơ bệnh án điện tử [@luatkcb]. Thông tư 46/2018/TT-BYT của Bộ Y tế quy định chi tiết về hồ sơ bệnh án điện tử, trong đó nhấn mạnh việc bảo đảm tính toàn vẹn, khả năng truy vết người tạo và người sửa hồ sơ, cũng như phân quyền truy cập [@tt46]. Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân xếp dữ liệu về tình trạng sức khỏe vào nhóm dữ liệu cá nhân nhạy cảm, yêu cầu bên xử lý dữ liệu phải có biện pháp bảo vệ phù hợp và chỉ xử lý trong phạm vi cần thiết [@nd13]. Hai văn bản này định hướng nhiều quyết định của đồ án: hồ sơ khám sau khi đóng chỉ được bổ sung chứ không được sửa đè, mọi thao tác nhạy cảm đều ghi nhật ký kiểm toán, nhân viên chỉ thấy dữ liệu cần cho công việc của mình, và dữ liệu nhận diện bệnh nhân không được gửi cho dịch vụ AI bên ngoài.
 
 ## 1.2. Tổng quan các phần mềm quản lý phòng khám nha khoa
 
-Thị trường có hai nhóm giải pháp chính. Nhóm thứ nhất là các phần mềm nước ngoài lâu năm như Open Dental [@opendental] (mã nguồn mở) và Dentrix [@dentrix] (thương mại): đầy đủ chức năng từ lịch hẹn, sơ đồ răng đến bảo hiểm và báo cáo, nhưng được thiết kế theo quy trình, thanh toán và bảo hiểm của Bắc Mỹ, giao diện tiếng Anh, chủ yếu cài trên máy tính để bàn.
+Thị trường có hai nhóm giải pháp chính. Nhóm thứ nhất là các phần mềm nước ngoài lâu năm như Open Dental [@opendental] (mã nguồn mở) và Dentrix [@dentrix] (thương mại): đầy đủ chức năng từ lịch hẹn, sơ đồ răng đến bảo hiểm và báo cáo, nhưng được thiết kế theo quy trình, thanh toán và bảo hiểm của Bắc Mỹ, giao diện tiếng Anh, chủ yếu cài trên máy tính để bàn. Open Dental có ưu điểm miễn phí bản quyền và tùy biến được, đổi lại phòng khám phải tự cài đặt, quản trị máy chủ và cơ sở dữ liệu. Dentrix mạnh về hệ sinh thái tích hợp (phim chụp, bảo hiểm, thiết bị), nhưng chi phí và quy trình thanh toán theo bảo hiểm Mỹ khó phù hợp với một phòng khám tư nhân nhỏ ở Việt Nam.
 
 Nhóm thứ hai là các phần mềm trong nước chạy trên nền tảng đám mây, tiêu biểu là SimplyDent [@simplydent]. Theo nhà cung cấp công bố, SimplyDent có lịch hẹn, sơ đồ răng tương tác, hồ sơ bệnh án điện tử, thu chi, kho vật tư, nhắc lịch qua SMS, email và hỗ trợ nhiều chi nhánh; đặt lịch trực tuyến là tính năng mua thêm ở một số gói. Các trang giới thiệu không đề cập tới việc tự đối soát chuyển khoản theo hóa đơn, giới hạn dữ liệu theo từng bác sĩ hay trợ lý AI. Ngoài ra, nhiều phòng khám nhỏ vẫn quản lý bằng sổ sách, bảng tính và ứng dụng nhắn tin.
 
@@ -78,13 +78,7 @@ Bên trong máy chủ, mã nguồn được tổ chức theo kiến trúc phân 
 
 ### 1.3.3. Mô hình hóa hệ thống bằng UML
 
-Đồ án dùng ngôn ngữ mô hình hóa thống nhất UML [@uml] để mô tả hệ thống trước và trong khi cài đặt, theo cách tiếp cận phân tích, thiết kế hướng đối tượng [@sommerville]. Mỗi loại biểu đồ trả lời một câu hỏi khác nhau, nên được chọn theo đặc điểm của từng chức năng:
-
-- **Biểu đồ use case:** ai dùng hệ thống để làm gì; dùng ở Chương 2 để xác định phạm vi chức năng theo từng tác nhân.
-- **Biểu đồ hoạt động:** luồng xử lý có nhiều nhánh quyết định hoặc nhiều bên tham gia (chia làn); dùng cho quy trình tổng thể, tiếp nhận và hàng chờ, nhắc lịch tự động.
-- **Biểu đồ tuần tự:** các thành phần trao đổi thông điệp theo thứ tự thời gian; dùng khi cần thấy rõ giao diện, controller, service, cơ sở dữ liệu và dịch vụ ngoài phối hợp ra sao, ví dụ đặt lịch khi hai người cùng thao tác hay xác thực và làm mới token.
-- **Biểu đồ trạng thái:** vòng đời của một đối tượng và điều kiện của từng bước chuyển; dùng cho lịch hẹn và hóa đơn.
-- **Sơ đồ thực thể liên kết:** các bảng dữ liệu và quan hệ giữa chúng.
+Đồ án dùng ngôn ngữ mô hình hóa thống nhất UML [@uml] để mô tả hệ thống trước và trong khi cài đặt, theo cách tiếp cận phân tích, thiết kế hướng đối tượng [@sommerville]. Mỗi loại biểu đồ trả lời một câu hỏi khác nhau, nên được chọn theo đặc điểm của từng chức năng. Biểu đồ use case cho biết ai dùng hệ thống để làm gì, dùng ở Chương 2 để xác định phạm vi chức năng. Biểu đồ hoạt động mô tả luồng có nhiều nhánh quyết định hoặc nhiều bên tham gia, như tiếp nhận và hàng chờ hay nhắc lịch tự động. Biểu đồ tuần tự cho thấy giao diện, controller, service, cơ sở dữ liệu và dịch vụ ngoài trao đổi với nhau theo thứ tự thời gian, ví dụ khi hai người cùng đặt lịch. Biểu đồ trạng thái mô tả vòng đời của lịch hẹn và hóa đơn, còn sơ đồ thực thể liên kết mô tả các bảng dữ liệu và quan hệ giữa chúng.
 
 Các biểu đồ trong báo cáo được viết dưới dạng văn bản (PlantUML) và lưu cùng mã nguồn; sơ đồ thực thể liên kết được sinh tự động từ lược đồ cơ sở dữ liệu, nên luôn khớp với hệ thống thật.
 
@@ -92,13 +86,7 @@ Các biểu đồ trong báo cáo được viết dưới dạng văn bản (Pla
 
 ### 1.4.1. Node.js và NestJS
 
-NestJS là framework xây dựng ứng dụng máy chủ trên Node.js, viết bằng TypeScript [@nestjs]. NestJS cung cấp sẵn cấu trúc module, cơ chế tiêm phụ thuộc (dependency injection) và các thành phần xử lý yêu cầu theo chuỗi:
-
-- **Guard** quyết định yêu cầu có được phép đi tiếp hay không; đồ án dùng guard để xác thực JWT và kiểm tra quyền.
-- **Pipe** chuyển đổi và kiểm tra dữ liệu đầu vào; đồ án dùng các lớp DTO kèm ràng buộc (độ dài, định dạng, kiểu UUID…) để từ chối dữ liệu sai ngay từ cửa vào.
-- **Interceptor** và **filter** xử lý chung trước, sau yêu cầu và khi có lỗi, giúp định dạng phản hồi và thông báo lỗi thống nhất.
-
-Lựa chọn NestJS giúp toàn bộ hệ thống dùng một ngôn ngữ TypeScript ở cả hai phía, kiểu dữ liệu được kiểm tra khi biên dịch, và mã nguồn có cấu trúc nhất quán khi số module tăng lên.
+NestJS là framework xây dựng ứng dụng máy chủ trên Node.js, viết bằng TypeScript [@nestjs]. NestJS cung cấp sẵn cấu trúc module, cơ chế tiêm phụ thuộc (dependency injection) và các thành phần xử lý yêu cầu theo chuỗi. *Guard* quyết định yêu cầu có được đi tiếp hay không; đồ án dùng guard để xác thực JWT và kiểm tra quyền. *Pipe* chuyển đổi và kiểm tra dữ liệu đầu vào theo các lớp DTO kèm ràng buộc (độ dài, định dạng, kiểu UUID), từ chối dữ liệu sai ngay từ cửa vào. *Interceptor* và *filter* xử lý chung trước, sau yêu cầu và khi có lỗi, giúp phản hồi và thông báo lỗi có định dạng thống nhất. Lựa chọn NestJS giúp toàn bộ hệ thống dùng một ngôn ngữ TypeScript ở cả hai phía, kiểu dữ liệu được kiểm tra khi biên dịch, và mã nguồn có cấu trúc nhất quán khi số module tăng lên.
 
 ### 1.4.2. PostgreSQL và Prisma ORM
 
@@ -134,13 +122,13 @@ Các công cụ còn lại gồm Vite để đóng gói và chia nhỏ mã theo 
 
 ### 1.6.1. Xác thực bằng JWT
 
-Hệ thống dùng JSON Web Token (JWT) [@jwt] để xác thực. Sau khi đăng nhập thành công, máy chủ cấp một **mã truy cập** ngắn hạn (15 phút) chứa định danh và danh sách quyền của người dùng, có chữ ký số để không thể giả mạo, và một **mã làm mới** dài hạn (7 ngày) được lưu trong cookie chỉ máy chủ đọc được (HttpOnly, SameSite=Strict). Khi mã truy cập hết hạn, giao diện dùng mã làm mới để xin mã mới; mã làm mới được thay mới sau mỗi lần dùng và chỉ giá trị băm của nó được lưu trong cơ sở dữ liệu, nên có thể thu hồi khi đăng xuất hoặc khi phát hiện bất thường. Mật khẩu được băm bằng Argon2, thuật toán được thiết kế để chống tấn công dò mật khẩu bằng phần cứng chuyên dụng.
+Hệ thống dùng JSON Web Token (JWT) [@jwt] để xác thực. Sau khi đăng nhập thành công, máy chủ cấp một *mã truy cập* ngắn hạn (15 phút) chứa định danh và danh sách quyền của người dùng, có chữ ký số để không thể giả mạo, và một *mã làm mới* dài hạn (7 ngày) được lưu trong cookie chỉ máy chủ đọc được (HttpOnly, SameSite=Strict). Khi mã truy cập hết hạn, giao diện dùng mã làm mới để xin mã mới; mã làm mới được thay mới sau mỗi lần dùng và chỉ giá trị băm của nó được lưu trong cơ sở dữ liệu, nên có thể thu hồi khi đăng xuất hoặc khi phát hiện bất thường. Mật khẩu được băm bằng Argon2, thuật toán được thiết kế để chống tấn công dò mật khẩu bằng phần cứng chuyên dụng.
 
 ### 1.6.2. Phân quyền theo vai trò và theo dòng dữ liệu
 
 Mô hình kiểm soát truy cập theo vai trò (RBAC) [@rbac] gán quyền cho vai trò và gán vai trò cho người dùng, thay vì gán quyền trực tiếp cho từng người. Đồ án định nghĩa 133 mã quyền chi tiết theo dạng `module.hành_động` (ví dụ `patient.read`, `invoice.refund`, `dental_chart.write`) và ba vai trò hệ thống: quản trị viên, lễ tân, bác sĩ; quản trị viên có thể tạo vai trò tùy chỉnh.
 
-RBAC trả lời câu hỏi "người này có được làm loại việc này không", nhưng chưa trả lời "với bản ghi nào". Trong phòng khám, cùng là quyền xem hồ sơ khám, bác sĩ chỉ nên thấy bệnh nhân mình đã hoặc sắp điều trị. Vì vậy đồ án bổ sung **giới hạn theo dòng dữ liệu** (row-level scope): mỗi truy vấn của bác sĩ được lọc thêm theo quan hệ giữa bác sĩ và bệnh nhân; khi một bác sĩ hỏi về bệnh nhân không liên quan, hệ thống trả lời như thể bệnh nhân không tồn tại để không tiết lộ thông tin.
+RBAC trả lời câu hỏi "người này có được làm loại việc này không", nhưng chưa trả lời "với bản ghi nào". Trong phòng khám, cùng là quyền xem hồ sơ khám, bác sĩ chỉ nên thấy bệnh nhân mình đã hoặc sắp điều trị. Vì vậy đồ án bổ sung *giới hạn theo dòng dữ liệu* (row-level scope): mỗi truy vấn của bác sĩ được lọc thêm theo quan hệ giữa bác sĩ và bệnh nhân; khi một bác sĩ hỏi về bệnh nhân không liên quan, hệ thống trả lời như thể bệnh nhân không tồn tại để không tiết lộ thông tin.
 
 ### 1.6.3. Nhật ký kiểm toán và các rủi ro bảo mật phổ biến
 
@@ -154,7 +142,7 @@ Về liên lạc, hệ thống gửi email qua SMTP và gửi SMS qua nhà cung 
 
 ## 1.8. Mô hình ngôn ngữ lớn trong phần mềm nghiệp vụ
 
-Mô hình ngôn ngữ lớn (LLM) có khả năng hiểu và sinh văn bản tự nhiên, nhờ đó có thể soạn nháp ghi chú khám từ ghi nhanh của bác sĩ, soạn tin nhắn chăm sóc khách hàng hay trả lời câu hỏi tra cứu bằng tiếng Việt. Để LLM thao tác với dữ liệu thật, các nghiên cứu gần đây đề xuất cho mô hình **gọi công cụ**: mô hình không tự trả lời từ trí nhớ mà quyết định gọi một hàm (công cụ) với tham số phù hợp, nhận kết quả rồi suy luận tiếp [@react_agent].
+Mô hình ngôn ngữ lớn (LLM) có khả năng hiểu và sinh văn bản tự nhiên, nhờ đó có thể soạn nháp ghi chú khám từ ghi nhanh của bác sĩ, soạn tin nhắn chăm sóc khách hàng hay trả lời câu hỏi tra cứu bằng tiếng Việt. Để LLM thao tác với dữ liệu thật, các nghiên cứu gần đây đề xuất cho mô hình *gọi công cụ*: mô hình không tự trả lời từ trí nhớ mà quyết định gọi một hàm (công cụ) với tham số phù hợp, nhận kết quả rồi suy luận tiếp [@react_agent].
 
 Tuy nhiên, đưa LLM vào phần mềm y tế đặt ra ba rủi ro: mô hình có thể "bịa" thông tin; nội dung độc hại trong dữ liệu có thể điều khiển mô hình (tấn công chèn lệnh – prompt injection); và dữ liệu cá nhân có thể bị gửi ra dịch vụ bên ngoài [@owaspllm]. Đồ án xử lý các rủi ro này bằng ba nguyên tắc:
 
@@ -175,7 +163,5 @@ Chất lượng phần mềm được đánh giá theo các đặc tính của m
 Tích hợp liên tục (CI) là thực hành mỗi thay đổi mã nguồn được tự động biên dịch và kiểm thử trước khi gộp vào nhánh chính [@fowler_ci]. Đồ án dùng GitHub Actions với 10 bước kiểm tra bắt buộc (biên dịch, kiểm tra kiểu, kiểm tra quy chuẩn mã, kiểm thử đơn vị, kiểm thử trên PostgreSQL, kiểm thử đầu cuối và đóng gói container); chỉ khi tất cả đạt thì thay đổi mới được gộp.
 
 Hệ thống được đóng gói thành các container Docker gồm cơ sở dữ liệu, bước chạy migration, máy chủ ứng dụng và máy chủ web Nginx phục vụ giao diện, khởi chạy cùng nhau bằng Docker Compose. Cách đóng gói này bảo đảm môi trường chạy thật giống hệt môi trường kiểm thử, việc triển khai lên máy chủ ảo chỉ cần một lệnh.
-
-## 1.10. Kết luận chương
 
 Chương 1 đã trình bày đặc thù nghiệp vụ nha khoa (dữ liệu theo thời gian, theo vị trí răng và theo kế hoạch), hệ ký hiệu FDI, các yêu cầu pháp lý và khoảng trống của các giải pháp hiện có. Chương cũng giới thiệu kiến trúc SPA – REST, UML, bộ công nghệ NestJS, PostgreSQL, Prisma, React, xử lý đồng thời, xác thực và phân quyền, nhật ký kiểm toán, VietQR, nhắn tin, cách dùng có kiểm soát mô hình ngôn ngữ lớn, kiểm thử và triển khai. Đây là cơ sở để Chương 2 khảo sát và phân tích yêu cầu.

@@ -8,7 +8,7 @@ Cách làm thủ công này gây ra những khó khăn quen thuộc. Lễ tân k
 
 Trong khi đó, khung pháp lý về hồ sơ y tế điện tử và bảo vệ dữ liệu cá nhân ở Việt Nam ngày càng rõ ràng [@tt46; @nd13], đòi hỏi phần mềm quản lý không chỉ tiện lợi mà còn phải kiểm soát được ai được xem dữ liệu sức khỏe nào và lưu vết mọi thao tác. Các phần mềm quản lý nha khoa nước ngoài có đầy đủ chức năng [@opendental; @dentrix] nhưng chưa phù hợp với quy trình, ngôn ngữ, cách thanh toán (chuyển khoản qua mã QR) và kênh liên lạc phổ biến ở Việt Nam.
 
-Xuất phát từ thực tế đó, em chọn đề tài **"Phát triển phần mềm quản lý phòng khám nha khoa"**, với sản phẩm là ứng dụng web GenSmile, nhằm số hóa trọn vẹn vòng hoạt động của một phòng khám, từ lúc khách đặt lịch đến lúc thanh toán và được nhắc tái khám.
+Xuất phát từ thực tế đó, em chọn đề tài *"Phát triển phần mềm quản lý phòng khám nha khoa"*, với sản phẩm là ứng dụng web GenSmile, nhằm số hóa các hoạt động chính của một phòng khám, từ lúc khách đặt lịch đến lúc thanh toán và được nhắc tái khám.
 
 ## 2. Mục đích nghiên cứu
 
@@ -45,7 +45,7 @@ Xuất phát từ thực tế đó, em chọn đề tài **"Phát triển phần
 
 Ngoài ra, đồ án bổ sung một số chức năng làm tăng giá trị thực tế: tra cứu lịch sử khám cho bệnh nhân qua đường dẫn bảo mật, đối soát chuyển khoản tự động và trợ lý AI cho nhân viên.
 
-Đồ án **không** bao gồm: lưu trữ và xem phim X-quang, quản lý nhiều chi nhánh, thanh toán bảo hiểm y tế và ứng dụng di động riêng; các nội dung này được nêu ở phần hướng phát triển.
+Đồ án *không* bao gồm: lưu trữ và xem phim X-quang, quản lý nhiều chi nhánh, thanh toán bảo hiểm y tế và ứng dụng di động riêng; các nội dung này được nêu ở phần hướng phát triển.
 
 **Về không gian**, hệ thống được thiết kế cho một phòng khám nha khoa tư nhân có nhiều bác sĩ, nhiều ghế nha và một quầy lễ tân, truy cập qua trình duyệt trên máy tính và điện thoại.
 
@@ -62,13 +62,13 @@ Ngoài ra, đồ án bổ sung một số chức năng làm tăng giá trị th�
 
 So với một phần mềm quản lý phòng khám thông thường, GenSmile lưu hồ sơ nha khoa theo từng răng trên sơ đồ hai cung răng FDI, bảo đảm lịch hẹn không trùng ngay ở mức cơ sở dữ liệu, và tự đối soát thanh toán VietQR khi tiền về tài khoản.
 
-Bệnh nhân tự đặt, xác nhận, dời lịch và xem lịch sử khám qua đường dẫn bảo mật mà không cần tài khoản. Trợ lý AI hỗ trợ nhân viên tra cứu, soạn nháp nhưng không nhận thông tin định danh bệnh nhân và không tự thay đổi dữ liệu khi người dùng chưa xác nhận. Khoảng 2.000 kiểm thử tự động chạy trước mỗi lần cập nhật, và hệ thống đã được triển khai thật trên máy chủ.
+Bệnh nhân tự đặt, xác nhận, dời lịch và xem lịch sử khám qua đường dẫn bảo mật mà không cần tài khoản. Trợ lý AI hỗ trợ nhân viên tra cứu, soạn nháp nhưng không nhận thông tin định danh bệnh nhân và không tự thay đổi dữ liệu khi người dùng chưa xác nhận. Khoảng 2.000 kiểm thử tự động chạy trước mỗi lần cập nhật, và hệ thống đã được triển khai trên máy chủ và truy cập được tại địa chỉ https://gensmile.online.
 
 ## 7. Ý nghĩa khoa học và thực tiễn
 
 **Về khoa học**, đồ án trình bày một cách tiếp cận có hệ thống để xây dựng phần mềm quản lý y tế quy mô nhỏ: hồ sơ được thiết kế để lưu lịch sử theo từng răng; phân quyền theo vai trò kết hợp giới hạn theo dòng dữ liệu; mô hình ngôn ngữ lớn được đưa vào phần mềm nghiệp vụ theo nguyên tắc "AI đề xuất, con người quyết định", có phương án dự phòng khi AI không hoạt động.
 
-**Về thực tiễn**, hệ thống có thể dùng ngay cho một phòng khám nha khoa: giảm ghi chép trùng lặp, tránh đặt trùng lịch, tự nhắc khách, giúp bác sĩ xem nhanh lịch sử từng răng, giúp lễ tân thu tiền và theo dõi công nợ chính xác, và cung cấp cho chủ phòng khám các chỉ số vận hành để ra quyết định.
+**Về thực tiễn**, sau khi được thử nghiệm với người dùng thật, hệ thống có thể áp dụng cho một phòng khám nha khoa tư nhân quy mô nhỏ và vừa: giảm ghi chép trùng lặp, tránh đặt trùng lịch, tự nhắc khách, giúp bác sĩ xem nhanh lịch sử từng răng, giúp lễ tân thu tiền và theo dõi công nợ chính xác, và cung cấp cho chủ phòng khám các chỉ số vận hành để ra quyết định.
 
 ## 8. Bố cục đồ án
 
@@ -76,8 +76,8 @@ Ngoài các phần Mở đầu, Kết luận, Tài liệu tham khảo và Phụ 
 
 - **Chương 1. Cơ sở lý thuyết và công nghệ:** nghiệp vụ phòng khám nha khoa, tổng quan các phần mềm hiện có, kiến trúc và công nghệ sử dụng, các vấn đề bảo mật, thanh toán và ứng dụng AI.
 - **Chương 2. Khảo sát hiện trạng và phân tích yêu cầu:** quy trình tại phòng khám, các tác nhân, yêu cầu chức năng và phi chức năng, biểu đồ use case.
-- **Chương 3. Phân tích và thiết kế hệ thống:** kiến trúc tổng thể và 24 module nghiệp vụ, thiết kế cơ sở dữ liệu, đặc tả các chức năng chính kèm biểu đồ tuần tự, hoạt động và trạng thái, thiết kế bảo mật và giao diện.
-- **Chương 4. Xây dựng và triển khai hệ thống:** môi trường phát triển, tổ chức mã nguồn, các điểm cài đặt quan trọng kèm đoạn mã, giao diện các chức năng tiêu biểu chụp từ hệ thống chạy thật, quy trình tích hợp liên tục và triển khai.
+- **Chương 3. Phân tích và thiết kế hệ thống:** kiến trúc tổng thể và 24 module nghiệp vụ, đặc tả các chức năng chính kèm biểu đồ tuần tự, hoạt động và trạng thái, thiết kế cơ sở dữ liệu, thiết kế hai thuật toán chính, thiết kế bảo mật và giao diện.
+- **Chương 4. Xây dựng và triển khai hệ thống:** môi trường phát triển và tổ chức mã nguồn, cài đặt các thuật toán và các điểm cài đặt quan trọng kèm đoạn mã, giao diện các chức năng tiêu biểu chụp từ hệ thống chạy thật, quy trình tích hợp liên tục và triển khai.
 - **Chương 5. Kiểm thử và đánh giá:** chiến lược kiểm thử ba tầng, các ca kiểm thử tiêu biểu, số ca và độ bao phủ mã, hiệu năng, những điểm nổi bật, đối chiếu với mục tiêu đề tài và các hạn chế.
 
 Phần Phụ lục gồm hướng dẫn cài đặt và triển khai (A) và ma trận truy vết từ yêu cầu tới thiết kế, giao diện và kiểm thử (B).

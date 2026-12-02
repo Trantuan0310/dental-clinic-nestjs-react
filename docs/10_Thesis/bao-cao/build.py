@@ -105,7 +105,8 @@ def make_reference(path):
     for lvl, size in ((1, 14), (2, 13), (3, 13), (4, 13)):
         s = style(d, f'Heading {lvl}')
         set_font(s, size, bold=True, italic=(lvl == 4))
-        para(s, C if lvl == 1 else L, before=0 if lvl == 1 else 6, after=12 if lvl == 1 else 6, keep=True)
+        # Space above a section heading sets it apart from the text before it.
+        para(s, C if lvl == 1 else L, before={1: 0, 2: 12, 3: 9}.get(lvl, 6), after=12 if lvl == 1 else 6, keep=True)
         s.paragraph_format.page_break_before = lvl == 1
         s.paragraph_format.first_line_indent = Cm(0)
     for name in ('hình', 'bảng'):
@@ -172,7 +173,8 @@ def make_reference(path):
                              ('Danh mục', 0, False)):
         s = style(d, name)
         set_font(s, 13, bold=bold, italic=False)
-        para(s, L, before=0, after=3, line=1.3, indent=Cm(0))
+        # The lists of figures and tables run long: no extra space between their lines.
+        para(s, L, before=0, after=0 if name == 'Danh mục' else 3, line=1.3, indent=Cm(0))
         s.paragraph_format.left_indent = Cm(left)
         s.paragraph_format.right_indent = Cm(0.8)
         s.paragraph_format.tab_stops.add_tab_stop(Cm(15), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
@@ -587,7 +589,7 @@ def pull_text(doc):
             heads = 0
             while cur is not None and cur.tag == qn('w:p'):
                 sid = sid_of(cur)
-                if 'Kết luận chương' in text_of(cur) or cur.findall('.//' + qn('w:drawing')) or sid not in ('FirstParagraph', 'BodyText', 'Compact'):
+                if re.match(r'Chương \d đã ', text_of(cur)) or cur.findall('.//' + qn('w:drawing')) or sid not in ('FirstParagraph', 'BodyText', 'Compact'):
                     cur = None
                     break
                 run.append(cur)

@@ -259,8 +259,6 @@ Bảng 2.9. Ma trận quyền tiêu biểu theo vai trò
 
 Quản trị viên không có quyền ghi hồ sơ lâm sàng: chỉ bác sĩ trực tiếp khám mới được ghi chẩn đoán, điều trị và sơ đồ răng. Nhờ vậy, mỗi dòng hồ sơ y tế gắn với người có chuyên môn chịu trách nhiệm [@tt46].
 
-## 2.7. Kết luận chương
-
 Chương 2 đã khảo sát quy trình làm việc hằng ngày của phòng khám, chỉ ra những khó khăn của cách quản lý bằng sổ sách, bảng tính và tin nhắn, đồng thời xác định bốn tác nhân người dùng cùng ba hệ thống bên ngoài.
 
 Từ khảo sát đó, chương đã phân tích 35 yêu cầu chức năng theo chín nhóm nghiệp vụ và các yêu cầu phi chức năng về bảo mật, quyền riêng tư, toàn vẹn dữ liệu, độ tin cậy, hiệu năng và khả dụng. Biểu đồ use case và ma trận phân quyền là cơ sở cho thiết kế ở Chương 3.

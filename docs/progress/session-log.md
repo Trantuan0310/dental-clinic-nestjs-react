@@ -221,3 +221,10 @@
 ## 2026-11-30 — Demo: thêm lời nói từng bước
 
 - `DEMO_TUNG_BUOC.md`: thêm dòng **Nói** cho mọi bước của kịch bản A và B (mở đầu, từng thao tác chính, lời kết riêng cho A và B). 11 trang.
+
+## 2026-12-02 — Báo cáo: sửa theo danh sách góp ý (cấu trúc, thuật toán, hình thức)
+
+- Cấu trúc: Chương 3 đổi chỗ — 3.2 Đặc tả chức năng (trước), 3.3 Thiết kế CSDL; thêm 3.4 Thiết kế thuật toán (tính khung giờ trống; đối chiếu đơn thuốc với dị ứng theo nhóm thuốc, Bảng 3.7); bảo mật 3.5, giao diện 3.6. Chương 4: gộp tổ chức mã nguồn vào 4.1; thêm 4.2 Cài đặt thuật toán (freeSlots, khóa tư vấn chống trùng lịch, findAllergyConflicts — trích đúng mã). Đánh lại số hình/bảng/mục Chương 3 và mọi tham chiếu (script theo thứ tự chú thích).
+- Nội dung: đường dẫn gensmile.online ở Tóm tắt, Mở đầu, Kết luận; câu chữ khiêm tốn hơn (bỏ "trọn vẹn", "dùng ngay", "không bao giờ", "theo quy định hiện hành"); 1.2 thêm nhận xét riêng Open Dental, Dentrix; tài liệu nghiệp vụ mới: Luật KCB 15/2023/QH15, NICE CG19 (27 tài liệu được trích).
+- Hình thức: bỏ tiêu đề "Kết luận chương" (giữ đoạn; build.py chặn kéo đoạn bằng mẫu "Chương N đã"); tiêu đề cấp 2/3 cách trên 12/9 pt; danh mục hình/bảng bỏ 3 pt giữa dòng; chữ đậm giữa câu → nghiêng (14 chỗ); bìa "Hà Nội – Năm 2026"; Hình 1.1 làm đậm nét/số răng; sửa 4 đoạn dòng cuối 1–2 chữ.
+- Giữ ≤120 trang: bỏ ERD nhóm người dùng (đã có trong lược đồ 71 bảng), bỏ Hình 5.1, 5.2 (trùng Bảng 5.6, 5.7), Bảng 5.10 điểm nổi bật → đoạn văn, gộp 2 danh sách Ch.1 thành đoạn. Kết quả 120 trang; mục lục 121 mục và danh mục 71 hình/bảng đúng số trang; không còn đoạn văn có dòng cuối 1–2 chữ.

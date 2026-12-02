@@ -4,6 +4,8 @@ that are cited appear in the list (Phenikaa rule 2.5)."""
 
 REFS = {
     'tt46': 'Bộ Y tế, Thông tư số 46/2018/TT-BYT ngày 28/12/2018 quy định hồ sơ bệnh án điện tử, 2018.',
+    'luatkcb': 'Quốc hội, Luật Khám bệnh, chữa bệnh số 15/2023/QH15 ngày 09/01/2023, 2023.',
+    'nice_recall': 'National Institute for Health and Care Excellence, *Dental checks: intervals between oral health reviews*, Clinical guideline CG19. London: NICE, 2004.',
     'nd13': 'Chính phủ, Nghị định số 13/2023/NĐ-CP ngày 17/4/2023 về bảo vệ dữ liệu cá nhân, 2023.',
     'iso3950': 'International Organization for Standardization, *ISO 3950:2016 Dentistry — Designation system for teeth and areas of the oral cavity*. Geneva: ISO, 2016.',
     'opendental': 'Open Dental Software, "Open Dental Software Manual," 2024. [Trực tuyến]. Địa chỉ: https://www.opendental.com/manual/ [Truy cập 15/11/2026].',
