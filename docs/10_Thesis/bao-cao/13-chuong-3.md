@@ -382,7 +382,7 @@ Mục này trình bày hai thuật toán có ảnh hưởng trực tiếp đến
 
 ### 3.4.1. Thuật toán tính khung giờ còn trống
 
-**Đầu vào:** một bác sĩ, một ngày, thời lượng dịch vụ *d* (phút), thời gian đệm trước và sau, bước lưới *s* (mặc định 15 phút) và thời điểm sớm nhất được đặt *t₀* (bây giờ cộng thời gian đặt trước tối thiểu). *Đầu ra:* danh sách giờ bắt đầu có thể đặt, dạng "HH:mm".
+*Đầu vào:* một bác sĩ, một ngày, thời lượng dịch vụ *d* (phút), thời gian đệm trước và sau, bước lưới *s* (mặc định 15 phút) và thời điểm sớm nhất được đặt *t₀* (bây giờ cộng thời gian đặt trước tối thiểu). *Đầu ra:* danh sách giờ bắt đầu có thể đặt, dạng "HH:mm".
 
 Thuật toán gồm hai bước. Bước một dựng *lịch ngày* của bác sĩ từ các nguồn dữ liệu sau:
 
@@ -395,10 +395,11 @@ Bước hai duyệt từng cửa sổ [a, b]:
 
 ```text
 với mỗi cửa sổ [a, b]:
-    t ← mốc lưới đầu tiên ≥ a          // :00, :15, :30, :45 theo giờ Việt Nam
+    t ← mốc lưới đầu tiên ≥ a    // :00, :15, :30, :45 (giờ VN)
     trong khi t + d ≤ b:
         nếu t > t0
-           và [t − đệm trước, t + d + đệm sau] không giao khoảng bị chặn nào
+           và [t − đệm trước, t + d + đệm sau]
+               không giao khoảng bị chặn nào
            và không giao khoảng bận nào:
             thêm t vào kết quả
         t ← t + s
@@ -411,7 +412,7 @@ Cùng hàm kiểm tra giao nhau được dùng lại khi ghi lịch hẹn: trang
 
 ### 3.4.2. Thuật toán đối chiếu đơn thuốc với tiền sử dị ứng
 
-**Đầu vào:** danh sách tên thuốc trong đơn và danh sách dị ứng ghi trong hồ sơ, đều là chữ tự do do người dùng nhập. *Đầu ra:* các cặp (thuốc, dị ứng) có nguy cơ, kèm lý do liên kết.
+*Đầu vào:* danh sách tên thuốc trong đơn và danh sách dị ứng ghi trong hồ sơ, đều do người dùng tự gõ. *Đầu ra:* các cặp (thuốc, dị ứng) có nguy cơ, kèm lý do liên kết.
 
 Tên thuốc và dị ứng được nhập theo nhiều cách: "Amoxicillin 500mg", "amoxicilin", "Dị ứng kháng sinh nhóm Penicillin". Thuật toán xử lý qua ba bước:
 
@@ -445,7 +446,7 @@ Thuật toán chủ ý báo thừa hơn báo sót: một cảnh báo nhầm ch�
 
 ### 3.5.1. Xác thực
 
-Luồng xác thực theo Hình 3.17: mã truy cập JWT [@jwt] ngắn hạn gửi kèm mỗi yêu cầu, mã làm mới dài hạn nằm trong cookie HttpOnly, được thay mới sau mỗi lần dùng và lưu dạng băm trong cơ sở dữ liệu để thu hồi được. Nếu một mã làm mới đã dùng rồi lại được gửi lên (dấu hiệu bị đánh cắp), hệ thống thu hồi toàn bộ phiên đăng nhập của tài khoản đó và ghi sự kiện REFRESH_REUSE_DETECTED vào nhật ký kiểm toán. Quản trị có thể buộc một tài khoản đăng xuất khỏi mọi thiết bị khi nghi tài khoản bị lộ. Để chống dò mật khẩu, mỗi địa chỉ chỉ được thử đăng nhập 5 lần mỗi phút, và tài khoản bị khóa 15 phút khi nhập sai mật khẩu quá 5 lần liên tiếp. Mật khẩu được băm bằng Argon2 [@argon2]; mật khẩu mới phải có ít nhất 8 ký tự, gồm cả chữ và số.
+Luồng xác thực theo Hình 3.17: mã truy cập JWT [@jwt] ngắn hạn gửi kèm mỗi yêu cầu, mã làm mới dài hạn nằm trong cookie HttpOnly, được thay mới sau mỗi lần dùng và lưu dạng băm trong cơ sở dữ liệu để thu hồi được. Nếu một mã làm mới đã dùng rồi lại được gửi lên (dấu hiệu bị đánh cắp), hệ thống thu hồi toàn bộ phiên đăng nhập của tài khoản đó và ghi sự kiện REFRESH_REUSE_DETECTED vào nhật ký kiểm toán. Quản trị có thể buộc một tài khoản đăng xuất khỏi mọi thiết bị khi nghi tài khoản bị lộ. Để chống dò mật khẩu, mỗi địa chỉ IP chỉ được thử đăng nhập 5 lần mỗi phút, và tài khoản bị khóa 15 phút khi nhập sai mật khẩu quá 5 lần liên tiếp. Mật khẩu được băm bằng Argon2 [@argon2]; mật khẩu mới phải có ít nhất 8 ký tự, gồm cả chữ và số.
 
 ::: {custom-style="Ảnh"}
 ![](hinh/3-14-tuan-tu-xac-thuc.png){width=14cm}

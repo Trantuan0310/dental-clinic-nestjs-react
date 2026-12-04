@@ -228,3 +228,9 @@
 - Nội dung: đường dẫn gensmile.online ở Tóm tắt, Mở đầu, Kết luận; câu chữ khiêm tốn hơn (bỏ "trọn vẹn", "dùng ngay", "không bao giờ", "theo quy định hiện hành"); 1.2 thêm nhận xét riêng Open Dental, Dentrix; tài liệu nghiệp vụ mới: Luật KCB 15/2023/QH15, NICE CG19 (27 tài liệu được trích).
 - Hình thức: bỏ tiêu đề "Kết luận chương" (giữ đoạn; build.py chặn kéo đoạn bằng mẫu "Chương N đã"); tiêu đề cấp 2/3 cách trên 12/9 pt; danh mục hình/bảng bỏ 3 pt giữa dòng; chữ đậm giữa câu → nghiêng (14 chỗ); bìa "Hà Nội – Năm 2026"; Hình 1.1 làm đậm nét/số răng; sửa 4 đoạn dòng cuối 1–2 chữ.
 - Giữ ≤120 trang: bỏ ERD nhóm người dùng (đã có trong lược đồ 71 bảng), bỏ Hình 5.1, 5.2 (trùng Bảng 5.6, 5.7), Bảng 5.10 điểm nổi bật → đoạn văn, gộp 2 danh sách Ch.1 thành đoạn. Kết quả 120 trang; mục lục 121 mục và danh mục 71 hình/bảng đúng số trang; không còn đoạn văn có dòng cuối 1–2 chữ.
+
+## 2026-12-04 — Báo cáo: lỗi mục lục khi mở bằng Word, rà soát toàn bộ
+
+- Mục lục, danh mục hình/bảng dùng kiểu riêng ("Mục lục 1", "Danh mục") nên khi Word cập nhật trường (F9) sẽ dựng lại bằng kiểu mặc định, mất định dạng; số trang điền sẵn theo LibreOffice có thể lệch khi Word dàn trang khác. Sửa build.py: dùng kiểu chuẩn "toc 1/2/3" và "toc 9" (danh mục dùng \t "hình,9"/"bảng,9").
+- Khối mã: phông Consolas (pandoc) không có trên Linux nên chú thích tiếng Việt vỡ dấu trong PDF → Courier New (Liberation Mono khi dựng); dòng mã ≤66 ký tự (không còn xuống dòng lộn xộn), kể cả Phụ lục A.
+- Rà soát: tham chiếu hình/bảng/mục đều đúng; số liệu nhất quán giữa các chương; sửa "tự do do", "địa chỉ chỉ" (→ địa chỉ IP); "Đầu vào/Đầu ra" cùng in nghiêng; danh mục viết tắt thêm CSV, NSAID, PDF. Mục lục 121 mục + 71 hình/bảng đúng số trang; 120 trang.

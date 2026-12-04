@@ -50,20 +50,27 @@ Các đoạn mã trong chương được trích từ mã nguồn và rút gọn 
 Thuật toán ở Mục 3.4.1 được cài đặt trong `appointments/domain/day-calendar.ts` thành hai hàm thuần: `buildDayCalendar` dựng lịch ngày (cửa sổ làm việc, khoảng bị chặn, lịch hẹn) từ dữ liệu đã nạp, và `freeSlots` sinh các giờ bắt đầu. Mọi phép tính thời gian dùng mốc tuyệt đối (mili-giây) rồi mới đổi sang giờ Việt Nam khi hiển thị, nên kết quả không phụ thuộc múi giờ của máy chủ.
 
 ```typescript
-export function freeSlots(cal: DayCalendar, durationMin: number, stepMin: number,
-                          notBefore: Date, buffers: Buffers = {}): string[] {
-  const stepMs = stepMin * 60_000, offsetMs = 7 * 3600_000;      // giờ Việt Nam UTC+7
+export function freeSlots(cal: DayCalendar, durationMin: number,
+    stepMin: number, notBefore: Date,
+    buffers: Buffers = {}): string[] {
+  const stepMs = stepMin * 60_000;
+  const offsetMs = 7 * 3600_000;        // giờ Việt Nam UTC+7
   const slots = new Set<string>();
   for (const w of cal.windows) {
-    const lastStart = w.end.getTime() - durationMin * 60_000;  // lịch phải nằm trọn trong cửa sổ
-    // mốc lưới đầu tiên ≥ đầu cửa sổ, tính theo đồng hồ phòng khám
-    const first = Math.ceil((w.start.getTime() + offsetMs) / stepMs) * stepMs - offsetMs;
-    // … (lược: giờ đầu cửa sổ lệch lưới như 08:10 được thêm khi đủ xa mốc kế tiếp)
+    // lịch hẹn phải nằm trọn trong cửa sổ làm việc
+    const lastStart = w.end.getTime() - durationMin * 60_000;
+    // mốc lưới đầu tiên ≥ đầu cửa sổ, theo đồng hồ phòng khám
+    const first =
+      Math.ceil((w.start.getTime() + offsetMs) / stepMs) * stepMs
+      - offsetMs;
+    // … (lược: giờ đầu cửa sổ lệch lưới như 08:10)
     for (let t = first; t <= lastStart; t += stepMs) {
-      if (t <= notBefore.getTime()) continue;                  // quá gần hoặc đã qua
-      const slot = { start: new Date(t), end: new Date(t + durationMin * 60_000) };
-      // intervalProblem: kiểm tra giao với khoảng bị chặn và lịch hẹn (kể cả thời gian đệm)
-      if (!intervalProblem(cal, slot, { buffers })) slots.add(clinicHhmm(slot.start));
+      if (t <= notBefore.getTime()) continue;   // quá gần, đã qua
+      const slot = { start: new Date(t),
+                     end: new Date(t + durationMin * 60_000) };
+      // giao với khoảng bị chặn, lịch hẹn (kể cả thời gian đệm)?
+      if (!intervalProblem(cal, slot, { buffers }))
+        slots.add(clinicHhmm(slot.start));
     }
   }
   return [...slots].sort();
@@ -78,9 +85,12 @@ Kiểm tra "giờ này còn trống không" rồi mới ghi là hai bước tác
 
 ```typescript
 const write = async (tx: Prisma.TransactionClient) => {
-  await this.lockDentist(tx, dto.dentistId);   // pg_advisory_xact_lock(1, hash(dentistId))
-  await this.lockPatient(tx, dto.patientId);   // pg_advisory_xact_lock(2, hash(patientId))
-  // … dựng lịch ngày, intervalProblem: giờ làm việc, ngày nghỉ, trùng lịch bác sĩ và bệnh nhân …
+  // pg_advisory_xact_lock(1, hash(dentistId)),
+  // rồi pg_advisory_xact_lock(2, hash(patientId))
+  await this.lockDentist(tx, dto.dentistId);
+  await this.lockPatient(tx, dto.patientId);
+  // … dựng lịch ngày, intervalProblem: giờ làm việc, ngày nghỉ,
+  //   trùng lịch bác sĩ và bệnh nhân …
   return tx.appointment.create({ data: /* … */ });
 };
 ```
@@ -93,23 +103,32 @@ Thuật toán ở Mục 3.4.2 nằm trong `medical-records/domain/allergy-check.
 
 ```typescript
 export function normalizeTerm(value: string): string {
-  return value.normalize('NFD').replace(/\p{M}/gu, '')        // bỏ dấu tiếng Việt
+  return value.normalize('NFD').replace(/\p{M}/gu, '')   // bỏ dấu
     .replace(/[đĐ]/g, 'd').toLowerCase()
-    .replace(/([a-z])(\d)/g, '$1 $2').replace(/(\d)([a-z])/g, '$1 $2')   // "amoxicillin500"
+    .replace(/([a-z])(\d)/g, '$1 $2')       // "amoxicillin500"
+    .replace(/(\d)([a-z])/g, '$1 $2')
     .replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 // Trong findAllergyConflicts, với mỗi dòng thuốc:
 const drug = normalizeTerm(line.drugName);
-const drugWords = drug.split(' ')                            // các từ chỉ hoạt chất
-  .filter(w => w.length >= 4 && !/\d/.test(w) && !FORM_WORDS.has(w));   // bỏ "viên", "mg"…
+// các từ chỉ hoạt chất, bỏ "viên", "mg"…
+const drugWords = drug.split(' ').filter(w =>
+  w.length >= 4 && !/\d/.test(w) && !FORM_WORDS.has(w));
 const drugClasses = classesMentioned(drug);
 for (const allergy of recorded) {
-  for (const clause of allergy.clauses) {                    // từng vế của câu dị ứng
+  for (const clause of allergy.clauses) {  // từng vế câu dị ứng
     const clauseWords = new Set(clause.split(' '));
-    const direct = containsPhrase(drug, clause) || drugWords.some(w => clauseWords.has(w));
-    const link = direct ? undefined : classLink(clause, drugClasses);  // cùng nhóm, phản ứng chéo
-    if (direct || link) { conflicts.push({ lineIndex, drugName: line.drugName, /* … */ }); break; }
+    const direct = containsPhrase(drug, clause)
+      || drugWords.some(w => clauseWords.has(w));
+    // cùng nhóm, "kháng sinh", phản ứng chéo
+    const link = direct
+      ? undefined : classLink(clause, drugClasses);
+    if (direct || link) {
+      conflicts.push({ lineIndex, drugName: line.drugName,
+                       /* … */ });
+      break;
+    }
   }
 }
 ```
@@ -135,20 +154,23 @@ Ngân hàng có thể gửi lại cùng một giao dịch khi mạng chập ch�
 Trợ lý AI không nhận họ tên hay mã định danh thật của bệnh nhân. Mỗi bệnh nhân xuất hiện trong kết quả tra cứu được cấp một mã tạm `P1`, `P2`… chỉ có nghĩa trong cuộc hội thoại; tên được trình duyệt điền vào câu trả lời sau khi nhận về. Khi mô hình đề xuất đặt lịch cho `P1`, máy chủ đổi ngược mã tạm thành mã thật; mã không có trong bảng bị từ chối.
 
 ```typescript
-/** Mã tạm P1, P2… thay cho bệnh nhân trong một cuộc hội thoại với AI. */
+/** Mã tạm P1, P2… thay cho bệnh nhân trong một cuộc hội thoại
+ *  với AI. */
 refFor(id: string, name: string): string {
   let ref = this.byId.get(id);
   if (!ref) {
-    ref = `P${this.next++}`;      // cấp mã mới lần đầu gặp bệnh nhân
+    ref = `P${this.next++}`;  // cấp mã mới lần đầu gặp bệnh nhân
     this.byId.set(id, ref);
     this.ids.set(ref, id);
   }
-  this.names.set(ref, name);      // tên chỉ gửi cho trình duyệt, không gửi cho mô hình
+  // tên chỉ gửi cho trình duyệt, không gửi cho mô hình
+  this.names.set(ref, name);
   return ref;
 }
 
 idOf(ref: string): string | undefined {
-  return this.ids.get(ref.trim().replace(/^\[|\]$/g, ''));   // "[P1]" → mã thật
+  // "[P1]" → mã thật
+  return this.ids.get(ref.trim().replace(/^\[|\]$/g, ''));
 }
 ```
 

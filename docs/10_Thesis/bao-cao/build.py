@@ -152,6 +152,22 @@ def make_reference(path):
     s = style(d, 'Source Code')
     para(s, L, before=0, after=0, line=1.0, indent=Cm(0))
     s.font.size = Pt(10)
+    # Courier New: on every Windows machine, and Liberation Mono (same metrics, full
+    # Vietnamese) stands in for it here; pandoc's Consolas is missing on Linux and
+    # breaks the accents of the Vietnamese comments in the PDF.
+    for name in ('Source Code', 'Verbatim Char'):
+        try:
+            rpr = d.styles[name].element.get_or_add_rPr()
+        except KeyError:
+            continue
+        fonts = rpr.find(qn('w:rFonts'))
+        if fonts is None:
+            fonts = OxmlElement('w:rFonts')
+            rpr.insert(0, fonts)
+        for k in list(fonts.attrib):
+            del fonts.attrib[k]
+        for a in ('w:ascii', 'w:hAnsi', 'w:cs', 'w:eastAsia'):
+            fonts.set(qn(a), 'Courier New')
     # Front pages laid out like the school's forms (QT.ĐT.19.M07/M08).
     s = style(d, 'Thông tin')
     set_font(s)
@@ -169,12 +185,14 @@ def make_reference(path):
     # A figure caption ends the figure block: nothing ties it to the text that follows.
     style(d, 'hình').paragraph_format.keep_with_next = False
     # Entries of the table of contents and of the lists of figures and tables.
-    for name, left, bold in (('Mục lục 1', 0, True), ('Mục lục 2', 0.6, False), ('Mục lục 3', 1.2, False),
-                             ('Danh mục', 0, False)):
+    # Word's own TOC styles ("toc 1"…), so pressing F9 in Word rebuilds the table with
+    # this look; the lists of figures and tables use level 9 of the same field.
+    for name, left, bold in (('toc 1', 0, True), ('toc 2', 0.6, False), ('toc 3', 1.2, False),
+                             ('toc 9', 0, False)):
         s = style(d, name)
         set_font(s, 13, bold=bold, italic=False)
         # The lists of figures and tables run long: no extra space between their lines.
-        para(s, L, before=0, after=0 if name == 'Danh mục' else 3, line=1.3, indent=Cm(0))
+        para(s, L, before=0, after=0 if name == 'toc 9' else 3, line=1.3, indent=Cm(0))
         s.paragraph_format.left_indent = Cm(left)
         s.paragraph_format.right_indent = Cm(0.8)
         s.paragraph_format.tab_stops.add_tab_stop(Cm(15), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
@@ -324,7 +342,7 @@ def fill_list(doc, p, code, items, pages):
         q = OxmlElement('w:p')
         anchor.addprevious(q)
         para_ = docx.text.paragraph.Paragraph(q, p._parent)
-        para_.style = doc.styles['Danh mục' if level == 0 else f'Mục lục {level}']
+        para_.style = style(doc, 'toc 9' if level == 0 else f'toc {level}')
         if i == 0:
             q.append(run('w:fldChar', **{'w:fldCharType': 'begin'}))
             q.append(run('w:instrText'))
@@ -614,8 +632,8 @@ def finish(doc, pages=None):
     body = doc.element.body
     pull_text(doc)
     # Placeholders written in the Markdown as [[TOC]], [[HINH]], [[BANG]], [[NGAT]].
-    codes = {'[[TOC]]': ' TOC \\o "1-3" \\h \\z ', '[[HINH]]': ' TOC \\h \\z \\t "hình,1" ',
-             '[[BANG]]': ' TOC \\h \\z \\t "bảng,1" '}
+    codes = {'[[TOC]]': ' TOC \\o "1-3" \\h \\z ', '[[HINH]]': ' TOC \\h \\z \\t "hình,9" ',
+             '[[BANG]]': ' TOC \\h \\z \\t "bảng,9" '}
     lists = entries(doc)
     cover(doc)
     for p in list(doc.paragraphs):

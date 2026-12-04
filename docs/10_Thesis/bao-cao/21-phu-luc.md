@@ -7,9 +7,10 @@
 Yêu cầu: Node.js 20 trở lên (khuyến nghị 22), npm, Docker (để chạy PostgreSQL). Các bước:
 
 ```bash
-git clone https://github.com/Trantuan0310/dental-clinic-nestjs-react.git
+git clone \
+  https://github.com/Trantuan0310/dental-clinic-nestjs-react.git
 cd dental-clinic-nestjs-react/backend
-cp .env.example .env          # đặt JWT_SECRET; khóa AI có thể để trống
+cp .env.example .env    # đặt JWT_SECRET; khóa AI có thể để trống
 npm install
 npm run db:up                 # PostgreSQL 16 trong Docker
 npx prisma migrate deploy     # tạo toàn bộ bảng
@@ -18,7 +19,7 @@ npm run start:dev             # máy chủ API tại cổng 3000
 
 cd ../frontend                # ở một cửa sổ dòng lệnh khác
 npm install
-npm run dev                   # giao diện tại http://localhost:5173
+npm run dev             # giao diện tại http://localhost:5173
 ```
 
 Khi chưa cấu hình dịch vụ AI, trợ lý AI chạy ở chế độ dự phòng; khi chưa cấu hình SMS, tin nhắn được ghi ra nhật ký thay vì gửi thật.
@@ -28,12 +29,15 @@ Khi chưa cấu hình dịch vụ AI, trợ lý AI chạy ở chế độ dự p
 Môi trường thật dùng tệp `docker-compose.prod.yml`, gồm PostgreSQL, container chạy migration, máy chủ API và Nginx phục vụ giao diện. Lần đầu:
 
 ```bash
-cp .env.production.example .env.production   # điền tên miền, khóa bí mật, thông tin phòng khám
-docker compose --env-file .env.production -f docker-compose.prod.yml build
-docker compose --env-file .env.production -f docker-compose.prod.yml run --rm migrate
-docker compose --env-file .env.production -f docker-compose.prod.yml \
-  --profile bootstrap run --rm bootstrap      # tạo tài khoản quản trị đầu tiên
-docker compose --env-file .env.production -f docker-compose.prod.yml up -d backend web
+# điền tên miền, khóa bí mật, thông tin phòng khám vào tệp env
+cp .env.production.example .env.production
+C="docker compose --env-file .env.production \
+   -f docker-compose.prod.yml"
+$C build
+$C run --rm migrate
+# tạo tài khoản quản trị đầu tiên
+$C --profile bootstrap run --rm bootstrap
+$C up -d backend web
 ```
 
 Các lần cập nhật sau chỉ cần chạy `bash scripts/deploy-vps.sh`: script kiểm tra điều kiện, sao lưu cơ sở dữ liệu (pg_dump), lấy mã mới, đóng gói lại, chạy migration, khởi động lại máy chủ API và giao diện, rồi chờ máy chủ báo hoạt động bình thường; script dừng ngay ở bước đầu tiên bị lỗi.
