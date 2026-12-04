@@ -191,8 +191,7 @@ def make_reference(path):
                              ('toc 9', 0, False)):
         s = style(d, name)
         set_font(s, 13, bold=bold, italic=False)
-        # The lists of figures and tables run long: no extra space between their lines.
-        para(s, L, before=0, after=0 if name == 'toc 9' else 3, line=1.3, indent=Cm(0))
+        para(s, L, before=0, after=3, line=1.3, indent=Cm(0))
         s.paragraph_format.left_indent = Cm(left)
         s.paragraph_format.right_indent = Cm(0.8)
         s.paragraph_format.tab_stops.add_tab_stop(Cm(15), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
@@ -525,8 +524,8 @@ def tighten(doc):
         return
     for p in doc.paragraphs:
         t = norm(p.text)
-        if p._p in COVER or not t or t[0] in '/#' or t.isupper():
-            continue  # cover, code, all-caps titles
+        if p._p in COVER or not t or t[0] in '/#' or t.isupper() or p.style.name.startswith('toc '):
+            continue  # cover, code, all-caps titles, entries of the contents and lists
         k = next((v for key, v in TIGHT.items() if t.startswith(key) or t.lstrip('•–- ').startswith(key.lstrip('•–- '))), None)
         if k is None:
             continue

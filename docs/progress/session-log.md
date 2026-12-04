@@ -234,3 +234,8 @@
 - Mục lục, danh mục hình/bảng dùng kiểu riêng ("Mục lục 1", "Danh mục") nên khi Word cập nhật trường (F9) sẽ dựng lại bằng kiểu mặc định, mất định dạng; số trang điền sẵn theo LibreOffice có thể lệch khi Word dàn trang khác. Sửa build.py: dùng kiểu chuẩn "toc 1/2/3" và "toc 9" (danh mục dùng \t "hình,9"/"bảng,9").
 - Khối mã: phông Consolas (pandoc) không có trên Linux nên chú thích tiếng Việt vỡ dấu trong PDF → Courier New (Liberation Mono khi dựng); dòng mã ≤66 ký tự (không còn xuống dòng lộn xộn), kể cả Phụ lục A.
 - Rà soát: tham chiếu hình/bảng/mục đều đúng; số liệu nhất quán giữa các chương; sửa "tự do do", "địa chỉ chỉ" (→ địa chỉ IP); "Đầu vào/Đầu ra" cùng in nghiêng; danh mục viết tắt thêm CSV, NSAID, PDF. Mục lục 121 mục + 71 hình/bảng đúng số trang; 120 trang.
+
+## 2026-12-04 — Danh mục hình, bảng bị "co lại"
+
+- Hai nguyên nhân: (1) danh mục dùng giãn 0 pt giữa dòng (đặt hôm 02/12 để giữ 120 trang) nên sít hơn mục lục; (2) bước co chữ (`tighten`) nhận đoạn bằng 40 ký tự đầu, chú thích hình dài (3.20, 4.2, 4.10) bị co thì dòng cùng tên trong danh mục cũng bị co (w:spacing −10). Sửa: danh mục giãn 3 pt như mục lục; `tighten` bỏ qua kiểu "toc *".
+- Bù 1 trang: rút gọn đoạn cuối Phụ lục A (cập nhật, khóa bí mật, tài liệu API) và căn thẳng cột chú thích trong khối lệnh. 120 trang; mục lục, danh mục đúng số trang.

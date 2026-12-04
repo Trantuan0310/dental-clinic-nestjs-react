@@ -125,3 +125,4 @@ Cập nhật lần cuối: 08/11/2026 (sau các PR #87 đến #95).
 - Cổng xKiro ngừng `anthropic/claude-sonnet-4.5` và `claude-sonnet-4` từ 25/11/2026 (404 model_retired); sonnet 5.5 vẫn 403 (chỉ công cụ chính thức). Mô hình gọi được 30/11: `openai/gpt-6.1-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`. Khi AI rơi về bản mẫu: đọc log `AI … failed`, rồi liệt kê `/models` và gọi thử từng mô hình trong container.
 - Báo cáo ≤120 trang: trước khi cắt nội dung, tìm trang gần trống do vài dòng tràn (cuối mục lục, danh mục, phụ lục) — bớt vài dòng ở đó lấy lại cả trang; và bỏ hình trùng dữ liệu với bảng.
 - Bản docx: mục lục/danh mục phải dùng kiểu chuẩn của Word (toc 1…, toc 9) để người dùng bấm F9 không mất định dạng; khối mã đặt phông Courier New (Consolas không có trên Linux làm vỡ dấu tiếng Việt trong PDF) và giữ dòng ≤66 ký tự.
+- Bước co chữ/sửa theo đoạn mà nhận đoạn bằng chuỗi đầu dòng phải loại trừ mục lục, danh mục: dòng danh mục trùng chữ đầu với chú thích hình.

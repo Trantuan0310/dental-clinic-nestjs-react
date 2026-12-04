@@ -10,16 +10,16 @@ Yêu cầu: Node.js 20 trở lên (khuyến nghị 22), npm, Docker (để chạ
 git clone \
   https://github.com/Trantuan0310/dental-clinic-nestjs-react.git
 cd dental-clinic-nestjs-react/backend
-cp .env.example .env    # đặt JWT_SECRET; khóa AI có thể để trống
+cp .env.example .env       # đặt JWT_SECRET; khóa AI để trống được
 npm install
-npm run db:up                 # PostgreSQL 16 trong Docker
-npx prisma migrate deploy     # tạo toàn bộ bảng
-npm run prisma:seed           # tài khoản quản trị và dữ liệu nền
-npm run start:dev             # máy chủ API tại cổng 3000
+npm run db:up              # PostgreSQL 16 trong Docker
+npx prisma migrate deploy  # tạo toàn bộ bảng
+npm run prisma:seed        # tài khoản quản trị và dữ liệu nền
+npm run start:dev          # máy chủ API tại cổng 3000
 
-cd ../frontend                # ở một cửa sổ dòng lệnh khác
+cd ../frontend             # ở một cửa sổ dòng lệnh khác
 npm install
-npm run dev             # giao diện tại http://localhost:5173
+npm run dev                # giao diện tại http://localhost:5173
 ```
 
 Khi chưa cấu hình dịch vụ AI, trợ lý AI chạy ở chế độ dự phòng; khi chưa cấu hình SMS, tin nhắn được ghi ra nhật ký thay vì gửi thật.
@@ -40,9 +40,7 @@ $C --profile bootstrap run --rm bootstrap
 $C up -d backend web
 ```
 
-Các lần cập nhật sau chỉ cần chạy `bash scripts/deploy-vps.sh`: script kiểm tra điều kiện, sao lưu cơ sở dữ liệu (pg_dump), lấy mã mới, đóng gói lại, chạy migration, khởi động lại máy chủ API và giao diện, rồi chờ máy chủ báo hoạt động bình thường; script dừng ngay ở bước đầu tiên bị lỗi.
-
-Các khóa bí mật (khóa ký JWT, mật khẩu cơ sở dữ liệu, khóa dịch vụ AI, khóa webhook ngân hàng) chỉ nằm trong tệp `.env.production` trên máy chủ, không đưa vào kho mã nguồn. Danh sách đầy đủ các biến môi trường có trong tệp mẫu `.env.production.example`; tài liệu API được sinh tự động bằng OpenAPI, xem tại đường dẫn `/api/docs` khi chạy máy chủ ở môi trường phát triển (môi trường thật tắt trang này).
+Các lần cập nhật sau chỉ cần chạy `bash scripts/deploy-vps.sh`: script sao lưu cơ sở dữ liệu, lấy mã mới, đóng gói lại, chạy migration, khởi động lại máy chủ và giao diện, dừng ngay ở bước đầu tiên bị lỗi. Các khóa bí mật chỉ nằm trong tệp `.env.production` trên máy chủ, không đưa vào kho mã nguồn; danh sách biến môi trường có trong tệp mẫu `.env.production.example`. Tài liệu API sinh tự động bằng OpenAPI, xem tại `/api/docs` ở môi trường phát triển.
 
 ## Phụ lục B. Ma trận truy vết yêu cầu
 
