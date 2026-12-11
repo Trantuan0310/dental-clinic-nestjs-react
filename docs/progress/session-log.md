@@ -239,3 +239,9 @@
 
 - Hai nguyên nhân: (1) danh mục dùng giãn 0 pt giữa dòng (đặt hôm 02/12 để giữ 120 trang) nên sít hơn mục lục; (2) bước co chữ (`tighten`) nhận đoạn bằng 40 ký tự đầu, chú thích hình dài (3.20, 4.2, 4.10) bị co thì dòng cùng tên trong danh mục cũng bị co (w:spacing −10). Sửa: danh mục giãn 3 pt như mục lục; `tighten` bỏ qua kiểu "toc *".
 - Bù 1 trang: rút gọn đoạn cuối Phụ lục A (cập nhật, khóa bí mật, tài liệu API) và căn thẳng cột chú thích trong khối lệnh. 120 trang; mục lục, danh mục đúng số trang.
+
+## 2026-12-11 — Slide bảo vệ
+
+- Làm bộ slide bảo vệ (16 slide, artifact Slides, màu thương hiệu GenSmile, font Be Vietnam Pro): bìa, bài toán, mục tiêu, luồng chính, quy mô, kiến trúc, CSDL, thuật toán, 4 slide luồng có ảnh chụp giao diện thật, bảo mật + AI, kiểm thử, kết quả, demo/cảm ơn. Mỗi slide có ghi chú lời nói; tổng ~10 phút nói + demo.
+- Slide nằm trong artifact (không nằm trong repo). Nội dung đối chiếu với báo cáo (số liệu kiểm thử, hạn chế ở Kết luận).
+- Tiếp theo: người dùng xem lại slide, tải PPTX/PDF nếu cần, tập nói theo ghi chú.
