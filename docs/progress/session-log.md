@@ -245,3 +245,11 @@
 - Làm bộ slide bảo vệ (16 slide, artifact Slides, màu thương hiệu GenSmile, font Be Vietnam Pro): bìa, bài toán, mục tiêu, luồng chính, quy mô, kiến trúc, CSDL, thuật toán, 4 slide luồng có ảnh chụp giao diện thật, bảo mật + AI, kiểm thử, kết quả, demo/cảm ơn. Mỗi slide có ghi chú lời nói; tổng ~10 phút nói + demo.
 - Slide nằm trong artifact (không nằm trong repo). Nội dung đối chiếu với báo cáo (số liệu kiểm thử, hạn chế ở Kết luận).
 - Tiếp theo: người dùng xem lại slide, tải PPTX/PDF nếu cần, tập nói theo ghi chú.
+
+## 2026-12-12 — Slide bảo vệ (bản PowerPoint)
+
+- Slide làm lại theo giao diện GenSmile: bìa là màn hình đăng nhập, mỗi slide nội dung có menu trái, thanh trên, tab trong trang.
+- Bản Slides (artifact) giữ để xem/xuất; trình chiếu Slides chặn liên kết trong slide nên làm thêm bản PowerPoint.
+- PowerPoint `GenSmile-bao-ve.pptx` (16 slide) dựng từ HTML: chữ là hộp chữ thật (sửa được), khung là shape, ảnh chỉ cho ảnh chụp/sơ đồ/logo; menu và tab có vùng bấm nhảy slide; chuyển trang Morph (menu đứng yên, ô chọn và vạch tab trượt); hiệu ứng xuất hiện theo loại nội dung (trượt lên, phóng nhẹ ảnh, quét trái sang cho dòng bảng); ghi chú lời nói trong Notes.
+- Font Be Vietnam Pro: cần cài trên máy chiếu hoặc nhúng font (File → Options → Save → Embed fonts).
+- File sinh ra nằm ngoài repo (không commit).
