@@ -253,3 +253,4 @@
 - PowerPoint `GenSmile-bao-ve.pptx` (16 slide) dựng từ HTML: chữ là hộp chữ thật (sửa được), khung là shape, ảnh chỉ cho ảnh chụp/sơ đồ/logo; menu và tab có vùng bấm nhảy slide; chuyển trang Morph (menu đứng yên, ô chọn và vạch tab trượt); hiệu ứng xuất hiện theo loại nội dung (trượt lên, phóng nhẹ ảnh, quét trái sang cho dòng bảng); ghi chú lời nói trong Notes.
 - Font Be Vietnam Pro: cần cài trên máy chiếu hoặc nhúng font (File → Options → Save → Embed fonts).
 - File sinh ra nằm ngoài repo (không commit).
+- 2026-12-13: sắp lại 16 slide theo khung báo cáo (Mở đầu, Chương 1–5, Kết luận, Demo); menu trái là các phần của báo cáo, đường dẫn ghi "Chương N". Chương 4 đi đúng thứ tự kịch bản demo A. Chuyển trang đổi sang mờ nhanh 0,35 s; ô menu và vạch tab trượt bằng hiệu ứng riêng (đặt ở vị trí slide trước rồi trượt tới).
