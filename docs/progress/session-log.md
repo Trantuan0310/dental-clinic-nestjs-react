@@ -254,3 +254,4 @@
 - Font Be Vietnam Pro: cần cài trên máy chiếu hoặc nhúng font (File → Options → Save → Embed fonts).
 - File sinh ra nằm ngoài repo (không commit).
 - 2026-12-13: sắp lại 16 slide theo khung báo cáo (Mở đầu, Chương 1–5, Kết luận, Demo); menu trái là các phần của báo cáo, đường dẫn ghi "Chương N". Chương 4 đi đúng thứ tự kịch bản demo A. Chuyển trang đổi sang mờ nhanh 0,35 s; ô menu và vạch tab trượt bằng hiệu ứng riêng (đặt ở vị trí slide trước rồi trượt tới).
+- 2026-12-17: slide 18 trang — tăng cỡ chữ ~15–20%; "Lý do" thành 5 gạch đầu dòng theo Mở đầu mục 1; Chương 1 tách 2 tab (điểm mạnh/tồn tại của sổ sách, Open Dental–Dentrix, SimplyDent; bảng so sánh rút từ Bảng 1.1); thêm slide CSDL (lược đồ 71 bảng + số bảng 9 nhóm lấy từ `sinh-luoc-do-csdl.py`). Cập nhật bản Slides, bản HTML và 2 file PowerPoint.
