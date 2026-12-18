@@ -23,23 +23,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(request: Request, payload: JwtPayload): Promise<JwtPayload> {
-    const user = await this.prisma.user.findUnique({
-      where: { id: payload.sub },
-      include: {
-        userRoles: {
-          where: { role: { deletedAt: null } },
-          include: {
-            role: {
-              include: {
-                rolePermissions: {
-                  include: { permission: true },
-                },
-              },
-            },
-          },
-        },
-      },
-    });
+    // Runs on every authenticated request, so one round trip: the account's
+    // state and the permission codes of its roles that are not soft-deleted
+    // (A6-22). The nested include it replaces issued five queries per request.
+    const user = UUID.test(String(payload.sub)) ? await this.loadAccount(payload.sub) : null;
 
     if (
       !user ||
@@ -64,16 +51,42 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('Phiên đăng nhập đã bị thu hồi, vui lòng đăng nhập lại');
     }
 
-    const permissions = [
-      ...new Set(
-        user.userRoles.flatMap(ur => ur.role.rolePermissions.map(rp => rp.permission.code)),
-      ),
-    ];
-
     return {
       sub: user.id,
       email: user.email,
-      permissions,
+      permissions: user.permissions,
     };
   }
+
+  private async loadAccount(userId: string): Promise<AccountRow | null> {
+    const rows = await this.prisma.$queryRaw<AccountRow[]>`
+      SELECT u.id,
+             u.email,
+             u.status::text AS status,
+             u.deactivated_at AS "deactivatedAt",
+             u.deleted_at AS "deletedAt",
+             u.sessions_revoked_at AS "sessionsRevokedAt",
+             COALESCE(array_agg(DISTINCT p.code) FILTER (WHERE p.code IS NOT NULL), '{}')
+               AS permissions
+        FROM users u
+        LEFT JOIN user_roles ur ON ur.user_id = u.id
+        LEFT JOIN roles r ON r.id = ur.role_id AND r.deleted_at IS NULL
+        LEFT JOIN role_permissions rp ON rp.role_id = r.id
+        LEFT JOIN permissions p ON p.id = rp.permission_id
+       WHERE u.id = ${userId}::uuid
+       GROUP BY u.id`;
+    return rows[0] ?? null;
+  }
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+interface AccountRow {
+  id: string;
+  email: string;
+  status: string;
+  deactivatedAt: Date | null;
+  deletedAt: Date | null;
+  sessionsRevokedAt: Date | null;
+  permissions: string[];
 }
