@@ -255,3 +255,17 @@
 - File sinh ra nằm ngoài repo (không commit).
 - 2026-12-13: sắp lại 16 slide theo khung báo cáo (Mở đầu, Chương 1–5, Kết luận, Demo); menu trái là các phần của báo cáo, đường dẫn ghi "Chương N". Chương 4 đi đúng thứ tự kịch bản demo A. Chuyển trang đổi sang mờ nhanh 0,35 s; ô menu và vạch tab trượt bằng hiệu ứng riêng (đặt ở vị trí slide trước rồi trượt tới).
 - 2026-12-17: slide 18 trang — tăng cỡ chữ ~15–20%; "Lý do" thành 5 gạch đầu dòng theo Mở đầu mục 1; Chương 1 tách 2 tab (điểm mạnh/tồn tại của sổ sách, Open Dental–Dentrix, SimplyDent; bảng so sánh rút từ Bảng 1.1); thêm slide CSDL (lược đồ 71 bảng + số bảng 9 nhóm lấy từ `sinh-luoc-do-csdl.py`). Cập nhật bản Slides, bản HTML và 2 file PowerPoint.
+
+## 2026-12-18 — Rà soát tốc độ, lỗi ẩn và giao diện
+
+- Đo trên app chạy cục bộ với dữ liệu demo (500 bệnh nhân, 3.864 lịch hẹn): bật log SQL, gọi lần lượt 90 API. Trung bình 8,2 câu SQL/request, trong đó 5 câu chỉ để xác thực JWT (users → user_roles → roles → role_permissions → permissions).
+- f85c2b8: JwtStrategy gộp thành 1 câu SQL (JOIN + array_agg); giữ kiểm tra khóa tài khoản, vai trò xóa mềm (A6-22), thu hồi phiên theo ms. Tập quyền của 7 tài khoản trùng khớp cách cũ (cả khi xóa mềm 1 vai trò). Đo: /notifications/unread-count p50 9,3 → 3,8 ms (104 → 248 rps; 10 luồng 351 → 887 rps); dashboard-kpis 19,9 → 15,0 ms.
+- Lỗi ẩn đã sửa (kèm test hồi quy): trợ lý AI tính ngày khám gần nhất và ngày phát hành hóa đơn theo UTC, lùi 1 ngày nếu rơi vào 00:00–06:59 (f85c2b8); mã bệnh nhân lấy năm UTC nên bệnh nhân tạo trước 7h sáng 1/1 ra mã năm cũ (7ef4e53); 3 trang công khai (quên/đặt lại mật khẩu, hủy nhận email) thiếu h1 (giao diện không đổi).
+- Không thấy lỗi: promise không await (chạy lint có kiểu), mã hóa đơn/bệnh nhân dùng sequence, index đủ cho các truy vấn chính, ngày tháng ở frontend đều tính theo ngày phòng khám.
+- Giao diện: quét 51 trang ở desktop và điện thoại (admin), vai trò bác sĩ, lễ tân, giao diện tối, tiếng Anh, 9 trang công khai. Kết quả: không lỗi console hay API, không tràn ngang, không chữ NaN/undefined, không chữ thiếu tương phản, bản tiếng Anh không sót nhãn; trang không có quyền chuyển /403 mà không gọi API.
+- Test: backend 1.818/1.818; E2E 119 qua, 1 bỏ qua, 3 hỏng do giới hạn 5 lần đăng nhập/phút (chạy lại riêng: 3/3 qua); tsc, lint, build frontend xanh.
+- Đề xuất, chưa làm:
+  - Gói JS chính 412 KB (130 KB gzip), khoảng 44% là chuỗi tiếng Việt: tách theo màn hình nếu cần trang đặt lịch nhẹ hơn.
+  - Dashboard gọi 22 API song song (~210 ms khi máy chủ đã chạy ấm): có thể gộp lại.
+  - dashboardKpis tải lịch hẹn vào JS để tính: chuyển sang SQL khi dữ liệu lớn.
+- Chưa có PR, chưa deploy: các sửa lỗi nằm trên nhánh claude/trusting-gauss-8544yk.

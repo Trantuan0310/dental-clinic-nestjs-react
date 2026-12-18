@@ -126,3 +126,8 @@ Cập nhật lần cuối: 08/11/2026 (sau các PR #87 đến #95).
 - Báo cáo ≤120 trang: trước khi cắt nội dung, tìm trang gần trống do vài dòng tràn (cuối mục lục, danh mục, phụ lục) — bớt vài dòng ở đó lấy lại cả trang; và bỏ hình trùng dữ liệu với bảng.
 - Bản docx: mục lục/danh mục phải dùng kiểu chuẩn của Word (toc 1…, toc 9) để người dùng bấm F9 không mất định dạng; khối mã đặt phông Courier New (Consolas không có trên Linux làm vỡ dấu tiếng Việt trong PDF) và giữ dòng ≤66 ký tự.
 - Bước co chữ/sửa theo đoạn mà nhận đoạn bằng chuỗi đầu dòng phải loại trừ mục lục, danh mục: dòng danh mục trùng chữ đầu với chú thích hình.
+- Tìm chi phí chung của mọi request: bật `log_min_duration_statement=0`, gọi từng API bằng curl và đếm dòng `execute|statement` trong log Postgres — thấy ngay xác thực chiếm 5/8 câu SQL, điều mà đọc từng service không lộ ra.
+- E2E cục bộ: global-setup đăng nhập nhiều vai trò, nên test đăng nhập mới ngay sau đó dính giới hạn 5 lần/phút ("Bạn thao tác quá nhanh") — không phải lỗi; CI qua nhờ retries. Chạy lại riêng file sau 1 phút.
+- Playwright của frontend (1.61.1) đòi chromium-1228, máy có 1243: tạo thư mục cho `PLAYWRIGHT_BROWSERS_PATH` chứa symlink tên 1228 trỏ sang bản 1243, và truyền `DATABASE_URL` vì global-setup chạy seed-demo-window — không cài lại trình duyệt.
+- Đổi thẻ sang h1: `index.css` đặt h1 = text-2xl font-semibold, phải ghi rõ cỡ chữ cũ (vd. text-base) để giao diện không đổi; so ảnh chụp trước/sau theo từng điểm ảnh để chắc.
+- Container có thể khởi động lại giữa chừng (Postgres tắt, tiến trình nền mất): push ngay sau mỗi commit sửa lỗi, đừng dồn đến cuối phiên.
