@@ -92,7 +92,9 @@ export class PatientsService {
   // ============================================================================
 
   private async generatePatientCode(db: Prisma.TransactionClient = this.prisma): Promise<string> {
-    const year = new Date().getUTCFullYear();
+    // Clinic calendar year, as invoice codes (A2-27): 00:00-06:59 on
+    // 1 January in Vietnam is still the old year in UTC.
+    const year = clinicDateOnly().slice(0, 4);
     const rows = await db.$queryRaw<Array<{ nextval: bigint }>>`
       SELECT nextval('patient_code_seq')
     `;

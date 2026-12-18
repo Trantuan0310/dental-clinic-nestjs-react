@@ -123,6 +123,34 @@ describe('PatientsService', () => {
       );
     });
 
+    it('codes a patient created just after midnight on 1 January with the new clinic year', async () => {
+      // 00:30 on 1 January 2027 in Vietnam is still 31 December 2026 in UTC.
+      jest.useFakeTimers({ now: new Date('2026-12-31T17:30:00Z'), doNotFake: ['nextTick'] });
+      try {
+        (prisma.$transaction as jest.Mock).mockImplementation(async (cb: any) => cb(prisma));
+        (prisma.$queryRaw as jest.Mock).mockResolvedValue([{ nextval: BigInt(42) }]);
+        (prisma.patient.create as jest.Mock).mockResolvedValue(validPatient({ id: 'new-p' }));
+
+        await service.create(
+          {
+            fullName: 'Nguyen Van A',
+            dob: '1990-01-15',
+            gender: Gender.MALE,
+            primaryPhone: '0901234567',
+          } as any,
+          actor,
+        );
+
+        expect(prisma.patient.create).toHaveBeenCalledWith(
+          expect.objectContaining({
+            data: expect.objectContaining({ code: 'PAT-2027-00042' }),
+          }),
+        );
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
     it("writes in the caller's transaction when given one (online booking confirm)", async () => {
       const tx = {
         patient: { create: jest.fn().mockResolvedValue(validPatient({ id: 'new-p' })) },
