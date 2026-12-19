@@ -1,6 +1,6 @@
 # Kịch bản demo bảo vệ đồ án GenSmile (10–15 phút)
 
-> Cập nhật 25/11/2026. Kịch bản này đã được **chạy thử từ đầu đến cuối** trên bản chạy cục bộ với dữ liệu mẫu 6 tháng (500 bệnh nhân): mọi nút, tên menu, thông báo ghi dưới đây là chữ thật trên giao diện. Thay cho `DEMO_SCRIPT.md` (bản 22–25 phút, dùng khi có thời gian dài).
+> Cập nhật 30/11/2026. Chuẩn bị dữ liệu bằng script (mục 3.1); nhân viên dùng `admin.gensmile.online`, bệnh nhân dùng `gensmile.online`. Mọi nút, tên menu, thông báo ghi dưới đây là chữ thật trên giao diện. Bản hướng dẫn nói và bấm theo từng tab: `HUONG_DAN_THUYET_TRINH_DEMO.md`.
 >
 > **Thời lượng mục tiêu: 13 phút**, chừa 2 phút cho sự cố. Phần đánh dấu ✂ có thể bỏ khi bị nhắc giờ.
 
@@ -18,7 +18,7 @@ Một bệnh nhân đi hết vòng nghiệp vụ, qua 4 vai: **bệnh nhân → 
 |---|---|---|---|
 | 0:00–1:00 | Mở đầu | — | Bài toán, 4 nhóm người dùng, kiến trúc 1 câu |
 | 1:00–2:30 | ① Bệnh nhân đặt lịch online | Bệnh nhân | Nhận ra khách cũ bằng SĐT + ngày sinh; chống đặt trùng |
-| 2:30–3:30 | ② Lễ tân duyệt, check-in sớm | Lễ tân | Gợi ý hồ sơ khớp; quy tắc giờ check-in |
+| 2:30–3:30 | ② Lễ tân duyệt, check-in | Lễ tân | Gợi ý hồ sơ khớp; quy tắc giờ check-in |
 | 3:30–7:30 | ③ Bác sĩ khám | Bác sĩ | Dị ứng hiện đầu trang; lịch sử theo từng răng; **cảnh báo dị ứng theo nhóm thuốc**; đóng phiên khóa hồ sơ, tự sinh hóa đơn |
 | 7:30–10:00 | ④ Thu tiền QR, tiền về tự ghi | Lễ tân | VietQR; webhook ngân hàng **không ghi trùng**; hẹn tiếp ngay tại quầy |
 | 10:00–11:00 | ⑤ Bệnh nhân xem lịch sử trên điện thoại | Bệnh nhân | Đường dẫn bảo mật, không cần tài khoản |
@@ -29,54 +29,92 @@ Một bệnh nhân đi hết vòng nghiệp vụ, qua 4 vai: **bệnh nhân → 
 
 ## 3. Chuẩn bị
 
-### 3.1. Hai ngày trước (bắt buộc)
+Bản hướng dẫn nói và bấm từng tab nằm ở `HUONG_DAN_THUYET_TRINH_DEMO.md`. Mục này chỉ gồm phần chuẩn bị hệ thống và dữ liệu.
 
-1. **Đưa các bản sửa lên production.** Nhánh `claude/trusting-gauss-8544yk` có các sửa lỗi tìm ra khi tập dượt (mục 7) mà nhánh chính chưa có. Gộp vào `main` qua PR (đủ 10 check xanh), rồi deploy trên VPS:
-   ```bash
-   cd /opt/dental-clinic/production; git fetch origin; git show origin/main:scripts/deploy-vps.sh > /tmp/deploy-vps.sh; bash /tmp/deploy-vps.sh
-   ```
-2. **Sửa dữ liệu demo đã nạp** (người lớn không còn "điều trị tủy răng sữa", lý do khám khớp điều trị, người dị ứng Penicillin không có đơn Amoxicillin):
-   ```bash
-   cd /opt/dental-clinic/production; bash scripts/demo-teeth-vps.sh
-   ```
-3. Kiểm tra bản đang chạy: `curl -s https://gensmile.online/health` → trường `commit` phải trùng `git rev-parse origin/main`.
+> **Phương án đang dùng (30/11/2026): mục 3.1b**: giờ làm việc bình thường, lịch hẹn của anh Sơn đặt sẵn bằng `DEMO_APPT_AT=now` 5–10 phút trước demo, bác sĩ Trần Tuấn Anh. Phương án 24/24 ở mục 3.1 chỉ để tham khảo. Thứ tự bấm và lời nói theo `HUONG_DAN_THUYET_TRINH_DEMO.md`.
 
-### 3.2. Một ngày trước: dựng nhân vật và tài khoản
+### 3.1. Một hoặc hai ngày trước: đưa bản mới lên VPS, mở cửa 24/24, nạp dữ liệu
 
-| Việc | Cách làm | Ghi lại |
-|---|---|---|
-| Chọn **bệnh nhân demo** | Một bệnh nhân mẫu người lớn có ≥ 3 lần khám và có điều trị trên một răng hàm (vào hồ sơ → Điều trị & sơ đồ răng, bấm răng có màu xem "Các lần điều trị trước"). Bản tập dượt dùng *Dương Văn Sơn*, răng 37. | Họ tên, **SĐT, ngày sinh**, số răng |
-| Thêm dị ứng | Hồ sơ bệnh nhân → Tiền sử và dị ứng → **Sửa** → Dị ứng: `Penicillin` | |
-| Bác sĩ demo phải làm được dịch vụ trám | Nhân sự & lương → Bác sĩ → dịch vụ được làm có "Trám răng composite" | Tên bác sĩ |
-| 3 tài khoản | Quản trị, lễ tân, **đúng bác sĩ ở trên** | Email (mật khẩu giữ riêng, không ghi vào tài liệu) |
-| AI | Bấm thử "AI soạn từ ghi nhanh" ở một phiên khám nháp. Nếu thấy dòng "Chưa dùng được AI…" thì AI chưa chạy: kiểm tra `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` trên VPS | AI chạy / không |
-| VietQR, webhook | Mở một hóa đơn còn nợ thấy thẻ "Thu bằng chuyển khoản". Chuẩn bị lệnh mô phỏng ngân hàng (mục 3.4) | |
-| Video dự phòng | Quay màn hình từng phần ①–⑥ (mỗi phần 1–2 phút) | Tệp video trên máy và USB |
+Chạy trên VPS, mỗi lệnh chờ xong mới chạy lệnh sau. Thay `2026-12-05` bằng ngày bảo vệ.
 
-### 3.3. Sáng hôm bảo vệ (30 phút trước)
-
-- [ ] Mở `https://gensmile.online/health` thấy `"status":"ok"`.
-- [ ] **4 cửa sổ trình duyệt**, mỗi cửa sổ một profile (hoặc ẩn danh khác nhau), **đã đăng nhập sẵn**:
-  1. *Bệnh nhân* — trang `/booking` (không đăng nhập);
-  2. *Lễ tân* — trang **Yêu cầu đặt lịch**;
-  3. *Bác sĩ* — trang **Hàng chờ của tôi**;
-  4. *Quản trị* — **Dashboard**, chọn **6 tháng**.
-- [ ] Phóng to trình duyệt 125% (máy chiếu), tắt thông báo hệ điều hành, tắt các tab khác, sạc đầy pin.
-- [ ] Điện thoại có app ngân hàng (để quét QR, **không chuyển tiền**); hoặc dùng chế độ điện thoại của DevTools (F12 → biểu tượng điện thoại) cho phần ⑤.
-- [ ] Mở sẵn terminal có lệnh mô phỏng ngân hàng (mục 3.4), đã điền khóa, chỉ còn sửa mã hóa đơn.
-- [ ] **Mở ca cho bác sĩ demo trong ngày bảo vệ** (tài khoản quản trị): **Lịch làm việc** → tab **Ngoại lệ theo ngày** → loại **Thay đổi giờ làm trong ngày** → bác sĩ demo, ngày bảo vệ, `06:00`–`23:30`, lý do "Ca demo bảo vệ đồ án". Chỉ thay lịch của bác sĩ đó trong đúng ngày đó, dùng được cả Chủ nhật; đặt lịch, khách vãng lai, check-in, hàng chờ và khám đều theo lịch này. (Đã thử 25/11: sau khi đổi, đặt 22:00 với bác sĩ đó được, với bác sĩ khác bị chặn "nằm ngoài giờ làm việc".) Làm xong buổi bảo vệ thì xóa ngoại lệ.
-- [ ] **Giờ hẹn online phải sau giờ hiện tại ít nhất 2 giờ.** Riêng đặt online còn tính theo **giờ mở cửa phòng khám** (`CLINIC_HOURS`, mặc định T2–T7 08:00–12:00, 13:30–19:00, Chủ nhật nghỉ): khi phòng khám đang đóng, 2 giờ được tính từ lần mở cửa kế tiếp. Vì vậy nếu bảo vệ sau khoảng 17:00, trong giờ nghỉ trưa hoặc Chủ nhật, khách không đặt online được cho chính buổi đó dù bác sĩ đã mở ca → dùng phương án B ở bước ①, hoặc tạm đặt giờ mở cửa 24/24 (mục 3.5).
-
-### 3.5. (Tùy chọn) Tạm cho phòng khám mở 24/24
-
-Chỉ cần khi muốn khách **đặt online** cho chính buổi tối/Chủ nhật bảo vệ. Trên VPS, trong `.env.production`:
 ```bash
-CLINIC_HOURS="00:00 – 23:59"
-CLINIC_SUNDAY_HOURS="00:00 – 23:59"
+cd /opt/dental-clinic/production
+# 1. Deploy nhánh có các script demo (code hệ thống giống hệt main; deploy có sao lưu CSDL)
+git fetch origin; git show origin/claude/trusting-gauss-8544yk:scripts/deploy-vps.sh > /tmp/deploy-vps.sh; bash /tmp/deploy-vps.sh origin/claude/trusting-gauss-8544yk
+# 2. Mở cửa 24/24, cả Chủ nhật, và tạm bỏ quy tắc đặt trước 2 giờ (tự deploy lại bản đang chạy)
+bash scripts/clinic-hours-vps.sh 24h
+# 3. Nạp dữ liệu demo cho ngày bảo vệ
+DEMO_DATE=2026-12-05 DEMO_DENTIST="Trần Tuấn Anh" bash scripts/demo-defense-vps.sh
 ```
-rồi chạy lại lệnh deploy (giao diện phải build lại vì trang chủ đọc giờ này lúc build). Nhược điểm: trang chủ hiện giờ mở cửa "00:00 – 23:59", trợ lý AI cũng nói như vậy. Sau buổi bảo vệ trả về `"08:00 – 12:00 · 13:30 – 19:00"` và xóa dòng Chủ nhật, deploy lại. Giờ mở cửa không tự mở ca cho bác sĩ: vẫn phải "Thay đổi giờ làm trong ngày" như mục 3.3.
 
-### 3.4. Lệnh mô phỏng ngân hàng báo tiền về
+Lệnh 3 tự làm các việc trước đây phải làm tay:
+
+| Việc | Script làm gì |
+|---|---|
+| Chọn bệnh nhân demo | Chọn một bệnh nhân nam, 25–60 tuổi, là dữ liệu mẫu. Người đó phải có ít nhất 3 lần khám đã đóng, đã điều trị răng 37 (không có thì răng 36, 47 hoặc 46), và số điện thoại không trùng người khác. Script ưu tiên người tên Sơn. |
+| Dị ứng | Thêm `Penicillin` vào hồ sơ; các đơn Amoxicillin cũ của người này được đổi sang Clindamycin. |
+| Bác sĩ demo, dịch vụ | Bác sĩ demo là người ghi trong `DEMO_DENTIST="…"` (một phần họ tên hoặc email); không ghi thì là bác sĩ đã điều trị răng đó. **Mọi bác sĩ** được gán **mọi dịch vụ** đang hoạt động, nên khách chọn dịch vụ nào, bác sĩ nào cũng đặt được. |
+| Mở ca | Thêm ngoại lệ "Thay đổi giờ làm trong ngày" **00:00–23:59** cho **mọi bác sĩ** trong 7 ngày tính từ `DEMO_DATE` (đổi bằng `DEMO_DAYS=…`). Giờ trống phải vừa trong giờ mở cửa (lệnh 2) vừa trong ca làm (lệnh 3), nên cần cả hai lệnh. |
+| Dọn dữ liệu | Hủy lịch hẹn còn mở trong ngày đó và các yêu cầu đặt lịch đang chờ của bệnh nhân này. |
+
+Kết quả in ra các thông tin cần dùng khi demo. **Chép ra giấy:**
+
+```
+Bệnh nhân   : <họ tên> (PAT-2026-…)
+  SĐT       : …            ← nhập ở bước ①
+  Ngày sinh : …            ← nhập ở bước ①
+  Răng demo : 37           ← bấm ở bước ③
+Bác sĩ demo : <tên> — đăng nhập <email>
+Lễ tân      : <email>
+Quản trị    : <email>
+```
+
+Trong kịch bản, "anh Sơn" và "răng 37" chỉ là tên minh họa; khi demo dùng đúng thông tin script in ra. Script không đọc và không đổi mật khẩu. Chạy lại lệnh 3 thì vẫn ra cùng bệnh nhân, nên **sau mỗi lần tập dượt chạy lại lệnh 3** để dọn lịch hẹn của ngày demo.
+
+Kiểm tra sau khi chạy:
+
+- [ ] `curl -s https://gensmile.online/health` thấy `"status":"ok"`.
+- [ ] Trang chủ hiện giờ mở cửa 00:00 – 23:59.
+- [ ] Ở trang `/booking`, chọn một bác sĩ bất kỳ và một ngày trong 7 ngày đó (kể cả Chủ nhật): có giờ trống từ 00:00 tới 23:30. Hôm nay có giờ trống ngay sau thời điểm hiện tại, vì chế độ `24h` tạm bỏ quy tắc đặt trước 2 giờ.
+
+Những việc vẫn phải tự làm:
+
+| Việc | Cách làm |
+|---|---|
+| Thử AI | Ở một phiên khám nháp bấm **AI soạn từ ghi nhanh**. Nếu thấy dòng "Chưa dùng được AI…", kiểm tra `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` trong `.env.production`. |
+| Thử VietQR | Mở một hóa đơn còn nợ, phải thấy thẻ "Thu bằng chuyển khoản". |
+| Mật khẩu ba tài khoản | Dùng email script in ra; mật khẩu giữ riêng, không ghi vào tài liệu. |
+| Video dự phòng | Quay màn hình từng phần ①–⑥, mỗi phần 1–2 phút; lưu trên máy và USB. |
+
+### 3.1b. Phương án lịch hẹn đặt sẵn (giờ làm việc bình thường)
+
+Dùng khi không mở 24/24: giờ mở cửa và lịch bác sĩ giữ nguyên, bỏ bước ① (khách đặt online), demo bắt đầu từ bước ② check-in.
+
+```bash
+cd /opt/dental-clinic/production
+bash scripts/clinic-hours-vps.sh normal                 # nếu trước đó đã bật 24h
+DEMO_CLEANUP=1 bash scripts/demo-defense-vps.sh         # gỡ ca và dịch vụ đã mở thêm (giữ bệnh nhân demo, dị ứng)
+DEMO_APPT_AT=now DEMO_DENTIST="tuanstyle0310@gmail.com" DEMO_PATIENT=0909869678 bash scripts/demo-appointment-vps.sh   # hoặc "2026-12-01 09:30"
+```
+
+Lệnh cuối tạo lịch hẹn **đã xác nhận** "Khám tổng quát & tư vấn" cho bệnh nhân demo dị ứng Penicillin, với bác sĩ đã chọn. Lệnh cũng gán lâu dài cho bác sĩ này hai dịch vụ dùng trong demo (khám tổng quát, trám composite), và báo lỗi nếu bác sĩ đã có lịch trùng giờ. Chạy lại lệnh này không tạo lịch hẹn trùng.
+
+Giờ hẹn phải là giờ **sắp tới**. Lịch hẹn quá giờ check-in hơn 30 phút sẽ bị hệ thống tự đánh dấu "không đến". Check-in mở từ 15 phút trước giờ hẹn; đến sớm hơn thì dùng **Check-in sớm** kèm lý do.
+
+### 3.2. Sáng hôm bảo vệ (30 phút trước)
+
+- [ ] Chạy lại lệnh 3 với đúng ngày hôm nay, để dọn dữ liệu của lần tập dượt cuối.
+- [ ] Mở **4 cửa sổ Chrome**, mỗi cửa sổ một **profile riêng**. Hai tab chung một profile sẽ dùng chung phiên đăng nhập.
+  1. *Bệnh nhân*: `https://gensmile.online/booking`, không đăng nhập, bật chế độ điện thoại (F12 → biểu tượng điện thoại).
+  2. *Lễ tân*: `https://admin.gensmile.online`, trang **Yêu cầu đặt lịch**.
+  3. *Bác sĩ*: `https://admin.gensmile.online`, đăng nhập đúng bác sĩ demo, trang **Hàng chờ của tôi**.
+  4. *Quản trị*: `https://admin.gensmile.online`, trang **Dashboard**, chọn **6 tháng**.
+- [ ] Phóng to trình duyệt 125% cho máy chiếu, tắt thông báo hệ điều hành, đóng các tab khác, sạc đầy pin.
+- [ ] Điện thoại có app ngân hàng để quét QR (**không chuyển tiền**).
+- [ ] Mở sẵn terminal có lệnh mô phỏng ngân hàng (mục 3.3), đã điền khóa, chỉ còn sửa mã hóa đơn.
+- [ ] Ở bước ① chọn giờ trống sớm nhất mà trang hiện (thường chỉ vài phút sau giờ hiện tại), để làm tiếp luồng khám ngay.
+
+### 3.3. Lệnh mô phỏng ngân hàng báo tiền về
 
 SePay gọi webhook này khi tài khoản phòng khám nhận tiền. Khóa là `BANK_WEBHOOK_API_KEY` trong `.env.production` trên VPS — **chỉ dán vào terminal lúc chuẩn bị, không lưu vào tài liệu hay chụp màn hình**.
 
@@ -100,6 +138,14 @@ Kết quả đúng: lần đầu `{"success":true,"outcome":"recorded"}`; chạy
 
 ---
 
+### 3.4. Sau buổi bảo vệ
+
+```bash
+cd /opt/dental-clinic/production
+bash scripts/clinic-hours-vps.sh normal               # trả giờ mở cửa T2–T7 08:00–12:00 · 13:30–19:00, CN nghỉ; đặt trước 2 giờ
+DEMO_CLEANUP=1 bash scripts/demo-defense-vps.sh      # xóa các ca 00:00–23:59 đã mở thêm, gỡ dịch vụ đã gán thêm
+```
+
 ## 4. Kịch bản chi tiết
 
 Quy ước: **Làm** là thao tác, **Nói** là lời gợi ý (nói tự nhiên, không đọc), **Nếu lỗi** là phương án dự phòng.
@@ -113,12 +159,12 @@ Quy ước: **Làm** là thao tác, **Nói** là lời gợi ý (nói tự nhiê
 **Làm:**
 1. Trang **Đặt lịch khám**, bước **Dịch vụ**: gõ "khám" vào ô tìm kiếm (hoặc bấm nhóm dịch vụ) → chọn "Khám tổng quát & tư vấn" — chỉ vào giá tham khảo và thời lượng trên thẻ.
 2. Bước **Bác sĩ**: chỉ vào số năm kinh nghiệm, chức vụ, số sao → bấm **Xem hồ sơ** bác sĩ demo (đào tạo, công tác, giải thưởng, đánh giá của bệnh nhân đã khám) → **Chọn bác sĩ này và xem giờ trống**.
-3. Bước **Thời gian**: **Ngày** = hôm nay; **Giờ còn trống** = giờ sớm nhất → **Tiếp tục**.
+3. Bước **Thời gian**: **Ngày** chọn hôm nay → **Giờ còn trống** chọn giờ **cách hiện tại khoảng 10–20 phút** (thường là giờ sớm nhất hoặc giờ kế tiếp) → **Tiếp tục**. Không chọn giờ xa hơn, để bác sĩ khám ngay sau khi check-in.
 4. Bước **Thông tin**: gõ **Số điện thoại** và **Ngày sinh** → **Tìm hồ sơ cũ**: họ tên tự điền. Tích "Tôi đồng ý…" → **Gửi yêu cầu đặt lịch** → màn hình "Đã gửi yêu cầu đặt lịch".
 
-**Nói:** "Bệnh nhân chọn dịch vụ trước, rồi mới chọn bác sĩ làm được dịch vụ đó; đánh giá chỉ đến từ bệnh nhân đã khám thật, gửi qua trang lịch sử khám, và quản lý có thể ẩn kèm lý do. Danh sách giờ trống tính từ lịch làm việc của bác sĩ, trừ giờ đã có người, ngày nghỉ và thời gian đệm giữa hai ca. Đặt online phải trước ít nhất 2 giờ. Yêu cầu chưa thành lịch hẹn cho đến khi lễ tân duyệt; lúc tạo lịch hẹn, máy chủ lấy **khóa tư vấn** của PostgreSQL theo bác sĩ và bệnh nhân rồi kiểm tra trùng ngay trong giao dịch, nên hai lịch trùng giờ không bao giờ cùng được tạo — ca kiểm thử KT-LH-01 gửi hai yêu cầu đồng thời để chứng minh."
+**Nói:** "Bệnh nhân chọn dịch vụ trước, rồi mới chọn bác sĩ làm được dịch vụ đó; đánh giá chỉ đến từ bệnh nhân đã khám thật, gửi qua trang lịch sử khám, và quản lý có thể ẩn kèm lý do. Danh sách giờ trống tính từ lịch làm việc của bác sĩ, trừ giờ đã có người, ngày nghỉ và thời gian đệm giữa hai ca. Bình thường đặt online phải trước ít nhất 2 giờ; hôm nay em tạm tắt quy tắc này để demo trọn luồng. Yêu cầu chưa thành lịch hẹn cho đến khi lễ tân duyệt; lúc tạo lịch hẹn, máy chủ lấy **khóa tư vấn** của PostgreSQL theo bác sĩ và bệnh nhân rồi kiểm tra trùng ngay trong giao dịch, nên hai lịch trùng giờ không bao giờ cùng được tạo — ca kiểm thử KT-LH-01 gửi hai yêu cầu đồng thời để chứng minh."
 
-**Nếu lỗi / phương án B:** sau 16:30 không còn giờ cách 2 tiếng → chọn **ngày mai**, nói "lịch hẹn sẽ vào ngày mai"; đến bước ② lễ tân duyệt xong thì dùng **Lịch hẹn → Khách vãng lai** để tiếp nhận anh Sơn hôm nay (vẫn đúng nghiệp vụ: khách đến không hẹn).
+**Nếu lỗi / phương án B:** không còn giờ trống trong hôm nay → chọn **ngày mai**, nói "lịch hẹn sẽ vào ngày mai"; đến bước ② lễ tân duyệt xong thì dùng **Lịch hẹn → Khách vãng lai** để tiếp nhận anh Sơn hôm nay (vẫn đúng nghiệp vụ: khách đến không hẹn).
 
 ### ② Lễ tân duyệt và check-in (2:30–3:30) — cửa sổ *Lễ tân*
 
@@ -126,9 +172,11 @@ Quy ước: **Làm** là thao tác, **Nói** là lời gợi ý (nói tự nhiê
 1. Menu **Yêu cầu đặt lịch** (có số đỏ trên menu) → dòng của anh Sơn → **Xử lý yêu cầu**.
 2. Chỉ vào ô **Hồ sơ bệnh nhân của yêu cầu này**: hệ thống gợi ý đúng hồ sơ cũ ("hồ sơ này trùng ngày sinh và họ tên…").
 3. Bấm **Xác nhận lịch hẹn** → thông báo "Đã xác nhận lịch hẹn" (khách không có email thì có dòng nhắc gọi điện).
-4. Menu **Lịch hẹn** → ô tìm kiếm gõ SĐT → bấm dòng của anh Sơn → nút **Có thể check-in sớm từ …** → chọn lý do nhanh **Bệnh nhân đến sớm** → **Check-in sớm**.
+4. Menu **Lịch hẹn** → gõ số điện thoại vào ô tìm kiếm → bấm dòng của anh Sơn → **Check-in** (giờ hẹn còn dưới 15 phút nên check-in được ngay). Nếu nút hiện **Có thể check-in sớm từ …** thì chọn lý do **Bệnh nhân đến sớm** → **Check-in sớm**.
 
-**Nói:** "Hệ thống không tự tạo hồ sơ mới mà gợi ý hồ sơ trùng, vì tạo trùng sẽ tách lịch sử khám và dị ứng của khách. Check-in chỉ mở 15 phút trước giờ hẹn; check-in sớm hơn phải có lý do và được ghi nhật ký."
+**Quan trọng:** lễ tân phải **xác nhận trước giờ hẹn**. Nếu giờ hẹn trôi qua mà chưa xác nhận, hệ thống báo "Giờ hẹn đã qua, hãy đề xuất giờ khác hoặc từ chối yêu cầu". Khi đó bấm **đề xuất giờ khác**, hoặc dùng **Lịch hẹn → Khách vãng lai**.
+
+**Nói:** "Hệ thống không tự tạo hồ sơ mới mà gợi ý hồ sơ trùng, vì tạo trùng sẽ tách lịch sử khám và dị ứng của khách. Check-in mở từ 15 phút trước giờ hẹn; check-in sớm hơn phải có lý do và được ghi nhật ký."
 
 ### ③ Bác sĩ khám (3:30–7:30) — cửa sổ *Bác sĩ*
 
@@ -158,7 +206,7 @@ Quy ước: **Làm** là thao tác, **Nói** là lời gợi ý (nói tự nhiê
 1. **Hóa đơn** → tìm tên anh Sơn → hóa đơn nháp vừa sinh (`INV-2026-…`) → **Phát hành hóa đơn**.
 2. Chỉ thẻ **Thu bằng chuyển khoản**: mã QR, số tiền, nội dung `INV2026…`. ✂ Quét bằng app ngân hàng cho hội đồng thấy tên tài khoản và số tiền tự điền (**không chuyển**).
    **Nói:** "Mã theo chuẩn VietQR của NAPAS, sinh ngay trên máy chủ, không gọi dịch vụ ngoài."
-3. **Giữ nguyên trang**, sang terminal, sửa `INV` và `AMOUNT` rồi chạy lệnh mục 3.4 → kết quả `recorded`. Vài giây sau trang hóa đơn tự chuyển **Đã thanh toán**, có dòng "Đã nhận 500.000 ₫ chuyển khoản cho hóa đơn …".
+3. **Giữ nguyên trang**, sang terminal, sửa `INV` và `AMOUNT` rồi chạy lệnh mục 3.3 → kết quả `recorded`. Vài giây sau trang hóa đơn tự chuyển **Đã thanh toán**, có dòng "Đã nhận 500.000 ₫ chuyển khoản cho hóa đơn …".
    **Nói:** "Đây là đúng thông báo ngân hàng gửi tới (em mô phỏng bằng lệnh vì không chuyển tiền thật trong phòng bảo vệ). Hệ thống chỉ tự ghi khi nội dung có mã hóa đơn, hóa đơn còn nợ và số tiền không vượt số nợ."
 4. Chạy lại **đúng lệnh đó** → `duplicate`. Chỉ phần **Lịch sử thanh toán**: vẫn một phiếu thu.
    **Nói:** "Ngân hàng có thể gửi lại cùng một thông báo nhiều lần; mỗi giao dịch ngân hàng được lưu với ràng buộc duy nhất (nhà cung cấp, mã giao dịch) nên không bao giờ thu hai lần."
@@ -182,11 +230,11 @@ Trang hiện: lịch hẹn sắp tới (vừa đặt ở bước ④), các lầ
 2. ✂ Thẻ **Công suất theo giờ**: ô càng đậm giờ càng kín lịch.
 3. **Phân quyền** — để hai cửa sổ *Quản trị* và *Bác sĩ* cạnh nhau: menu quản trị có **Nhân sự, Bảng lương, Vai trò & quyền, Nhật ký kiểm toán**; menu bác sĩ chỉ có **Hàng chờ của tôi, Bệnh nhân của tôi, Lương của tôi…**
    **Nói:** "Phân quyền hai lớp: 133 mã quyền theo vai trò, và giới hạn theo dòng dữ liệu — bác sĩ chỉ xem được bệnh nhân mình khám hoặc có lịch với mình, kể cả khi tự gõ địa chỉ API."
-4. ✂ **Nhật ký kiểm toán**: lọc hôm nay → thấy check-in sớm, đóng phiên khám, `BANK_TRANSFER_RECORDED` vừa làm.
+4. ✂ **Nhật ký kiểm toán**: lọc hôm nay → thấy duyệt đặt lịch, check-in, đóng phiên khám, `BANK_TRANSFER_RECORDED` vừa làm.
 
 ### Kết (12:30–13:00)
 
-**Nói:** "Vừa rồi là một vòng nghiệp vụ trọn vẹn trên hệ thống thật. Về chất lượng, hệ thống có khoảng 2.000 kiểm thử tự động ở ba tầng — gần 1.800 kiểm thử đơn vị, 113 kiểm thử API trên PostgreSQL thật, 122 kịch bản trình duyệt — chạy trong 10 bước kiểm tra trước mỗi lần cập nhật. Hạn chế lớn nhất là chưa lưu phim X-quang và chưa thử nghiệm tại phòng khám thật; đó cũng là hướng phát triển tiếp theo. Em xin cảm ơn, mời thầy cô đặt câu hỏi."
+**Nói:** "Vừa rồi là một vòng nghiệp vụ trọn vẹn trên hệ thống thật. Về chất lượng, hệ thống có khoảng 2.000 kiểm thử tự động ở ba tầng — 1.814 kiểm thử đơn vị, 113 kiểm thử API trên PostgreSQL thật, 123 kịch bản trình duyệt — chạy tự động trước mỗi lần cập nhật. Hạn chế lớn nhất là chưa lưu phim X-quang và chưa thử nghiệm tại phòng khám thật; đó cũng là hướng phát triển tiếp theo. Em xin cảm ơn, mời thầy cô đặt câu hỏi."
 
 **Không mở** menu *Tin nhắn SMS / Zalo* (báo cáo đã bỏ phần Zalo; nếu được hỏi: "phần kết nối Zalo có trong mã nhưng ngoài phạm vi báo cáo").
 
@@ -215,24 +263,12 @@ Cắt theo thứ tự: ✂ AI soạn ghi chú (−45 s) → ✂ quét QR bằng 
 
 Trả lời theo khuôn: **một câu kết luận → một chi tiết kỹ thuật → chỗ trong báo cáo** (Bảng/Hình). Không biết thì nói thật: "em chưa thử trường hợp đó, theo thiết kế thì…".
 
-## 7. Lỗi tìm ra khi tập dượt (25/11/2026) và đã sửa
-
-| Phát hiện | Mức độ khi demo | Đã sửa |
-|---|---|---|
-| Duyệt yêu cầu đặt lịch: thông báo hiện mã thô `uiScheduling.bookingActionConfirmed` | Rất dễ thấy | Thêm 6 câu vi/en |
-| Bệnh nhân người lớn có "Điều trị tủy răng sữa" trên răng 36; trẻ em có implant | Hội đồng nha khoa bắt lỗi ngay | Quy tắc tuổi/dịch vụ/răng trong `demo-teeth.ts`; sửa dữ liệu đã nạp bằng `scripts/demo-teeth-vps.sh` |
-| Lý do khám, chẩn đoán, điều trị không khớp nhau ("Mất răng → Mòn cổ răng → Cắt lợi trùm") | Dễ thấy ở trang lịch sử | Lý do khám và chẩn đoán theo dịch vụ chính |
-| Dữ liệu mẫu kê Amoxicillin cho người dị ứng Penicillin | Mâu thuẫn với chính điểm nhấn của demo | Không kê nhóm Penicillin cho người dị ứng; script sửa đổi sang Clindamycin |
-| Trang tra cứu lịch sử: "3 lần/ngày, 5" | Nhỏ | Hiện "5 ngày" |
-| AI dự phòng không điền "Lý do khám" → không đóng được phiên | Làm kẹt demo | Không sửa (đúng quy tắc); kịch bản ghi rõ thao tác thêm lý do khám |
-| Form hẹn tiếp mặc định hôm nay 09:00 | Báo "Giờ bắt đầu đã qua" | Không sửa; kịch bản ghi rõ đổi ngày |
-
-## 8. Lịch tập dượt
+## 7. Lịch tập dượt
 
 | Lượt | Khi nào | Cách | Đạt khi |
 |---|---|---|---|
 | 1 | Sau khi deploy | Làm từng bước theo tài liệu, không bấm giờ | Không bước nào kẹt |
 | 2 | Hôm trước | Bấm giờ, nói thành tiếng, có người nghe đặt câu hỏi ở mục 6 | ≤ 14 phút |
-| 3 | Sáng hôm bảo vệ | Chạy nhanh ①–④ với một bệnh nhân khác để kiểm tra hệ thống, rồi **không** làm gì thêm trên dữ liệu của anh Sơn | Mọi thứ chạy |
+| 3 | Sáng hôm bảo vệ | Chạy nhanh ①–④ để kiểm tra hệ thống, rồi chạy lại lệnh nạp dữ liệu (mục 3.1, lệnh 3) để dọn lịch hẹn | Mọi thứ chạy |
 
-Sau mỗi lượt dùng bệnh nhân demo: lượt sau cần **giờ hẹn mới** và hóa đơn mới; lịch sử của anh Sơn có thêm một lần khám (không sao, còn làm phần ⑤ đẹp hơn).
+Sau mỗi lượt tập: chạy lại lệnh nạp dữ liệu để hủy lịch hẹn còn mở trong ngày; lịch sử của bệnh nhân demo có thêm một lần khám (không sao, còn làm phần ⑤ đẹp hơn).

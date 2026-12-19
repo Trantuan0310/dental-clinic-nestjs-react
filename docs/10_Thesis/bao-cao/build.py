@@ -105,7 +105,8 @@ def make_reference(path):
     for lvl, size in ((1, 14), (2, 13), (3, 13), (4, 13)):
         s = style(d, f'Heading {lvl}')
         set_font(s, size, bold=True, italic=(lvl == 4))
-        para(s, C if lvl == 1 else L, before=0 if lvl == 1 else 6, after=12 if lvl == 1 else 6, keep=True)
+        # Space above a section heading sets it apart from the text before it.
+        para(s, C if lvl == 1 else L, before={1: 0, 2: 12, 3: 9}.get(lvl, 6), after=12 if lvl == 1 else 6, keep=True)
         s.paragraph_format.page_break_before = lvl == 1
         s.paragraph_format.first_line_indent = Cm(0)
     for name in ('hình', 'bảng'):
@@ -151,6 +152,22 @@ def make_reference(path):
     s = style(d, 'Source Code')
     para(s, L, before=0, after=0, line=1.0, indent=Cm(0))
     s.font.size = Pt(10)
+    # Courier New: on every Windows machine, and Liberation Mono (same metrics, full
+    # Vietnamese) stands in for it here; pandoc's Consolas is missing on Linux and
+    # breaks the accents of the Vietnamese comments in the PDF.
+    for name in ('Source Code', 'Verbatim Char'):
+        try:
+            rpr = d.styles[name].element.get_or_add_rPr()
+        except KeyError:
+            continue
+        fonts = rpr.find(qn('w:rFonts'))
+        if fonts is None:
+            fonts = OxmlElement('w:rFonts')
+            rpr.insert(0, fonts)
+        for k in list(fonts.attrib):
+            del fonts.attrib[k]
+        for a in ('w:ascii', 'w:hAnsi', 'w:cs', 'w:eastAsia'):
+            fonts.set(qn(a), 'Courier New')
     # Front pages laid out like the school's forms (QT.ĐT.19.M07/M08).
     s = style(d, 'Thông tin')
     set_font(s)
@@ -168,8 +185,10 @@ def make_reference(path):
     # A figure caption ends the figure block: nothing ties it to the text that follows.
     style(d, 'hình').paragraph_format.keep_with_next = False
     # Entries of the table of contents and of the lists of figures and tables.
-    for name, left, bold in (('Mục lục 1', 0, True), ('Mục lục 2', 0.6, False), ('Mục lục 3', 1.2, False),
-                             ('Danh mục', 0, False)):
+    # Word's own TOC styles ("toc 1"…), so pressing F9 in Word rebuilds the table with
+    # this look; the lists of figures and tables use level 9 of the same field.
+    for name, left, bold in (('toc 1', 0, True), ('toc 2', 0.6, False), ('toc 3', 1.2, False),
+                             ('toc 9', 0, False)):
         s = style(d, name)
         set_font(s, 13, bold=bold, italic=False)
         para(s, L, before=0, after=3, line=1.3, indent=Cm(0))
@@ -322,7 +341,7 @@ def fill_list(doc, p, code, items, pages):
         q = OxmlElement('w:p')
         anchor.addprevious(q)
         para_ = docx.text.paragraph.Paragraph(q, p._parent)
-        para_.style = doc.styles['Danh mục' if level == 0 else f'Mục lục {level}']
+        para_.style = style(doc, 'toc 9' if level == 0 else f'toc {level}')
         if i == 0:
             q.append(run('w:fldChar', **{'w:fldCharType': 'begin'}))
             q.append(run('w:instrText'))
@@ -505,8 +524,8 @@ def tighten(doc):
         return
     for p in doc.paragraphs:
         t = norm(p.text)
-        if p._p in COVER or not t or t[0] in '/#' or t.isupper():
-            continue  # cover, code, all-caps titles
+        if p._p in COVER or not t or t[0] in '/#' or t.isupper() or p.style.name.startswith('toc '):
+            continue  # cover, code, all-caps titles, entries of the contents and lists
         k = next((v for key, v in TIGHT.items() if t.startswith(key) or t.lstrip('•–- ').startswith(key.lstrip('•–- '))), None)
         if k is None:
             continue
@@ -587,7 +606,7 @@ def pull_text(doc):
             heads = 0
             while cur is not None and cur.tag == qn('w:p'):
                 sid = sid_of(cur)
-                if 'Kết luận chương' in text_of(cur) or cur.findall('.//' + qn('w:drawing')) or sid not in ('FirstParagraph', 'BodyText', 'Compact'):
+                if re.match(r'Chương \d đã ', text_of(cur)) or cur.findall('.//' + qn('w:drawing')) or sid not in ('FirstParagraph', 'BodyText', 'Compact'):
                     cur = None
                     break
                 run.append(cur)
@@ -612,8 +631,8 @@ def finish(doc, pages=None):
     body = doc.element.body
     pull_text(doc)
     # Placeholders written in the Markdown as [[TOC]], [[HINH]], [[BANG]], [[NGAT]].
-    codes = {'[[TOC]]': ' TOC \\o "1-3" \\h \\z ', '[[HINH]]': ' TOC \\h \\z \\t "hình,1" ',
-             '[[BANG]]': ' TOC \\h \\z \\t "bảng,1" '}
+    codes = {'[[TOC]]': ' TOC \\o "1-3" \\h \\z ', '[[HINH]]': ' TOC \\h \\z \\t "hình,9" ',
+             '[[BANG]]': ' TOC \\h \\z \\t "bảng,9" '}
     lists = entries(doc)
     cover(doc)
     for p in list(doc.paragraphs):

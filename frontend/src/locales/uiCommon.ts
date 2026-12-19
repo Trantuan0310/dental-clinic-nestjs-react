@@ -134,6 +134,12 @@ export const vi = {
   dialog: { cancel: 'Hủy', confirm: 'Xác nhận' },
   exporting: 'Đang xuất…',
   yes: 'Có', no: 'Không',
+  appError: {
+    title: 'Trang chưa tải được',
+    staleVersion: 'Hệ thống vừa được cập nhật. Tải lại trang để dùng phiên bản mới.',
+    generic: 'Đã có lỗi khi mở trang này. Hãy tải lại trang; nếu vẫn lỗi, báo cho quản trị viên.',
+    reload: 'Tải lại trang',
+  },
   formErrors: {
     required: "Vui lòng nhập trường này.",
     notNumber: "Vui lòng nhập một số.",

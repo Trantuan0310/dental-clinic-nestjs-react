@@ -3,16 +3,16 @@
 left to right direction
 actor "Bệnh nhân" as BN
 actor "Nhà cung cấp SMS / Email" as MS
-usecase "Xem thông tin phòng khám,\nbảng giá" as a
-usecase "Đặt lịch trực tuyến" as b
-usecase "Chọn dịch vụ, bác sĩ,\ngiờ trống" as b2
-usecase "Xem hồ sơ và đánh giá\ncủa bác sĩ" as b3
-usecase "Tra cứu trạng thái\nyêu cầu đặt lịch" as c
-usecase "Xác nhận, dời, hủy lịch\nqua liên kết" as d
-usecase "Khai thông tin sức khỏe\ntrước khi đến" as e
-usecase "Yêu cầu link\ntra cứu lịch sử" as f
-usecase "Xem lịch sử khám,\nkế hoạch, hóa đơn" as g
-usecase "Đánh giá bác sĩ\nsau lượt khám" as h
+usecase "LH-04\nXem thông tin phòng khám,\nbảng giá" as a
+usecase "LH-04\nĐặt lịch trực tuyến" as b
+usecase "LH-04\nChọn dịch vụ, bác sĩ,\ngiờ trống" as b2
+usecase "LH-04, LH-09\nXem hồ sơ và đánh giá\ncủa bác sĩ" as b3
+usecase "LH-04\nTra cứu trạng thái\nyêu cầu đặt lịch" as c
+usecase "LH-05\nXác nhận, dời, hủy lịch\nqua liên kết" as d
+usecase "LH-05\nKhai thông tin sức khỏe\ntrước khi đến" as e
+usecase "BN-05\nYêu cầu link\ntra cứu lịch sử" as f
+usecase "BN-05\nXem lịch sử khám,\nkế hoạch, hóa đơn" as g
+usecase "LH-09\nĐánh giá bác sĩ\nsau lượt khám" as h
 BN -- a
 BN -- b
 BN -- c

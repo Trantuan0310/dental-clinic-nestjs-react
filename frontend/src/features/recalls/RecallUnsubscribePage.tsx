@@ -40,7 +40,7 @@ export default function RecallUnsubscribePage() {
         {state === 'done' ? (
           <div className="space-y-3 text-center">
             <CheckCircle2 className="mx-auto h-10 w-10 text-green-600" />
-            <p className="font-medium">{t('uiRecalls.unsubscribed')}</p>
+            <h1 className="text-base font-medium">{t('uiRecalls.unsubscribed')}</h1>
             <p className="text-sm text-gray-600">
               {t('uiRecalls.unsubscribedHint', { clinic: clinic.name })}
               {clinic.phone ? ` ${clinic.phone}` : ''}
@@ -52,7 +52,7 @@ export default function RecallUnsubscribePage() {
         ) : (
           <div className="space-y-4 text-center">
             <MailX className="mx-auto h-10 w-10 text-gray-400" />
-            <p className="font-medium">{t('uiRecalls.unsubscribeTitle')}</p>
+            <h1 className="text-base font-medium">{t('uiRecalls.unsubscribeTitle')}</h1>
             <p className="text-sm text-gray-600">{t('uiRecalls.unsubscribeHint', { clinic: clinic.name })}</p>
             {!token && <Alert type="danger">{t('uiRecalls.unsubscribeNoToken')}</Alert>}
             {error && <Alert type="danger">{error}</Alert>}

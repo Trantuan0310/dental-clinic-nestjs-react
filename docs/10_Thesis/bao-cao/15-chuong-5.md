@@ -93,8 +93,6 @@ Bảng 5.5. Ca kiểm thử nhóm xác thực, phân quyền và bảo mật
 | KT-BM-09 | Mở đường dẫn tra cứu lịch sử đã hết hạn hoặc bị thu hồi | Từ chối giống hệt đường dẫn sai, không lộ dữ liệu | Đơn vị | Đạt |
 | KT-BM-10 | Xin đường dẫn tra cứu bằng số điện thoại không có trong hệ thống | Phản hồi giống hệt trường hợp có, để không dò được số điện thoại | Đơn vị | Đạt |
 | KT-BM-11 | Lễ tân gửi đường dẫn tra cứu, bệnh nhân mở trên trình duyệt khác | Bệnh nhân xem được lịch sử của chính mình | E2E | Đạt |
-| KT-BM-12 | Đặt mật khẩu 7 ký tự, 129 ký tự; đăng nhập bằng mật khẩu 3 ký tự | Đặt mật khẩu: cùng một thông báo ở mọi màn; đăng nhập: chỉ báo sai email hoặc mật khẩu | Đơn vị | Đạt |
-| KT-BM-13 | Quản trị buộc một tài khoản đăng xuất khỏi mọi thiết bị khi mã truy cập của tài khoản đó còn hạn | Mã truy cập và cookie làm mới cũ bị từ chối ngay (401); đăng nhập lại bình thường | E2E | Đạt |
 
 ### 5.2.2. Kiểm thử đầu cuối các luồng chính
 
@@ -130,15 +128,7 @@ Bảng 5.6. Thống kê ca kiểm thử và tỉ lệ đạt theo nhóm chức n
 | Hạ tầng, giao diện chung | – | 79 | 3 | 32 | 114 / 114 | 100% |
 | **Tổng** | **35** | **1.814** | **113** | **123** | **2.050 / 2.050** | **100%** |
 
-Cả 2.050 ca đều đạt; mọi nhóm yêu cầu chức năng đều được kiểm thử ở ít nhất hai tầng. Hình 5.1 cho thấy cách phân bố số ca: ở tầng đơn vị, nhóm lịch hẹn và tiếp nhận chiếm khoảng một phần ba vì có nhiều quy tắc nhất (giờ làm việc, trùng lịch, hàng chờ, đặt lịch trực tuyến); ở tầng API, số ca dồn vào các nhóm có rủi ro đồng thời và phân quyền (nhân sự, quản trị, lịch hẹn, khám); ở tầng đầu cuối, nhóm giao diện chung nhiều ca nhất vì gồm các luồng đi xuyên nhiều màn hình.
-
-::: {custom-style="Ảnh"}
-![](hinh/5-1-ca-kiem-thu-theo-nhom.png){width=15cm}
-:::
-
-::: {custom-style="hình"}
-Hình 5.1. Số ca kiểm thử theo nhóm chức năng ở ba tầng
-:::
+Cả 2.050 ca đều đạt; mọi nhóm yêu cầu chức năng đều được kiểm thử ở ít nhất hai tầng. Về phân bố số ca: ở tầng đơn vị, nhóm lịch hẹn và tiếp nhận chiếm khoảng một phần ba vì có nhiều quy tắc nhất (giờ làm việc, trùng lịch, hàng chờ, đặt lịch trực tuyến); ở tầng API, số ca dồn vào các nhóm có rủi ro đồng thời và phân quyền (nhân sự, quản trị, lịch hẹn, khám); ở tầng đầu cuối, nhóm giao diện chung nhiều ca nhất vì gồm các luồng đi xuyên nhiều màn hình.
 
 Nhóm trợ lý AI không có kiểm thử API trên PostgreSQL vì phần xử lý chính gọi dịch vụ AI bên ngoài; các ca đơn vị giả lập dịch vụ này, kể cả khi dịch vụ lỗi, còn các ca đầu cuối kiểm tra luồng trên giao diện. Nhóm báo cáo có một ca API (gộp doanh thu theo ngày Việt Nam) vì các phép tính chỉ số đã được kiểm thử đơn vị dạng bảng quyết định.
 
@@ -165,15 +155,7 @@ Bảng 5.7. Số ca kiểm thử đơn vị và độ bao phủ mã theo module
 | Các module còn lại | Danh mục, kho, kế hoạch, chi phí, đồng ý, nhắc tái khám, thông báo, tin nhắn, kiểm toán, ảnh… | 325 | 63,8 | 62,8 |
 | **Tổng** | | **1.788** | **76,6** | **70,0** |
 
-Hình 5.2 so sánh độ bao phủ theo dòng và theo nhánh của từng module. Các module có nhiều quy tắc tính toán như trợ lý AI, thanh toán, báo cáo, đặt lịch và lịch hẹn đạt trên 80% số dòng; độ bao phủ nhánh luôn thấp hơn độ bao phủ dòng vì nhiều nhánh xử lý lỗi hiếm gặp chưa có ca kiểm thử riêng.
-
-::: {custom-style="Ảnh"}
-![](hinh/5-2-do-bao-phu-theo-module.png){width=14cm}
-:::
-
-::: {custom-style="hình"}
-Hình 5.2. Độ bao phủ mã của kiểm thử đơn vị theo module
-:::
+Theo Bảng 5.7, các module có nhiều quy tắc tính toán như trợ lý AI, thanh toán, báo cáo, đặt lịch và lịch hẹn đạt trên 80% số dòng; độ bao phủ nhánh luôn thấp hơn độ bao phủ dòng vì nhiều nhánh xử lý lỗi hiếm gặp chưa có ca kiểm thử riêng.
 
 Một số module có độ bao phủ thấp hơn, như chi phí vận hành (36,7% số dòng) và các guard dùng chung trong `common/` (29,3%); phần lớn đường đi của các guard này được kiểm tra gián tiếp qua kiểm thử API trên PostgreSQL thật (Bảng 5.5), nhưng đây vẫn là điểm cần bổ sung kiểm thử đơn vị.
 
@@ -211,19 +193,13 @@ Gói mã giảm nhờ tách bản tiếng Anh thành gói riêng và tải lư�
 
 ### 5.3.2. Bảo mật
 
-Các biện pháp bảo mật được đối chiếu với danh sách rủi ro OWASP Top 10 [@owasp] ở Bảng 3.7 và được kiểm thử tự động ở Bảng 5.5. Ngoài ra:
-
-- **Mật khẩu** được băm bằng Argon2; mã làm mới được lưu dạng băm, xoay vòng mỗi lần dùng, phát hiện dùng lại.
-- **Khóa bí mật** không có trong mã nguồn; tệp cấu hình mẫu chỉ chứa tên biến.
-- **Dữ liệu gửi cho AI** được kiểm thử đơn vị để bảo đảm không chứa họ tên, số điện thoại, email của bệnh nhân; các công cụ của trợ lý AI chỉ trả về dữ liệu trong phạm vi quyền của người hỏi.
-- **Nhật ký kiểm toán** ghi lại các thao tác đọc hồ sơ lâm sàng và mọi thao tác ghi quan trọng.
-- **Dữ liệu đầu vào sai**: toàn bộ 343 điểm cuối API được gọi tự động với tham số và nội dung sai (mã định danh ngẫu nhiên, ngày không tồn tại, số âm, chuỗi chứa dấu nháy, nội dung rỗng hoặc sai kiểu); không điểm cuối nào trả lỗi 500, mọi trường hợp đều bị từ chối bằng lỗi 400, 404 hoặc 409 kèm thông báo tiếng Việt. Trang đặt lịch công khai từ chối đúng ngày sinh ở tương lai, số điện thoại có chữ, giờ đã qua và giờ không nằm trong danh sách giờ trống.
+Các biện pháp bảo mật được đối chiếu với danh sách rủi ro OWASP Top 10 [@owasp] ở Bảng 3.8 và được kiểm thử tự động ở Bảng 5.5. Mật khẩu được băm bằng Argon2; mã làm mới cũng chỉ lưu giá trị băm, được thay mới sau mỗi lần dùng và bị phát hiện nếu dùng lại. Khóa bí mật không nằm trong mã nguồn, tệp cấu hình mẫu chỉ có tên biến. Dữ liệu gửi cho AI có kiểm thử đơn vị riêng để bảo đảm không chứa họ tên, số điện thoại, email của bệnh nhân, và các công cụ của trợ lý chỉ trả về dữ liệu trong phạm vi quyền của người hỏi. Thao tác đọc hồ sơ lâm sàng và các thao tác ghi quan trọng đều được ghi vào nhật ký kiểm toán. Khi gửi thử dữ liệu sai tới toàn bộ 343 API, mọi trường hợp đều bị từ chối kèm thông báo rõ ràng, không gây lỗi máy chủ.
 
 ### 5.3.3. Khả năng sử dụng
 
 Các nguyên tắc khả dụng của Nielsen [@nielsen] được áp dụng: trạng thái hệ thống luôn hiển thị (huy hiệu trạng thái, thông báo sau mỗi thao tác), ngăn lỗi trước khi xảy ra (xác nhận trước khi đóng phiên khám, cảnh báo dị ứng), cho phép hoàn tác (sơ đồ răng). Toàn bộ chữ giao diện có hai ngôn ngữ, và có chế độ sáng, tối.
 
-Giao diện được kiểm tra tự động bằng Playwright trên 57 trang với ba vai trò (quản trị, lễ tân, bác sĩ) và các trang công khai, ở cỡ máy tính (1440 px) và điện thoại (390 px), chế độ sáng và tối, tiếng Việt và tiếng Anh, kể cả bên trong khoảng 60 hộp thoại. Các tiêu chí kiểm tra gồm: độ tương phản chữ so với nền đạt chuẩn WCAG 2.1 mức AA [@wcag] (tối thiểu 4,5:1 với chữ thường), vùng chạm trên điện thoại tối thiểu 24 × 24 px, không có chữ bị cắt, không cuộn ngang, không có ảnh hỏng, mọi ô nhập có nhãn. Tất cả các trang đều đạt các tiêu chí trên.
+Giao diện được kiểm tra tự động trên 57 trang, ở cỡ máy tính và điện thoại: độ tương phản chữ đạt chuẩn WCAG 2.1 mức AA [@wcag], không có chữ bị cắt hay cuộn ngang, mọi ô nhập có nhãn.
 
 Về phạm vi, kiểm thử tự động chạy trên trình duyệt Chromium; máy tính bảng dùng chung bố cục co giãn nhưng chưa được kiểm tra độc lập, các trình duyệt Firefox và Safari cũng chưa nằm trong bộ kiểm thử.
 
@@ -231,30 +207,16 @@ Hệ thống đã được trình diễn trên bộ dữ liệu mẫu với kị
 
 ## 5.4. Những điểm nổi bật của hệ thống
 
-Phần này tổng hợp những điểm làm GenSmile khác với một phần mềm quản lý thông thường. Mỗi điểm đều gắn với một vấn đề cụ thể của phòng khám và có minh chứng kiểm chứng được trong báo cáo (Bảng 5.10).
+Những điểm làm GenSmile khác với một phần mềm quản lý thông thường đều gắn với một vấn đề cụ thể của phòng khám và có minh chứng trong báo cáo. Bác sĩ bấm vào một răng trên sơ đồ là thấy tình trạng và các lần điều trị trước của răng đó (Hình 4.6, Bảng 5.9). Lịch hẹn được chống đặt trùng bằng khóa tư vấn của PostgreSQL ngay trong giao dịch (Mục 4.2.2, ca KT-LH-01). Mã VietQR mang sẵn mã hóa đơn, nên khi ngân hàng báo tiền về thì hóa đơn tự cập nhật, còn khoản không khớp được đưa vào danh sách cần xử lý (Hình 4.8, 4.9, ca KT-TT-07).
 
-::: {custom-style="bảng"}
-Bảng 5.10. Các điểm nổi bật của hệ thống và minh chứng
-:::
-
-| Điểm nổi bật | Cách hệ thống giải quyết | Minh chứng |
-|---|---|---|
-| Lịch sử điều trị theo từng răng | Bấm vào răng trên sơ đồ hai cung răng là thấy tình trạng và mọi lần điều trị trước của răng đó, trong một yêu cầu | Hình 4.6, Bảng 5.9 |
-| Không bao giờ đặt trùng lịch | Khóa tư vấn của PostgreSQL theo bác sĩ và bệnh nhân, kiểm tra trùng ngay trong giao dịch | Mục 4.3.1, ca KT-LH-01 |
-| Chuyển khoản tự ghi vào hóa đơn | Mã VietQR mang sẵn mã hóa đơn; ngân hàng báo về thì hóa đơn tự cập nhật trong vài giây; khoản không khớp được đưa vào danh sách cần xử lý | Hình 4.8, 4.9, ca KT-TT-07 |
-| Một lần đóng phiên khám, nhiều việc tự chạy | Đóng phiên khám trừ vật tư trong cùng giao dịch, rồi tự tạo hóa đơn nháp, ghi ca tính lương và cập nhật tóm tắt hồ sơ | Mục 4.3.2, ca KT-KB-02, KT-KB-05 |
-| Bệnh nhân tự phục vụ, không cần tài khoản | Đặt lịch trực tuyến; đường dẫn bảo mật có thời hạn để xác nhận, dời lịch và xem lịch sử khám trên điện thoại | Hình 4.2, 4.10 |
-| Dữ liệu sức khỏe được bảo vệ nhiều lớp | Phân quyền theo vai trò với 133 mã quyền, bác sĩ chỉ thấy bệnh nhân của mình, nhật ký kiểm toán cả thao tác đọc | Bảng 2.9, Bảng 5.5, Mục 3.4 |
-| AI hữu ích nhưng có kiểm soát | AI chỉ đọc qua công cụ trong phạm vi quyền, không nhận tên hay số điện thoại bệnh nhân, mọi thay đổi phải được người dùng bấm xác nhận, vẫn chạy ở chế độ dự phòng khi dịch vụ AI lỗi | Mục 3.3.11, Hình 4.12 |
-| Chỉ số vận hành cho chủ phòng khám | Sáu chỉ số vận hành so với mục tiêu, công suất ghế theo giờ, hành trình bệnh nhân, tuổi công nợ | Hình 4.11 |
-| Chất lượng được kiểm chứng liên tục | Khoảng 2.000 kiểm thử tự động ở ba tầng, chạy trong 10 bước trước mỗi lần cập nhật | Bảng 4.3, Bảng 5.1 |
+Bệnh nhân tự đặt lịch và xem lịch sử khám qua đường dẫn bảo mật có thời hạn, không cần tài khoản (Hình 4.2, 4.10). Dữ liệu sức khỏe được bảo vệ bằng phân quyền theo vai trò với 133 mã quyền, giới hạn theo dòng dữ liệu và nhật ký kiểm toán (Bảng 2.9, Bảng 5.5, Mục 3.5). Trợ lý AI chỉ đọc dữ liệu qua công cụ trong phạm vi quyền, không nhận tên hay số điện thoại bệnh nhân, và mọi thay đổi phải được người dùng xác nhận (Mục 3.2.11). Chủ phòng khám có sáu chỉ số vận hành so với mục tiêu (Hình 4.11), và chất lượng được kiểm chứng bằng khoảng 2.000 kiểm thử tự động chạy trước mỗi lần cập nhật (Bảng 5.1).
 
 ## 5.5. Đối chiếu kết quả với mục tiêu đề tài
 
-Bảng 5.11 đối chiếu từng mục tiêu trong phiếu giao đề tài với kết quả đạt được và minh chứng tương ứng trong báo cáo.
+Bảng 5.10 đối chiếu từng mục tiêu trong phiếu giao đề tài với kết quả đạt được và minh chứng tương ứng trong báo cáo.
 
 ::: {custom-style="bảng"}
-Bảng 5.11. Đối chiếu kết quả với mục tiêu trong phiếu giao đề tài
+Bảng 5.10. Đối chiếu kết quả với mục tiêu trong phiếu giao đề tài
 :::
 
 | Mục tiêu | Kết quả đạt được | Minh chứng | Mức độ |
@@ -263,7 +225,7 @@ Bảng 5.11. Đối chiếu kết quả với mục tiêu trong phiếu giao đ�
 | Số hóa đặt lịch và tiếp nhận, giảm sai sót | Đặt lịch trực tuyến bốn bước kèm giá dịch vụ, hồ sơ và đánh giá bác sĩ; chống trùng lịch ở mức cơ sở dữ liệu; hàng chờ và điều phối theo bác sĩ | Hình 4.2–4.4, KT-LH-01 | Đạt |
 | Bác sĩ theo dõi lịch sử, kế hoạch điều trị, sơ đồ răng tập trung | Sơ đồ răng gắn với điều trị, lịch sử theo từng răng, kế hoạch điều trị có tiến độ | Hình 4.6, 4.7 | Đạt |
 | Báo cáo, thống kê: doanh thu, lượt khám, hiệu suất bác sĩ, tồn kho | Bảng điều khiển, sáu chỉ số vận hành có mục tiêu, báo cáo doanh thu theo bác sĩ và dịch vụ, cảnh báo tồn kho | Hình 4.11 | Đạt |
-| Nhắc lịch tự động qua email, SMS | Nhắc lịch qua email (SMTP) và SMS, thử lại tối đa 3 lần; SMS đã cài đặt nhưng chưa thử với nhà cung cấp thật | Mục 3.3.6 | Đạt một phần |
+| Nhắc lịch tự động qua email, SMS | Nhắc lịch qua email (SMTP) và SMS, thử lại tối đa 3 lần; SMS đã cài đặt nhưng chưa thử với nhà cung cấp thật | Mục 3.2.6 | Đạt một phần |
 | Bệnh nhân tra cứu lịch sử khám dễ dàng | Đường dẫn bảo mật, có thời hạn, không cần tài khoản | Hình 4.10 | Đạt |
 | Hồ sơ X-quang | Chưa thực hiện | – | Chưa đạt |
 
@@ -279,8 +241,6 @@ Bảng 5.11. Đối chiếu kết quả với mục tiêu trong phiếu giao đ�
 - **Phụ thuộc dịch vụ AI bên ngoài:** chất lượng trả lời của trợ lý phụ thuộc mô hình được cấu hình; khi dịch vụ AI lỗi, hệ thống chuyển sang chế độ dự phòng có khả năng hạn chế hơn.
 - **Một phòng khám, không có ứng dụng di động riêng:** chưa hỗ trợ nhiều chi nhánh; bệnh nhân dùng trình duyệt trên điện thoại.
 
-## 5.7. Kết luận chương
-
-Hệ thống được kiểm thử ở ba tầng với khoảng 2.000 ca tự động, chạy lại trước mỗi lần cập nhật. Các tình huống khó nhất của phần mềm quản lý (yêu cầu đồng thời, thanh toán trùng, phân quyền theo dòng dữ liệu, múi giờ) đều được kiểm thử trên PostgreSQL thật và đạt. Thời gian phản hồi các API thường dùng dưới 20 ms.
+Chương 5 đã trình bày việc kiểm thử hệ thống ở ba tầng với khoảng 2.000 ca tự động, chạy lại trước mỗi lần cập nhật. Các tình huống khó nhất của phần mềm quản lý (yêu cầu đồng thời, thanh toán trùng, phân quyền theo dòng dữ liệu, múi giờ) đều được kiểm thử trên PostgreSQL thật và đạt. Thời gian phản hồi các API thường dùng dưới 20 ms.
 
 Hệ thống có các điểm nổi bật rõ ràng: lịch sử điều trị theo từng răng, chống đặt trùng lịch ở mức cơ sở dữ liệu, đối soát chuyển khoản tự động, bệnh nhân tự phục vụ không cần tài khoản và AI có kiểm soát. Đối chiếu với phiếu giao đề tài, hệ thống đạt các mục tiêu chính, trừ phần X-quang và việc chạy thật kênh SMS.

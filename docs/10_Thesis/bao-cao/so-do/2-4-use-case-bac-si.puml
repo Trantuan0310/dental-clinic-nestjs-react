@@ -2,20 +2,20 @@
 !include _kieu.iuml
 left to right direction
 actor "Bác sĩ" as BS
-usecase "Xem hàng chờ của mình,\ngọi bệnh nhân" as a
-usecase "Bắt đầu phiên khám" as b
-usecase "Ghi chú lâm sàng" as c
-usecase "Cập nhật sơ đồ răng" as d
-usecase "Xem lịch sử\nđiều trị theo răng" as e
-usecase "Thêm điều trị cho răng" as f
-usecase "Kê đơn thuốc" as g
-usecase "Kiểm tra dị ứng thuốc" as g2
-usecase "Lập kế hoạch điều trị,\nbáo giá" as h
-usecase "Đóng phiên khám" as i
-usecase "Trừ vật tư\ntheo điều trị" as i2
-usecase "Ghi bổ sung\nsau khi đóng" as j
-usecase "Đặt lịch tái khám" as k
-usecase "Xem ca làm,\nphiếu lương" as m
+usecase "LH-06\nXem hàng chờ của mình,\ngọi bệnh nhân" as a
+usecase "KB-01\nBắt đầu phiên khám" as b
+usecase "KB-02\nGhi chú lâm sàng" as c
+usecase "KB-03\nCập nhật sơ đồ răng" as d
+usecase "KB-04\nXem lịch sử\nđiều trị theo răng" as e
+usecase "KB-05\nThêm điều trị cho răng" as f
+usecase "KB-06\nKê đơn thuốc" as g
+usecase "KB-06\nKiểm tra dị ứng thuốc" as g2
+usecase "KB-08\nLập kế hoạch điều trị,\nbáo giá" as h
+usecase "KB-07\nĐóng phiên khám" as i
+usecase "KB-07\nTrừ vật tư\ntheo điều trị" as i2
+usecase "KB-07\nGhi bổ sung\nsau khi đóng" as j
+usecase "LH-01\nĐặt lịch tái khám" as k
+usecase "NS-02, NS-03\nXem ca làm,\nphiếu lương" as m
 g .> g2 : <<include>>
 i .> i2 : <<include>>
 a -- BS

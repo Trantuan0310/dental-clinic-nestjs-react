@@ -194,7 +194,7 @@ export const TOOLS: Tool[] = [
           ref: ctx.refs.refFor(c.id, c.fullName),
           gender: c.gender,
           birthYear: yearOf(c.dob),
-          lastVisit: c.lastVisitAt ? new Date(c.lastVisitAt).toISOString().slice(0, 10) : null,
+          lastVisit: c.lastVisitAt ? clinicDateOnly(new Date(c.lastVisitAt)) : null,
         })),
       };
     },
@@ -269,7 +269,7 @@ export const TOOLS: Tool[] = [
           ref: ctx.refs.refFor(inv.patientId, inv.patientName ?? ''),
           code: inv.code,
           outstanding: money(inv.outstandingAmount),
-          issuedAt: inv.issuedAt ? new Date(inv.issuedAt).toISOString().slice(0, 10) : null,
+          issuedAt: inv.issuedAt ? clinicDateOnly(new Date(inv.issuedAt)) : null,
         })),
       };
     },

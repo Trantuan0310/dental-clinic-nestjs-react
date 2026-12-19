@@ -1,6 +1,7 @@
 import { lazy, Suspense, useRef } from 'react';
 import { isAdminHost } from '@/config/sites';
 import { createBrowserRouter, createRoutesFromElements, RouterProvider, Outlet, Route, Navigate, useLocation } from 'react-router-dom';
+import { RouteError } from '@/components/RouteError';
 import { useAuthStore } from '@/stores/authStore';
 import { AppShell } from '@/layouts/AppShell';
 import { ProtectedRoute } from '@/features/auth/ProtectedRoute';
@@ -154,7 +155,7 @@ function SuspenseBoundary({ children }: { children: React.ReactNode }) {
 }
 
 const router = createBrowserRouter(createRoutesFromElements(
-  <Route element={<SessionBoot><Suspense fallback={<PageLoader />}><Outlet /></Suspense></SessionBoot>}>
+  <Route errorElement={<RouteError />} element={<SessionBoot><Suspense fallback={<PageLoader />}><Outlet /></Suspense></SessionBoot>}>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/auth/reset-password" element={<ResetPasswordPage />} />

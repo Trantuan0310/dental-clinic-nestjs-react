@@ -134,6 +134,12 @@ export const en = {
   dialog: { cancel: 'Cancel', confirm: 'Confirm' },
   exporting: 'Exporting…',
   yes: 'Yes', no: 'No',
+  appError: {
+    title: 'This page could not be loaded',
+    staleVersion: 'The system has just been updated. Reload the page to use the new version.',
+    generic: 'Something went wrong while opening this page. Reload it; if the error persists, tell an administrator.',
+    reload: 'Reload page',
+  },
   formErrors: {
     required: "Please fill in this field.",
     notNumber: "Please enter a number.",

@@ -110,11 +110,11 @@ Giảng viên hướng dẫn: TS. Mai Thúy Nga
 TÓM TẮT ĐỒ ÁN
 :::
 
-Đồ án xây dựng GenSmile, một ứng dụng web quản lý toàn bộ hoạt động của một phòng khám nha khoa nhiều bác sĩ: hồ sơ bệnh nhân, lịch hẹn và đặt lịch trực tuyến, tiếp nhận và hàng chờ, phiên khám với sơ đồ răng và lịch sử điều trị theo từng răng, kế hoạch điều trị và báo giá, hóa đơn và thanh toán (kể cả chuyển khoản VietQR được đối soát tự động), nhân sự, ca làm việc và tính lương, kho vật tư, nhắc lịch qua email và SMS, bảng điều khiển và báo cáo cho quản lý. Bệnh nhân có thể tự đặt lịch, xác nhận hoặc dời lịch và tra cứu lịch sử khám qua đường dẫn bảo mật mà không cần tài khoản. Điểm nổi bật của hệ thống là lịch sử điều trị theo từng răng, chống đặt trùng lịch ở mức cơ sở dữ liệu và đối soát chuyển khoản tự động.
+Đồ án xây dựng GenSmile, ứng dụng web quản lý hoạt động của một phòng khám nha khoa có nhiều bác sĩ. Hệ thống gồm các phân hệ: hồ sơ bệnh nhân; lịch hẹn, đặt lịch trực tuyến và tiếp nhận; khám và điều trị với sơ đồ răng FDI, kế hoạch điều trị và báo giá; hóa đơn và thanh toán, trong đó chuyển khoản VietQR được đối soát tự động; nhân sự, ca làm việc và bảng lương; kho vật tư; nhắc lịch qua email và SMS; báo cáo, thống kê cho quản lý. Bệnh nhân có thể tự đặt lịch, xác nhận, dời lịch và tra cứu lịch sử khám qua đường dẫn bảo mật mà không cần tài khoản.
 
-Hệ thống dùng kiến trúc ứng dụng một trang (React) gọi REST API (NestJS) trên cơ sở dữ liệu PostgreSQL, gồm 24 module nghiệp vụ, 343 điểm cuối API và 71 bảng dữ liệu. Phân quyền theo vai trò với 133 mã quyền, kết hợp giới hạn theo từng dòng dữ liệu (bác sĩ chỉ thấy bệnh nhân của mình) và nhật ký kiểm toán cho mọi thao tác nhạy cảm. Đồ án tích hợp mô hình ngôn ngữ lớn ở dạng có kiểm soát: AI chỉ soạn nháp và đề xuất, người dùng duyệt mới thực hiện, mô hình không nhìn thấy tên hay số điện thoại bệnh nhân.
+Hệ thống gồm giao diện một trang viết bằng React, máy chủ REST API viết bằng NestJS và cơ sở dữ liệu PostgreSQL, với 24 module nghiệp vụ, 343 API và 71 bảng dữ liệu. Dữ liệu được bảo vệ bằng phân quyền theo vai trò (133 mã quyền) kết hợp giới hạn theo dòng dữ liệu, ví dụ bác sĩ chỉ xem được bệnh nhân của mình, và nhật ký kiểm toán cho các thao tác nhạy cảm. Trợ lý AI dựa trên mô hình ngôn ngữ lớn chỉ hỗ trợ tra cứu, soạn nháp và đề xuất; thao tác chỉ được thực hiện khi người dùng xác nhận, và thông tin định danh bệnh nhân không được gửi cho mô hình.
 
-Chất lượng được bảo đảm bằng 1.814 kiểm thử đơn vị (bao phủ 76,6% số dòng mã service và controller), 113 kiểm thử API trên PostgreSQL thật và 123 kịch bản kiểm thử giao diện tự động, chạy trong 10 bước kiểm tra liên tục trước mỗi lần cập nhật. Hệ thống đã được triển khai bằng Docker trên máy chủ ảo và đáp ứng các mục tiêu trong phiếu giao đề tài, trừ phần lưu trữ phim X-quang được để lại làm hướng phát triển.
+Hệ thống được kiểm thử bằng 1.814 ca kiểm thử đơn vị, 113 ca kiểm thử API trên PostgreSQL và 123 kịch bản kiểm thử giao diện, chạy tự động trước mỗi lần cập nhật mã nguồn. Ứng dụng đã được triển khai bằng Docker trên máy chủ ảo, truy cập tại https://gensmile.online, và đáp ứng các mục tiêu của phiếu giao đề tài; lưu trữ phim X-quang được để lại làm hướng phát triển.
 
 **Từ khóa:** quản lý phòng khám nha khoa, sơ đồ răng FDI, đặt lịch trực tuyến, VietQR, phân quyền theo vai trò, mô hình ngôn ngữ lớn, NestJS, React, PostgreSQL.
 
@@ -210,6 +210,7 @@ DANH MỤC TỪ VIẾT TẮT
 | API | Application Programming Interface | Giao diện lập trình ứng dụng |
 | CI | Continuous Integration | Tích hợp liên tục |
 | CSS | Cascading Style Sheets | Ngôn ngữ định kiểu trang web |
+| CSV | Comma-Separated Values | Tệp dữ liệu dạng bảng, các cột ngăn bằng dấu phẩy |
 | DICOM | Digital Imaging and Communications in Medicine | Chuẩn lưu trữ, truyền ảnh y tế |
 | DTO | Data Transfer Object | Đối tượng truyền dữ liệu |
 | E2E | End-to-End | Kiểm thử đầu cuối |
@@ -225,8 +226,10 @@ DANH MỤC TỪ VIẾT TẮT
 | KPI | Key Performance Indicator | Chỉ số hiệu suất chính |
 | KT | – | Mã ca kiểm thử (Chương 5); mã yêu cầu chức năng (BN, LH, KB, TT…) giải thích ở Mục 2.3 |
 | LLM | Large Language Model | Mô hình ngôn ngữ lớn |
+| NSAID | Non-Steroidal Anti-Inflammatory Drug | Thuốc kháng viêm không steroid |
 | ORM | Object-Relational Mapping | Ánh xạ đối tượng – quan hệ |
 | OWASP | Open Worldwide Application Security Project | Dự án mở về bảo mật ứng dụng |
+| PDF | Portable Document Format | Định dạng tài liệu di động |
 | QR | Quick Response (code) | Mã vạch hai chiều |
 | RBAC | Role-Based Access Control | Kiểm soát truy cập theo vai trò |
 | REST | Representational State Transfer | Kiểu kiến trúc API dựa trên tài nguyên |

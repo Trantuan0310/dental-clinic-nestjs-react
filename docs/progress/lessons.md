@@ -117,3 +117,17 @@ Cập nhật lần cuối: 08/11/2026 (sau các PR #87 đến #95).
 - Báo cáo: KHÔNG thêm dòng "Nguồn: …" dưới hình/bảng — người dùng đã yêu cầu bỏ (dù dàn ý ghi có); không đổi bố cục báo cáo khi không được yêu cầu.
 - Thời điểm thu hồi phiên phải so theo mili-giây: `iat` của JWT chỉ có giây, mã cấp cùng giây trước lệnh thu hồi sẽ lọt — thêm claim ms.
 - Nâng cấp NestJS 11 (Express 5): đường dẫn có `(.*)` phải đổi sang `{*name}` — chỉ hiện thành cảnh báo LegacyRouteConverter lúc khởi động, test không bắt được; luôn đọc log khởi động sau khi nâng cấp.
+- Sơ đồ nhiều bảng cho khổ A4: vẽ từng nhóm bằng dot rồi ghép lưới bằng Pillow — để dot tự xếp cả 71 bảng ra dải ngang 17.000 px, chữ quá nhỏ khi in.
+- `npm run lint` của backend có `--fix`: chạy xong phải `git status` và hoàn tác file ngoài phạm vi (lần này nó định dạng lại 33 file src).
+- Script chạy trên dữ liệu thật: tra vai trò theo `roles.code` (clinic_admin, receptionist, dentist), không theo tên hiển thị — tên có thể bị đổi trên VPS.
+- Deploy đổi tên file giao diện: tab mở từ trước bị lỗi "Failed to fetch dynamically imported module" — đã có tự tải lại; trước buổi demo vẫn nên F5 mọi tab sau mỗi lần deploy.
+- Script demo không được tự đoán đối tượng khi có nhiều ứng viên (bệnh nhân, bác sĩ): dừng và in danh sách, bắt ghi rõ — đoán sai làm người dùng mất thời gian tìm.
+- Cổng xKiro ngừng `anthropic/claude-sonnet-4.5` và `claude-sonnet-4` từ 25/11/2026 (404 model_retired); sonnet 5.5 vẫn 403 (chỉ công cụ chính thức). Mô hình gọi được 30/11: `openai/gpt-6.1-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`. Khi AI rơi về bản mẫu: đọc log `AI … failed`, rồi liệt kê `/models` và gọi thử từng mô hình trong container.
+- Báo cáo ≤120 trang: trước khi cắt nội dung, tìm trang gần trống do vài dòng tràn (cuối mục lục, danh mục, phụ lục) — bớt vài dòng ở đó lấy lại cả trang; và bỏ hình trùng dữ liệu với bảng.
+- Bản docx: mục lục/danh mục phải dùng kiểu chuẩn của Word (toc 1…, toc 9) để người dùng bấm F9 không mất định dạng; khối mã đặt phông Courier New (Consolas không có trên Linux làm vỡ dấu tiếng Việt trong PDF) và giữ dòng ≤66 ký tự.
+- Bước co chữ/sửa theo đoạn mà nhận đoạn bằng chuỗi đầu dòng phải loại trừ mục lục, danh mục: dòng danh mục trùng chữ đầu với chú thích hình.
+- Tìm chi phí chung của mọi request: bật `log_min_duration_statement=0`, gọi từng API bằng curl và đếm dòng `execute|statement` trong log Postgres — thấy ngay xác thực chiếm 5/8 câu SQL, điều mà đọc từng service không lộ ra.
+- E2E cục bộ: global-setup đăng nhập nhiều vai trò, nên test đăng nhập mới ngay sau đó dính giới hạn 5 lần/phút ("Bạn thao tác quá nhanh") — không phải lỗi; CI qua nhờ retries. Chạy lại riêng file sau 1 phút.
+- Playwright của frontend (1.61.1) đòi chromium-1228, máy có 1243: tạo thư mục cho `PLAYWRIGHT_BROWSERS_PATH` chứa symlink tên 1228 trỏ sang bản 1243, và truyền `DATABASE_URL` vì global-setup chạy seed-demo-window — không cài lại trình duyệt.
+- Đổi thẻ sang h1: `index.css` đặt h1 = text-2xl font-semibold, phải ghi rõ cỡ chữ cũ (vd. text-base) để giao diện không đổi; so ảnh chụp trước/sau theo từng điểm ảnh để chắc.
+- Container có thể khởi động lại giữa chừng (Postgres tắt, tiến trình nền mất): push ngay sau mỗi commit sửa lỗi, đừng dồn đến cuối phiên.
