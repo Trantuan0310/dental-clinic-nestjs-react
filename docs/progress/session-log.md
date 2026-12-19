@@ -269,3 +269,4 @@
   - Dashboard gọi 22 API song song (~210 ms khi máy chủ đã chạy ấm): có thể gộp lại.
   - dashboardKpis tải lịch hẹn vào JS để tính: chuyển sang SQL khi dữ liệu lớn.
 - Chưa có PR, chưa deploy: các sửa lỗi nằm trên nhánh claude/trusting-gauss-8544yk.
+- 2026-12-19: PR #123 (nhánh này → main) đủ 10/10 check xanh, đã squash merge (`347b845`). Nhánh đã merge lại main (cây trùng main). Còn lại: người dùng chạy lệnh deploy trên VPS.
