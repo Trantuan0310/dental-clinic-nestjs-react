@@ -803,7 +803,9 @@ async function seedWorkingSchedules(
           endTime: utcDate(2026, 0, 1, 17, 0), // 17:00
           slotDurationMin: 30,
           validFrom: utcDate(2026, 3, 1), // 2026-04-01
-          validTo: utcDate(2026, 11, 31), // 2026-12-31
+          // Open-ended: a fixed 2026-12-31 end left no dentist working once
+          // tests booking "ten days out" (booking-clinic-time) reached 2027.
+          validTo: null,
           isPaidShift: true,
           shiftType: 'FULL_DAY',
           createdBy: admin.id,

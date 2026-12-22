@@ -62,7 +62,7 @@ Lệnh này tạo lịch hẹn vài phút nữa cho bệnh nhân **Dương Văn 
 
 ## A2. Tiếp nhận anh Sơn (cửa sổ Lễ tân)
 
-1. Menu **Lịch hẹn** → ô tìm kiếm gõ `0909869678` → bấm lịch **hôm nay** của Dương Văn Sơn.
+1. Menu **Lịch hẹn** → **Xem dạng bảng** → ô tìm kiếm gõ `0909869678` → bấm lịch **hôm nay** của Dương Văn Sơn.
 2. Bấm **Check-in**. Nếu nút hiện "Có thể check-in sớm từ …": chọn lý do **Bệnh nhân đến sớm** → **Check-in sớm**.
 3. Kết quả: lịch hẹn ở trạng thái **Đã check-in**.
 
@@ -184,7 +184,7 @@ Làm tiếp A3 từ bước 3 (xem răng 37). Lúc kê đơn nói thêm: "cảnh
 
 ## B3. [AI] Soạn tin nhắc lịch (cửa sổ Lễ tân, sau A5)
 
-1. Menu **Lịch hẹn** → tìm `0909869678` → mở lịch **tuần sau** vừa tạo.
+1. Menu **Lịch hẹn** → **Xem dạng bảng** → tìm `0909869678` → mở lịch **tuần sau** vừa tạo.
 2. Bấm **AI soạn tin** → loại **Nhắc lịch hẹn** → ô "Muốn nhắn thêm" (tùy chọn): `nhắc anh mang theo đơn thuốc cũ` → **Soạn tin**.
 3. Kết quả: tin nhắn tiếng Việt có giờ hẹn và tên phòng khám → **Sao chép**.
 4. **Nói:** "Lễ tân thường mất thời gian soạn tin nhắc lịch, mời tái khám, trả lời khách. AI soạn sẵn theo đúng lịch hẹn; hệ thống không tự gửi, lễ tân đọc lại rồi gửi qua Zalo hoặc SMS."
