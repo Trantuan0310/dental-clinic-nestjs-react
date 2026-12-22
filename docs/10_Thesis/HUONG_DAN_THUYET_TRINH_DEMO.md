@@ -113,6 +113,7 @@ Quy ước:
 **Trên slide:** tên đề tài, `gensmile.online`, sinh viên, giảng viên hướng dẫn, nút **Bắt đầu trình bày**.
 
 **Nói:**
+
 > "Em kính chào thầy cô. Em là Trần Tuấn Anh, mã sinh viên 22010130, lớp K16. Em xin trình bày đồ án *Phát triển phần mềm quản lý phòng khám nha khoa*, dưới sự hướng dẫn của TS. Mai Thúy Nga. Sản phẩm là ứng dụng web GenSmile, đang chạy thật tại gensmile.online. Phần trình bày gồm khoảng 8 phút thuyết trình và 6 phút demo trực tiếp."
 
 **Chuyển:** bấm **Bắt đầu trình bày**.
@@ -122,7 +123,9 @@ Quy ước:
 **Trên slide:** năm lý do, dòng chốt "Đề tài: số hóa phòng khám, từ đặt lịch đến thanh toán và tái khám".
 
 **Nói:**
+
 > "Em chọn đề tài vì năm lý do trên slide.
+>
 > - Một, bệnh nhân nha khoa quay lại nhiều lần; mỗi liệu trình kéo dài nhiều buổi và gắn với từng chiếc răng.
 > - Hai, phòng khám nhỏ vẫn dùng sổ, bảng tính và tin nhắn, nên lịch dễ chồng chéo, khách quên hẹn, khó tra lịch sử từng răng.
 > - Ba, chủ phòng khám không có số liệu như tỷ lệ bỏ hẹn hay doanh thu thực thu.
@@ -136,7 +139,9 @@ Quy ước:
 **Trên slide:** năm mục tiêu đánh số 01–05, dòng "Bổ sung" và dòng "Ngoài phạm vi".
 
 **Nói:**
+
 > "Đề tài có năm mục tiêu theo phiếu giao:
+>
 > 1. quản lý hồ sơ, lịch hẹn, điều trị, kho và thanh toán;
 > 2. số hóa đặt lịch và tiếp nhận;
 > 3. bác sĩ theo dõi điều trị trên sơ đồ răng;
@@ -150,7 +155,9 @@ Quy ước:
 **Trên slide:** ba cột: Sổ sách, bảng tính; Open Dental, Dentrix; SimplyDent. Mỗi cột có điểm mạnh và các điểm tồn tại.
 
 **Nói:**
+
 > "Chương 1 khảo sát ba nhóm giải pháp đang dùng.
+>
 > - Sổ sách quen thuộc, không tốn tiền, nhưng không nhắc lịch, không chống trùng giờ, hồ sơ rời rạc.
 > - Open Dental và Dentrix đầy đủ, có sơ đồ răng, nhưng theo quy trình và bảo hiểm Bắc Mỹ, cài trên máy bàn, chi phí cao, không có QR của Việt Nam.
 > - SimplyDent trong nước có tiếng Việt, chạy trên mây, nhiều chi nhánh; nhưng đặt lịch trực tuyến là gói mua thêm, và chưa công bố đối soát chuyển khoản theo hóa đơn hay giới hạn dữ liệu theo bác sĩ."
@@ -162,7 +169,9 @@ Quy ước:
 **Trên slide:** bảng so sánh, cột GenSmile ở cuối.
 
 **Nói:**
+
 > "Bảng này rút từ Bảng 1.1 của báo cáo. Các dòng GenSmile khác biệt rõ nhất:
+>
 > - VietQR tự đối soát;
 > - dữ liệu giới hạn theo từng bác sĩ;
 > - bệnh nhân tự tra cứu qua đường dẫn riêng;
@@ -175,6 +184,7 @@ Quy ước:
 **Trên slide:** sáu bước của vòng nghiệp vụ, mỗi bước ghi người thực hiện.
 
 **Nói:**
+
 > "Chương 2 phân tích yêu cầu từ khảo sát tại Nha khoa An Việt. Hệ thống có bốn tác nhân là bệnh nhân, lễ tân, bác sĩ, quản lý, và ba hệ thống ngoài là ngân hàng, dịch vụ nhắn tin và AI; tổng cộng 35 yêu cầu chức năng, chia 9 nhóm.
 >
 > Tất cả xoay quanh một vòng sáu bước: đặt lịch, tiếp nhận, khám, thanh toán, tái khám và báo cáo. Phần demo lát nữa đi đúng vòng này."
@@ -184,7 +194,9 @@ Quy ước:
 **Trên slide:** bốn khối: Giao diện React, Máy chủ NestJS, PostgreSQL 16 và Prisma, Dịch vụ ngoài.
 
 **Nói:**
+
 > "Chương 3 là thiết kế. Hệ thống có ba lớp:
+>
 > - giao diện React dùng tốt trên điện thoại, hai ngôn ngữ Việt – Anh;
 > - máy chủ NestJS gồm 24 module với 343 API, mỗi API đều kiểm tra quyền;
 > - cơ sở dữ liệu PostgreSQL qua Prisma.
@@ -196,7 +208,9 @@ Quy ước:
 **Trên slide:** biểu đồ số bảng theo 9 nhóm, dòng quyết định thiết kế ở dưới.
 
 **Nói:**
+
 > "Cơ sở dữ liệu có 71 bảng, chia 9 nhóm nghiệp vụ như biểu đồ; lớn nhất là nhóm khám và điều trị, 14 bảng. Bốn quyết định thiết kế chính:
+>
 > - khóa chính UUID phiên bản 7;
 > - tiền dùng kiểu decimal để không sai số;
 > - thời gian lưu kèm múi giờ;
@@ -209,6 +223,7 @@ Quy ước:
 **Trên slide:** ba thẻ 01–03, mỗi thẻ có các bước và dòng kết quả ở cuối.
 
 **Nói:**
+
 > "Có ba thuật toán cốt lõi.
 >
 > Thứ nhất, tính khung giờ trống. Hệ thống dựng cửa sổ làm việc của bác sĩ từ lịch tuần, ca thêm và ngoại lệ, trừ nghỉ phép và ngày đóng cửa, rồi duyệt lưới 15 phút và bỏ những giờ chạm lịch hẹn, kể cả thời gian đệm.
@@ -222,12 +237,15 @@ Quy ước:
 **Trên slide:** hai cột Bảo mật và Trí tuệ nhân tạo.
 
 **Nói:**
+
 > "Về bảo mật:
+>
 > - Phân quyền hai lớp: 133 mã quyền theo vai trò, và giới hạn theo từng dòng dữ liệu, nên bác sĩ chỉ thấy bệnh nhân của mình.
 > - Phiên đăng nhập dùng JWT ngắn hạn, mã làm mới xoay vòng và phát hiện mã bị đánh cắp.
 > - Mọi thao tác nhạy cảm được ghi nhật ký kiểm toán, đối chiếu với OWASP Top 10.
 >
 > Về AI, có năm tính năng, theo nguyên tắc *AI đề xuất, con người quyết định*:
+>
 > - không gửi tên hay số điện thoại bệnh nhân, chỉ dùng mã P1, P2;
 > - mọi thay đổi phải được người dùng xác nhận;
 > - khi AI lỗi, hệ thống dùng mẫu soạn sẵn."
@@ -237,6 +255,7 @@ Quy ước:
 **Trên slide:** ảnh trang đặt lịch trên điện thoại và màn hình lễ tân.
 
 **Nói:**
+
 > "Chương 4 là phần xây dựng. Em đi nhanh vì sẽ demo trực tiếp. Bệnh nhân đặt lịch bốn bước: dịch vụ, bác sĩ, giờ trống, thông tin, không cần tài khoản. Lễ tân duyệt rồi check-in từ 15 phút trước giờ hẹn."
 
 ### Slide 12 — Khám (0:20)
@@ -244,6 +263,7 @@ Quy ước:
 **Trên slide:** sơ đồ răng có răng 37, hộp cảnh báo dị ứng.
 
 **Nói:**
+
 > "Bác sĩ bấm răng 37 là thấy tình trạng và các lần điều trị trước của đúng răng đó. Khi kê đơn, hệ thống đối chiếu dị ứng theo nhóm thuốc trước khi lưu."
 
 ### Slide 13 — Thanh toán (0:15)
@@ -251,6 +271,7 @@ Quy ước:
 **Trên slide:** hóa đơn có mã QR, hóa đơn chuyển "Đã thanh toán".
 
 **Nói:**
+
 > "Đóng phiên khám thì hóa đơn tự sinh; mã QR mang sẵn số tiền và mã hóa đơn. Khi tiền về, ngân hàng báo qua webhook, hóa đơn tự cập nhật, và mỗi giao dịch chỉ được ghi một lần."
 
 ### Slide 14 — Tra cứu (0:15)
@@ -258,6 +279,7 @@ Quy ước:
 **Trên slide:** trang lịch sử khám trên điện thoại, bảng điều khiển.
 
 **Nói:**
+
 > "Bệnh nhân xem lịch sử khám qua đường dẫn bảo mật có hạn 7 ngày. Quản lý xem bảng điều khiển, có chỉ số vận hành so với mục tiêu."
 
 ### Slide 15 — Triển khai (0:35)
@@ -265,6 +287,7 @@ Quy ước:
 **Trên slide:** bốn số lớn (24 module, 343 API, 71 bảng, 110 nghìn dòng mã), 10 bước kiểm tra, biểu đồ tối ưu hiệu năng.
 
 **Nói:**
+
 > "Hệ thống đã triển khai thật: bệnh nhân dùng gensmile.online, nhân viên dùng admin.gensmile.online. Quy mô gồm 24 module, 343 API, 71 bảng qua 54 lần migration, khoảng 110 nghìn dòng mã.
 >
 > Mỗi lần gộp mã phải qua 10 bước kiểm tra tự động như trên slide; việc triển khai chỉ một lệnh, có sao lưu trước. Em cũng tối ưu hiệu năng: gói mã giao diện giảm từ 540 xuống 384 KB, và xem lịch sử một răng giảm từ 50 lần gọi API xuống còn 1."
@@ -274,7 +297,9 @@ Quy ước:
 **Trên slide:** 2.050 ca, ba tầng kiểm thử, biểu đồ ca theo nhóm, thời gian phản hồi, độ phủ.
 
 **Nói:**
+
 > "Chương 5 là kiểm thử. Có 2.050 ca ở ba tầng, tất cả đều đạt:
+>
 > - 1.814 kiểm thử đơn vị;
 > - 113 kiểm thử API chạy trên PostgreSQL thật;
 > - 123 kịch bản trên trình duyệt bằng Playwright.
@@ -286,6 +311,7 @@ Quy ước:
 **Trên slide:** sáu dòng đối chiếu mục tiêu (Đạt / Một phần / Chưa đạt), hạn chế, hướng phát triển.
 
 **Nói:**
+
 > "Đối chiếu với mục tiêu: bốn nhóm chức năng chính đều đạt. Nhắc lịch qua SMS mới đạt một phần, vì mới chạy với bộ giả lập; phim X-quang chuẩn DICOM chưa làm.
 >
 > Hạn chế là chưa kiểm thử tải, chưa vận hành tại phòng khám thật và chưa có ứng dụng di động. Hướng phát triển là gắn ảnh X-quang với từng răng, thử nghiệm tại phòng khám, hỗ trợ nhiều chi nhánh và làm ứng dụng di động."
@@ -295,6 +321,7 @@ Quy ước:
 **Trên slide:** "Phần tiếp theo · Demo trực tiếp", năm bước: Đặt lịch, Check-in, Khám và cảnh báo dị ứng, Thanh toán VietQR, Tra cứu lịch sử.
 
 **Nói:**
+
 > "Sau đây em xin demo trực tiếp trên hệ thống đang chạy, theo đúng vòng nghiệp vụ vừa trình bày."
 
 **Chuyển:** Alt+Tab (macOS: Cmd+Tab) sang **cửa sổ 2 – Lễ tân**. PowerPoint vẫn để nguyên ở slide 18.
@@ -308,38 +335,56 @@ Quy ước: **Cửa sổ** là cửa sổ cần mở; **Bấm** là thao tác th
 ### Mở đầu demo (0:10)
 
 **Nói:**
+
 > "Bệnh nhân là anh Dương Văn Sơn, khách cũ, dị ứng Penicillin, đau răng 37, đã gọi điện đặt lịch với bác sĩ Tuấn Anh vào giờ này. Phần đặt lịch trực tuyến em đã trình bày ở slide 11. Em dùng bốn cửa sổ trình duyệt, mỗi cửa sổ là một người dùng: bệnh nhân, lễ tân, bác sĩ và quản lý."
 
 ### D1. Lễ tân check-in (0:30) — Cửa sổ 2 – Lễ tân
 
 **Bấm:**
+
 1. Trang **Danh sách lịch hẹn** đang mở ở ngày hôm nay, nhiều lịch hẹn. Gõ `0909869678` vào ô **Tìm theo tên, số điện thoại hoặc mã bệnh nhân**.
 2. Bấm dòng của **Dương Văn Sơn** (trạng thái đã xác nhận) để mở ngăn chi tiết.
 3. Bấm **Check-in**. Nếu nút hiện **Có thể check-in sớm từ …**, chọn lý do **Bệnh nhân đến sớm** → **Check-in sớm**.
 
 **Nói:**
+
 > "Đây là lịch hôm nay của cả phòng khám. Anh Sơn đã gọi điện đặt lịch. Khi tạo lịch, máy chủ khóa theo bác sĩ và bệnh nhân rồi mới kiểm tra trùng, nên không thể có hai lịch trùng giờ. Check-in mở từ 15 phút trước giờ hẹn; sớm hơn phải ghi lý do và được lưu vào nhật ký. Check-in xong, anh Sơn vào hàng chờ của đúng bác sĩ."
 
 **Nếu lỗi:**
+
 - Không thấy lịch: kiểm tra ngày đang xem là hôm nay.
 - Quá 30 phút sau giờ hẹn: chạy lại lệnh ở mục 1.3 rồi F5, hoặc dùng **Lịch hẹn → Khách vãng lai**.
 
 ### D2. Bác sĩ khám (2:30) — Cửa sổ 3 – Bác sĩ
 
 1. **Bấm:** **Hàng chờ của tôi** → thẻ anh Sơn → **Bắt đầu khám** → xác nhận **Bắt đầu khám**.
+
    **Nói:** "Thẻ **Tiền sử và dị ứng** nằm ngay đầu phiên khám, chữ Penicillin màu đỏ."
+
 2. **Bấm:** tab **Ghi chú** → chọn loại **Lý do khám** → **Thêm ghi chú** → gõ `Đau răng 37 ba ngày, ăn nhai đau` → **Thêm**.
+
    **Nói:** "Không có lý do khám hoặc chẩn đoán thì không đóng được phiên."
+
 3. **Bấm:** tab **Điều trị & sơ đồ răng** → bấm **răng 37**.
+
    **Nói:** "Bấm một răng là thấy tình trạng và các lần điều trị trước của đúng răng đó: ngày nào, bác sĩ nào, mở lại được phiên cũ. Đây là điểm khác của phần mềm nha khoa so với phần mềm phòng khám thông thường, và dữ liệu này chỉ cần một lần gọi API."
+
 4. **Bấm:** **Thêm điều trị cho răng này** → **Dịch vụ từ danh mục** chọn **Trám răng composite** (giá tự điền) → **Thêm**.
+
    **Nói:** "Danh sách chỉ có các dịch vụ bác sĩ này được phân công; muốn sửa giá phải có quyền và ghi lý do."
+
 5. **Bấm:** tab **Đơn thuốc** → **Tạo đơn thuốc** → **Thêm thuốc**, điền: **Tên thuốc** `Amoxicillin`, **Liều** `500mg`, **Tần suất** `3 lần/ngày`, **Số lượng** `15`, **Đơn vị** `viên`, **Số ngày** `5` → **Tạo đơn thuốc**. Hộp **Cảnh báo dị ứng thuốc** hiện ra.
+
    **Nói (điểm nhấn chính):** "Tên Amoxicillin không chứa chữ Penicillin, nhưng hệ thống vẫn cảnh báo vì so theo **nhóm thuốc**. Phần này chạy bằng quy tắc cố định, không giao cho AI, vì bỏ sót một lần là nguy hiểm cho bệnh nhân. Muốn vẫn kê thì phải ghi lý do, và lý do được lưu vào nhật ký."
+
    **Bấm:** **Quay lại sửa đơn** → đổi **Tên thuốc** thành `Clindamycin`, **Liều** `300mg` → **Tạo đơn thuốc**.
+
    **Nói:** "Clindamycin là kháng sinh thay thế thường dùng khi dị ứng Penicillin."
+
    *Gõ liều ở ô Liều, không gõ vào tên thuốc, để đơn không bị lặp "300mg 300mg".*
+
 6. **Bấm:** tab **Tổng quan** → ô **Tóm tắt cuối cùng** gõ `Trám composite răng 37. Kê Clindamycin do dị ứng Penicillin. Tái khám sau 1 tuần.` → tích ba ô kiểm → **Đóng phiên khám**.
+
    **Nói:** "Đóng phiên khám là một giao dịch duy nhất: khóa hồ sơ, trừ vật tư trong kho, cập nhật lịch hẹn và tự lập hóa đơn nháp. Một bước lỗi thì cả giao dịch hủy. Sau khi đóng, hồ sơ không sửa được nữa, chỉ ghi bổ sung được trong 30 ngày."
 
 ✚ Nếu dư giờ, ở bước 2 dùng **AI soạn từ ghi nhanh**: gõ `dau R37 3 ngay, tram composite, TD 1 tuan` → **Soạn ghi chú** → **Thêm vào ghi chú**.
@@ -349,12 +394,14 @@ Nếu hiện dòng "Chưa dùng được AI…", thêm lý do khám bằng tay n
 ### D3. Thu tiền bằng VietQR (1:20) — Cửa sổ 2 – Lễ tân, sau đó Terminal
 
 **Bấm:**
+
 1. Menu **Hóa đơn** → ô tìm kiếm gõ `Dương Văn Sơn` → mở hóa đơn **Bản nháp** mới nhất (tạo hôm nay) → **Phát hành hóa đơn**.
 2. Chỉ vào thẻ **Thu bằng chuyển khoản**: mã QR, số tiền, nội dung chứa mã hóa đơn.
 3. Giữ nguyên trang. Sang **Terminal**, sửa `INV` (mã hóa đơn bỏ dấu gạch) và `AMOUNT` (số tiền **Phải thu**) rồi chạy lệnh. Kết quả là `recorded`. Quay lại cửa sổ 2: sau vài giây hóa đơn tự chuyển **Đã thanh toán**.
 4. Chạy lại **đúng lệnh đó**. Kết quả là `duplicate`, và phần **Lịch sử thanh toán** vẫn chỉ có một phiếu thu.
 
 **Nói:**
+
 > (bước 2) "Mã QR theo chuẩn VietQR, sinh ngay trên máy chủ. Khách quét bằng app ngân hàng là số tiền và nội dung tự điền."
 >
 > (bước 3) "Lệnh này gửi đúng thông báo mà ngân hàng gửi khi tiền về; em mô phỏng vì không chuyển tiền thật trong phòng bảo vệ. Hệ thống chỉ tự ghi khi nội dung có mã hóa đơn, hóa đơn còn nợ và số tiền không vượt số nợ."
@@ -362,6 +409,7 @@ Nếu hiện dòng "Chưa dùng được AI…", thêm lý do khám bằng tay n
 > (bước 4) "Ngân hàng có thể gửi lại một thông báo nhiều lần, nhưng mỗi mã giao dịch chỉ được ghi một lần nhờ ràng buộc duy nhất trong cơ sở dữ liệu."
 
 ✚ Nếu dư giờ:
+
 - Quét QR bằng điện thoại cho hội đồng thấy tên tài khoản và số tiền tự điền (**không chuyển**).
 - Bấm **Hẹn lần khám tiếp** → **Đặt hẹn tiếp** → đổi **Ngày hẹn** sang tuần sau → chọn giờ → **Tạo lịch hẹn**.
 
@@ -370,24 +418,29 @@ Nếu hiện dòng "Chưa dùng được AI…", thêm lý do khám bằng tay n
 ### D4. Bệnh nhân xem lịch sử khám (0:40) — Cửa sổ 2 rồi cửa sổ 1
 
 **Bấm:**
+
 1. Cửa sổ 2: menu **Bệnh nhân** → ô tìm kiếm gõ `0909869678` → mở hồ sơ anh Sơn → **Gửi link tra cứu lịch sử** → **Sao chép**.
 2. Cửa sổ 1 (chế độ điện thoại): dán đường dẫn vào thanh địa chỉ. Chỉ lần lượt vào lần khám hôm nay, điều trị răng 37 và đơn Clindamycin.
 
 **Nói:**
+
 > "Bệnh nhân không cần tài khoản. Đường dẫn có hạn 7 ngày và chỉ gửi tới số điện thoại hoặc email trong hồ sơ. Máy chủ chỉ lưu mã băm SHA-256 của đường dẫn, nên dù lộ cơ sở dữ liệu cũng không dùng lại được."
 
 ### D5. Quản lý: số liệu và phân quyền (0:30) — Cửa sổ 4, sau đó cửa sổ 3
 
 **Bấm:**
+
 1. Cửa sổ 4: **Dashboard**, khoảng **6 tháng**. Chỉ vào thẻ **Chỉ số vận hành**: vạch đen là mục tiêu, nhãn **Đạt mục tiêu / Chấp nhận được / Cần cải thiện**, dòng tử số/mẫu số dưới mỗi chỉ số.
 2. Đặt cửa sổ 4 và cửa sổ 3 cạnh nhau. Menu quản trị có **Nhân sự**, **Bảng lương**, **Vai trò & quyền**, **Nhật ký kiểm toán**; menu bác sĩ chỉ có **Hàng chờ của tôi**, **Lịch của tôi**, **Bệnh nhân của tôi**, **Lương của tôi**.
 
 **Nói:**
+
 > "Mọi thao tác vừa làm đều đổ về dashboard. Mỗi chỉ số có tử số và mẫu số nên kiểm chứng được; dữ liệu mẫu ở đây trải từ tháng 6 tới tháng 1 năm sau.
 >
 > Cùng một hệ thống nhưng mỗi vai chỉ thấy phần việc của mình. Bác sĩ có tự gõ địa chỉ API cũng không xem được bệnh nhân của bác sĩ khác."
 
 ✚ Nếu dư giờ:
+
 - **Lịch hẹn** → **Tháng** → **Kỳ sau**: lịch tháng 1 đã kín.
 - **Nhật ký kiểm toán**, lọc hôm nay: thấy check-in, đóng phiên khám và tiền chuyển khoản vừa ghi.
 
@@ -398,6 +451,7 @@ Nếu hiện dòng "Chưa dùng được AI…", thêm lý do khám bằng tay n
 **Bấm:** Alt+Tab về PowerPoint, vẫn ở slide 18 "Em xin cảm ơn thầy cô đã lắng nghe".
 
 **Nói:**
+
 > "Vừa rồi là trọn một vòng nghiệp vụ trên hệ thống đang chạy thật: lễ tân tiếp nhận, bác sĩ khám và được cảnh báo dị ứng, thu tiền bằng QR không ghi trùng, bệnh nhân tự xem lịch sử, và quản lý theo dõi số liệu. Hệ thống đáp ứng các mục tiêu của phiếu giao đề tài, với khoảng 2.000 kiểm thử tự động đều đạt. Hạn chế lớn nhất là chưa lưu phim X-quang và chưa thử nghiệm tại phòng khám thật; đó cũng là hướng phát triển tiếp theo.
 >
 > Em xin cảm ơn thầy cô đã lắng nghe, kính mời thầy cô đặt câu hỏi."
