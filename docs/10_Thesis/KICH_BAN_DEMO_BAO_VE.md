@@ -1,5 +1,7 @@
 # Kịch bản demo bảo vệ đồ án GenSmile (10–15 phút)
 
+> **Bản chính để tập và trình bày (22/12/2026): `HUONG_DAN_THUYET_TRINH_DEMO.md`**: lời nói 18 slide, demo bấm-nói từng bước, chuẩn bị gồm cả dữ liệu tháng 10/2026–01/2027 (`scripts/demo-months-vps.sh`). Tài liệu này giữ mục 3.3 (lệnh mô phỏng ngân hàng) và mục 6 (câu hỏi hội đồng).
+>
 > Cập nhật 30/11/2026. Chuẩn bị dữ liệu bằng script (mục 3.1); nhân viên dùng `admin.gensmile.online`, bệnh nhân dùng `gensmile.online`. Mọi nút, tên menu, thông báo ghi dưới đây là chữ thật trên giao diện. Bản hướng dẫn nói và bấm theo từng tab: `HUONG_DAN_THUYET_TRINH_DEMO.md`.
 >
 > **Thời lượng mục tiêu: 13 phút**, chừa 2 phút cho sự cố. Phần đánh dấu ✂ có thể bỏ khi bị nhắc giờ.
@@ -39,8 +41,8 @@ Chạy trên VPS, mỗi lệnh chờ xong mới chạy lệnh sau. Thay `2026-12
 
 ```bash
 cd /opt/dental-clinic/production
-# 1. Deploy nhánh có các script demo (code hệ thống giống hệt main; deploy có sao lưu CSDL)
-git fetch origin; git show origin/claude/trusting-gauss-8544yk:scripts/deploy-vps.sh > /tmp/deploy-vps.sh; bash /tmp/deploy-vps.sh origin/claude/trusting-gauss-8544yk
+# 1. Deploy bản mới nhất (main đã có các script demo; deploy có sao lưu CSDL)
+git fetch origin; git show origin/main:scripts/deploy-vps.sh > /tmp/deploy-vps.sh; bash /tmp/deploy-vps.sh
 # 2. Mở cửa 24/24, cả Chủ nhật, và tạm bỏ quy tắc đặt trước 2 giờ (tự deploy lại bản đang chạy)
 bash scripts/clinic-hours-vps.sh 24h
 # 3. Nạp dữ liệu demo cho ngày bảo vệ
@@ -172,7 +174,7 @@ Quy ước: **Làm** là thao tác, **Nói** là lời gợi ý (nói tự nhiê
 1. Menu **Yêu cầu đặt lịch** (có số đỏ trên menu) → dòng của anh Sơn → **Xử lý yêu cầu**.
 2. Chỉ vào ô **Hồ sơ bệnh nhân của yêu cầu này**: hệ thống gợi ý đúng hồ sơ cũ ("hồ sơ này trùng ngày sinh và họ tên…").
 3. Bấm **Xác nhận lịch hẹn** → thông báo "Đã xác nhận lịch hẹn" (khách không có email thì có dòng nhắc gọi điện).
-4. Menu **Lịch hẹn** → gõ số điện thoại vào ô tìm kiếm → bấm dòng của anh Sơn → **Check-in** (giờ hẹn còn dưới 15 phút nên check-in được ngay). Nếu nút hiện **Có thể check-in sớm từ …** thì chọn lý do **Bệnh nhân đến sớm** → **Check-in sớm**.
+4. Menu **Lịch hẹn** → **Xem dạng bảng** → gõ số điện thoại vào ô tìm kiếm → bấm dòng của anh Sơn → **Check-in** (giờ hẹn còn dưới 15 phút nên check-in được ngay). Nếu nút hiện **Có thể check-in sớm từ …** thì chọn lý do **Bệnh nhân đến sớm** → **Check-in sớm**.
 
 **Quan trọng:** lễ tân phải **xác nhận trước giờ hẹn**. Nếu giờ hẹn trôi qua mà chưa xác nhận, hệ thống báo "Giờ hẹn đã qua, hãy đề xuất giờ khác hoặc từ chối yêu cầu". Khi đó bấm **đề xuất giờ khác**, hoặc dùng **Lịch hẹn → Khách vãng lai**.
 
