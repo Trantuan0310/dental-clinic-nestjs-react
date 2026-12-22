@@ -148,7 +148,7 @@ async function autoNoShowIds(keep: string[]): Promise<string[]> {
 async function check(now: Date, keep: string[]) {
   const today = clinicDay(now);
   const demo = { patient: { notes: NOTE }, patientId: { notIn: keep }, deletedAt: null };
-  const [waiting, autoNoShow, oldDrafts, openEncounters, overlap] = await Promise.all([
+  const [waiting, autoNoShow, oldDrafts, openEncounters, overlap, twins] = await Promise.all([
     prisma.appointment.count({
       where: {
         ...demo,
@@ -175,8 +175,22 @@ async function check(now: Date, keep: string[]) {
          AND a.status NOT IN ('CANCELLED', 'NO_SHOW', 'LEFT')
          AND b.status NOT IN ('CANCELLED', 'NO_SHOW', 'LEFT')
          AND a.start_at >= ${at(FROM, 0)} AND a.start_at < ${at(nextDay(TO), 0)}`,
+    prisma.$queryRaw<Array<{ n: number }>>`
+      SELECT count(*)::int AS n FROM appointments a
+        JOIN appointments b ON b.patient_id = a.patient_id AND b.id > a.id
+         AND a.start_at < b.end_at AND b.start_at < a.end_at
+       WHERE a.deleted_at IS NULL AND b.deleted_at IS NULL
+         AND a.status NOT IN ('CANCELLED', 'NO_SHOW', 'LEFT')
+         AND b.status NOT IN ('CANCELLED', 'NO_SHOW', 'LEFT')`,
   ]);
-  return { waiting, autoNoShow, oldDrafts, openEncounters, overlap: overlap[0]?.n ?? 0 };
+  return {
+    waiting,
+    autoNoShow,
+    oldDrafts,
+    openEncounters,
+    overlap: overlap[0]?.n ?? 0,
+    twins: twins[0]?.n ?? 0,
+  };
 }
 
 function printCheck(title: string, c: Awaited<ReturnType<typeof check>>) {
@@ -186,6 +200,7 @@ function printCheck(title: string, c: Awaited<ReturnType<typeof check>>) {
   console.log(`  Hóa đơn mẫu còn nháp quá 3 ngày ................. ${c.oldDrafts}`);
   console.log(`  Phiên khám chưa đóng từ ngày trước (để nguyên) .. ${c.openEncounters}`);
   console.log(`  Cặp lịch hẹn trùng giờ cùng bác sĩ .............. ${c.overlap}`);
+  console.log(`  Cặp lịch hẹn trùng giờ cùng bệnh nhân ........... ${c.twins}`);
 }
 
 async function summary() {
@@ -671,22 +686,32 @@ async function main() {
           (!a.effectiveTo || a.effectiveTo >= day),
       )
       .map(a => serviceById.get(a.serviceId))
-      .filter((s): s is Svc => !!s);
+      .filter((s): s is Svc => !!s)
+      // A rehearsal assigned every service once more: count each one once.
+      .filter((s, i, xs) => xs.indexOf(s) === i);
     return (mine.length ? mine : services).filter(s => fitsAge(s, child));
   }
 
-  // Common work is more frequent than implants and braces.
+  // Common work is more frequent than bigger work.
+  const PREMIUM = 8_000_000;
   const weightOf = (s: Svc) => {
     const p = Number(s.basePrice);
-    return p <= 500_000 ? 10 : p <= 2_000_000 ? 5 : p <= 8_000_000 ? 2 : 1;
+    return p <= 500_000 ? 10 : p <= 2_000_000 ? 6 : 3;
   };
+  // Braces and implants (about half the revenue each one is worth a month of
+  // fillings) come at a steady pace, one paid visit in 60, rather than by
+  // chance: a few more or less would double or halve a month's revenue.
+  let paidVisits = 0;
   function pickLines(dentistId: string, child: boolean, day: Date): Line[] | null {
     const list = servicesFor(dentistId, child, day);
     if (!list.length) return null;
     const exam = list.find(s => /^(KHAM_TQ|TE_KHAM)/.test(s.code));
     const paid = list.filter(s => Number(s.basePrice) > 0);
-    const bag = (paid.length ? paid : list).flatMap(s => Array<Svc>(weightOf(s)).fill(s));
-    const chosen = exam && chance(0.35) ? [exam] : [pick(bag)];
+    const premium = paid.filter(s => Number(s.basePrice) > PREMIUM);
+    const common = paid.filter(s => Number(s.basePrice) <= PREMIUM);
+    const bag = (common.length ? common : list).flatMap(s => Array<Svc>(weightOf(s)).fill(s));
+    if (exam && chance(0.35)) return [lineOf(exam)];
+    const chosen = [premium.length && ++paidVisits % 60 === 0 ? pick(premium) : pick(bag)];
     const extra = pick(bag);
     if (chance(0.18) && !chosen.includes(extra)) chosen.push(extra);
     return chosen.map(lineOf);
@@ -717,6 +742,8 @@ async function main() {
     include: { services: { orderBy: { sortOrder: 'asc' } } },
     orderBy: { startAt: 'asc' },
   });
+  /** Patient-days given a completed visit in this loop: two old bookings of one patient on one day keep one. */
+  const resolvedDays = new Set<string>();
   for (const a of stale) {
     const patient = patientById.get(a.patientId)!;
     const day = clinicDay(a.startAt);
@@ -731,13 +758,15 @@ async function main() {
       price: s.price,
       durationMin: s.durationMin,
     }));
-    const otherVisit = booked.some(
-      b =>
-        b.id !== a.id &&
-        b.patientId === a.patientId &&
-        HOLDING.has(b.status) &&
-        clinicDay(b.startAt).getTime() === day.getTime(),
-    );
+    const otherVisit =
+      resolvedDays.has(`${a.patientId}|${dayKey(day)}`) ||
+      booked.some(
+        b =>
+          b.id !== a.id &&
+          b.patientId === a.patientId &&
+          HOLDING.has(b.status) &&
+          clinicDay(b.startAt).getTime() === day.getTime(),
+      );
     const r = rand();
     // A visit at night (24/7 rehearsal) or over another booking was never kept.
     const outcome =
@@ -790,10 +819,88 @@ async function main() {
     } else {
       if (!list.some(([, , id]) => id === a.id)) list.push([from, to, a.id]);
       patientDays.add(`${a.patientId}|${dayKey(day)}`);
+      resolvedDays.add(`${a.patientId}|${dayKey(day)}`);
     }
     stats.resolved++;
   }
   console.log(`✓ ${stats.resolved} lịch hẹn mẫu đã qua được cập nhật kết quả`);
+
+  // ------------------------------------------------------------ one patient, two visits at once
+  // An older seed could book a patient with two dentists at the same time.
+  // The later visit moves to its dentist's first free time that day, with its
+  // whole record (encounter, notes, prescription, invoice, payment, chart).
+  const twins = await prisma.$queryRaw<Array<{ id: string }>>`
+    SELECT DISTINCT b.id FROM appointments a
+      JOIN appointments b ON b.patient_id = a.patient_id AND b.id > a.id
+       AND a.start_at < b.end_at AND b.start_at < a.end_at
+      JOIN patients p ON p.id = b.patient_id
+     WHERE a.deleted_at IS NULL AND b.deleted_at IS NULL AND p.notes = ${NOTE}
+       AND a.status NOT IN ('CANCELLED', 'NO_SHOW', 'LEFT')
+       AND b.status NOT IN ('CANCELLED', 'NO_SHOW', 'LEFT')
+       AND b.end_at <= ${now}
+       AND NOT (b.patient_id = ANY(${keep}::uuid[]))`;
+  let moved = 0;
+  for (const { id } of twins) {
+    const v = await prisma.appointment.findUnique({
+      where: { id },
+      select: { id: true, dentistId: true, patientId: true, startAt: true, endAt: true },
+    });
+    if (!v) continue;
+    const day = clinicDay(v.startAt);
+    const minutes = (v.endAt.getTime() - v.startAt.getTime()) / 60_000;
+    const others = await prisma.appointment.findMany({
+      where: {
+        id: { not: v.id },
+        deletedAt: null,
+        status: { notIn: ['CANCELLED', 'NO_SHOW', 'LEFT'] },
+        startAt: { gte: at(day, 0), lt: at(nextDay(day), 0) },
+        OR: [{ dentistId: v.dentistId }, { patientId: v.patientId }],
+      },
+      select: { startAt: true, endAt: true },
+    });
+    const taken = others.map(o => {
+      const s0 = clinicMin(o.startAt);
+      return [s0, s0 + (o.endAt.getTime() - o.startAt.getTime()) / 60_000];
+    });
+    const hours = windowsFor(v.dentistId, day, true);
+    let slot: number | null = null;
+    for (const [a, b] of hours.length ? hours : SHIFTS) {
+      for (let s0 = a; slot === null && s0 + minutes <= b; s0 += 15)
+        if (!taken.some(([x, y]) => s0 < y && x < s0 + minutes) && at(day, s0 + minutes) <= now)
+          slot = s0;
+      if (slot !== null) break;
+    }
+    if (slot === null) continue;
+    const sec = (at(day, slot).getTime() - v.startAt.getTime()) / 1000;
+    await prisma.$transaction(async tx => {
+      await tx.$executeRaw`UPDATE appointments SET start_at = start_at + ${sec} * interval '1 second',
+          end_at = end_at + ${sec} * interval '1 second', checked_in_at = checked_in_at + ${sec} * interval '1 second'
+        WHERE id = ${v.id}::uuid`;
+      const enc = await tx.encounter.findUnique({
+        where: { appointmentId: v.id },
+        select: { id: true },
+      });
+      if (!enc) return;
+      await tx.$executeRaw`UPDATE encounters SET started_at = started_at + ${sec} * interval '1 second',
+          closed_at = closed_at + ${sec} * interval '1 second' WHERE id = ${enc.id}::uuid`;
+      await tx.$executeRaw`UPDATE clinical_notes SET locked_at = locked_at + ${sec} * interval '1 second' WHERE encounter_id = ${enc.id}::uuid`;
+      await tx.$executeRaw`UPDATE prescriptions SET created_at = created_at + ${sec} * interval '1 second' WHERE encounter_id = ${enc.id}::uuid`;
+      await tx.$executeRaw`UPDATE payments SET paid_at = paid_at + ${sec} * interval '1 second'
+        WHERE invoice_id IN (SELECT id FROM invoices WHERE encounter_id = ${enc.id}::uuid)`;
+      await tx.$executeRaw`UPDATE invoices SET created_at = created_at + ${sec} * interval '1 second',
+          issued_at = issued_at + ${sec} * interval '1 second' WHERE encounter_id = ${enc.id}::uuid`;
+      await tx.$executeRaw`UPDATE dental_chart_snapshots SET snapshot_at = snapshot_at + ${sec} * interval '1 second' WHERE encounter_id = ${enc.id}::uuid`;
+    });
+    const list = busyOf(v.dentistId, day);
+    const i = list.findIndex(([, , x]) => x === v.id);
+    if (i >= 0) list.splice(i, 1);
+    list.push([slot, slot + minutes, v.id]);
+    moved++;
+  }
+  if (twins.length)
+    console.log(
+      `✓ ${moved}/${twins.length} lịch trùng giờ của cùng một bệnh nhân đã dời sang giờ trống trong ngày`,
+    );
 
   // ------------------------------------------------------------ draft invoices left behind
   const drafts = await prisma.invoice.findMany({
@@ -1036,8 +1143,12 @@ async function main() {
             code: `EXP-${String(++seq).padStart(5, '0')}`,
             amount: new Prisma.Decimal(amount),
             description: `${desc} ${label}`,
+            // Before today: bills of the running month must not pile up on today's figures.
             expenseDate: new Date(
-              Math.min(m.getTime() + (4 + randInt(0, 20)) * DAY_MS, today.getTime()),
+              Math.min(
+                m.getTime() + (4 + randInt(0, 20)) * DAY_MS,
+                Math.max(m.getTime(), today.getTime() - DAY_MS),
+              ),
             ),
             status: 'APPROVED',
             categoryId: (cats.find(c => c.name === cat) ?? pick(cats)).id,
