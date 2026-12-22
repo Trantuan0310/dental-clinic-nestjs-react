@@ -135,3 +135,4 @@ Cập nhật lần cuối: 08/11/2026 (sau các PR #87 đến #95).
 - Script lấp dữ liệu muốn chạy lại an toàn: số lịch mục tiêu mỗi ca lấy từ băm cố định (bác sĩ, ngày, ca), và đếm mọi lịch đã đặt kể cả hủy/vắng. Nếu bốc ngẫu nhiên lại, hoặc chỉ đếm lịch còn giữ chỗ, mỗi lần chạy sẽ thêm dần.
 - Dịch vụ đắt (niềng, implant ~32 tr) chiếm khoảng nửa doanh thu mẫu: bốc ngẫu nhiên làm doanh thu tháng dao động gấp đôi. Nên cho xuất hiện theo nhịp cố định (1/60 ca có phí).
 - Pandoc cần dòng trống trước khối trích dẫn và danh sách, kể cả danh sách nằm trong trích dẫn (dòng `>` trống); GitHub không cần. Thiếu dòng trống thì Word/PDF in nguyên ký tự `>` và `-`.
+- Dữ liệu seed cho test có ngày hết hạn cố định (lịch tuần `validTo` 31/12/2026) là quả bom hẹn giờ: test đặt lịch "10 ngày tới" hỏng khi đồng hồ vượt mốc. Để lịch mẫu không có ngày kết thúc. Khi E2E hỏng, xem ngày của lần main xanh gần nhất: nếu nó chạy trước mốc ngày thì chưa chứng minh được lỗi do PR.

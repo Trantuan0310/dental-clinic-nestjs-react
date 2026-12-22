@@ -82,3 +82,13 @@
   - đưa script lên main (PR, chờ 10 check);
   - deploy;
   - chạy `DEMO_FREE=tuanstyle0310@gmail.com DEMO_FREE_DATE=<ngày bảo vệ> bash scripts/demo-months-vps.sh` trên VPS.
+
+## 2026-12-22 — PR #124 đã merge
+
+- PR #124 squash vào main (0910800), 10/10 check xanh; nhánh đã merge lại main, cây trùng main.
+- E2E `booking-clinic-time` hỏng từ 22/12 (hỏng cả trên main): lịch tuần mẫu trong `seed-clinical.ts` hết hạn 31/12/2026, test chọn ngày ≥ 10 ngày tới (sang 2027) nên không còn bác sĩ làm việc. Sửa `validTo: null`; bộ E2E đủ trên máy 122 qua, 1 bỏ qua có chủ đích.
+- Việc tiếp theo (người dùng chạy trên VPS):
+  - deploy từ main;
+  - `DEMO_CHECK=1 bash scripts/demo-months-vps.sh` để xem dữ liệu hiện tại;
+  - chạy lệnh `DEMO_FREE=... DEMO_FREE_DATE=<ngày bảo vệ>` ở mục 1.1 của `docs/10_Thesis/HUONG_DAN_THUYET_TRINH_DEMO.md`;
+  - sáng ngày bảo vệ chạy lại lệnh đó với ngày hôm ấy.
