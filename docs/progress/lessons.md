@@ -131,3 +131,7 @@ Cập nhật lần cuối: 08/11/2026 (sau các PR #87 đến #95).
 - Playwright của frontend (1.61.1) đòi chromium-1228, máy có 1243: tạo thư mục cho `PLAYWRIGHT_BROWSERS_PATH` chứa symlink tên 1228 trỏ sang bản 1243, và truyền `DATABASE_URL` vì global-setup chạy seed-demo-window — không cài lại trình duyệt.
 - Đổi thẻ sang h1: `index.css` đặt h1 = text-2xl font-semibold, phải ghi rõ cỡ chữ cũ (vd. text-base) để giao diện không đổi; so ảnh chụp trước/sau theo từng điểm ảnh để chắc.
 - Container có thể khởi động lại giữa chừng (Postgres tắt, tiến trình nền mất): push ngay sau mỗi commit sửa lỗi, đừng dồn đến cuối phiên.
+- Dữ liệu demo nạp sẵn "lịch sắp tới" sẽ hỏng khi ngày trôi qua: hệ thống tự đánh vắng, chỉ số tụt. Trước buổi demo phải chạy lại script làm mới. Vắng do seed cũ luôn cách giờ hẹn đúng 60 phút, nhờ đó phân biệt được với vắng do hệ thống đánh.
+- Script lấp dữ liệu muốn chạy lại an toàn: số lịch mục tiêu mỗi ca lấy từ băm cố định (bác sĩ, ngày, ca), và đếm mọi lịch đã đặt kể cả hủy/vắng. Nếu bốc ngẫu nhiên lại, hoặc chỉ đếm lịch còn giữ chỗ, mỗi lần chạy sẽ thêm dần.
+- Dịch vụ đắt (niềng, implant ~32 tr) chiếm khoảng nửa doanh thu mẫu: bốc ngẫu nhiên làm doanh thu tháng dao động gấp đôi. Nên cho xuất hiện theo nhịp cố định (1/60 ca có phí).
+- Pandoc cần dòng trống trước khối trích dẫn và danh sách, kể cả danh sách nằm trong trích dẫn (dòng `>` trống); GitHub không cần. Thiếu dòng trống thì Word/PDF in nguyên ký tự `>` và `-`.

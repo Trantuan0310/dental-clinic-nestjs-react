@@ -270,3 +270,33 @@
   - dashboardKpis tải lịch hẹn vào JS để tính: chuyển sang SQL khi dữ liệu lớn.
 - Chưa có PR, chưa deploy: các sửa lỗi nằm trên nhánh claude/trusting-gauss-8544yk.
 - 2026-12-19: PR #123 (nhánh này → main) đủ 10/10 check xanh, đã squash merge (`347b845`). Nhánh đã merge lại main (cây trùng main). Còn lại: người dùng chạy lệnh deploy trên VPS.
+
+## 2026-12-22 — Dữ liệu demo tháng 10/2026–01/2027, kịch bản bảo vệ 18 slide
+
+- Phát hiện trên DB demo (cùng script với VPS, nạp ~25/11): các lịch "sắp tới" của lần nạp cũ đã qua ngày và bị hệ thống tự đánh vắng: T11 vắng 16,7%, T12 vắng 100% (150 lịch), không có ca khám xong. Ngoài ra có 154 hóa đơn nháp bỏ quên (149 hóa đơn 0đ) và 20 cặp lịch cùng bệnh nhân trùng giờ.
+- `backend/prisma/seed-demo-months.ts` + `scripts/demo-months-vps.sh` (sao lưu CSDL trước; `DEMO_CHECK=1` chỉ kiểm tra; `DEMO_FREE`/`DEMO_FREE_DATE` giữ trống bác sĩ demo; không đụng bệnh nhân 0909869678):
+  - Lịch mẫu đã qua còn treo hoặc vắng oan: phần lớn chuyển thành khám xong, đủ hồ sơ.
+  - Cặp trùng giờ: dời ca sau sang giờ trống cùng hồ sơ.
+  - Lấp 3–4 lịch/ca theo giờ làm thật: tránh Chủ nhật, nghỉ phép, ngoại lệ mở 24/24 khi tập dượt.
+  - Thêm kế hoạch điều trị, chi phí tháng, sơ đồ răng.
+- Thử trên bản sao `demobv`:
+
+  | Tháng | Khám xong | Vắng | Sắp tới | Doanh thu |
+  |---|---|---|---|---|
+  | 10/2026 | 681 | 6,8% | — | 724 tr |
+  | 11/2026 | 643 | 5,7% | — | 988 tr |
+  | 12/2026 | 461 (đến 22/12) | 4,2% | 228 | 521 tr |
+  | 01/2027 | — | — | 723 | — |
+
+  12 phép kiểm chất lượng đều 0; chạy lại chỉ thêm ~10 lịch. Chỉ số 6 tháng: vắng 6,8%, có hẹn tiếp 98,1%, đồng ý kế hoạch 83%, chờ 5 phút, hủy sát giờ 2,8%, thu tiền 91,2%; tháng 12 cả 6 chỉ số đạt mục tiêu.
+- `HUONG_DAN_THUYET_TRINH_DEMO.md` viết lại thành kịch bản chính, kèm Word/PDF trong `out-demo/`:
+  - chuẩn bị VPS và trình duyệt;
+  - lời nói 18 slide (8:30);
+  - demo D1–D5 bấm-nói (5:40);
+  - nhắc nhanh, cắt giờ, câu hỏi.
+- `KICH_BAN_DEMO_BAO_VE.md` và `DEMO_TUNG_BUOC.md`: deploy từ main; đường tới ô tìm lịch hẹn phải qua **Xem dạng bảng**.
+- Kiểm tra: tsc, 1.819/1.819 unit test, eslint script mới.
+- Còn lại:
+  - đưa script lên main (PR, chờ 10 check);
+  - deploy;
+  - chạy `DEMO_FREE=tuanstyle0310@gmail.com DEMO_FREE_DATE=<ngày bảo vệ> bash scripts/demo-months-vps.sh` trên VPS.
