@@ -1,4 +1,5 @@
 import { useEffect, useRef, useId, type ReactNode } from 'react';
+import { backdropClick } from '@/lib/backdrop';
 import { X } from 'lucide-react';
 import { Button } from './Button';
 import { useBodyScrollLock } from '@/lib/useBodyScrollLock';
@@ -73,7 +74,7 @@ export function ConfirmDialog({
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-        onClick={handleClose}
+        onClick={backdropClick(handleClose)}
         aria-hidden="true"
       />
 

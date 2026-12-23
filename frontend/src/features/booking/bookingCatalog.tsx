@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { backdropClick } from '@/lib/backdrop';
 import { useTranslation } from "react-i18next";
 import { Award, BriefcaseMedical, Clock, GraduationCap, Search, Star, Stethoscope, X } from "lucide-react";
 import { api } from "@/lib/api";
@@ -335,7 +336,7 @@ export function DentistProfileModal({
   const locale = i18n.resolvedLanguage?.startsWith("en") ? "en-US" : "vi-VN";
   const name = dentistDisplayName(profile ?? dentist);
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4" onClick={backdropClick(onClose)}>
       <div
         role="dialog"
         aria-modal="true"
