@@ -17,7 +17,7 @@
 | Phút | Phần | Màn hình |
 |---|---|---|
 | 0:00 – 8:20 | A. Slide 1 đến 17 | PowerPoint |
-| 8:20 – 8:30 | Slide 18 "Demo trực tiếp", chuyển sang trình duyệt | PowerPoint → Alt+Tab |
+| 8:20 – 8:30 | Slide 18 "Demo trực tiếp", chuyển sang trình duyệt | PowerPoint → Win+2 |
 | 8:30 – 11:30 | B. Demo 3 phút: D1 check-in → D2 khám → D3 thu tiền → D4 dashboard | Ba cửa sổ Chrome và Terminal |
 | 11:30 – 12:00 | C. Kết, mời câu hỏi | Quay lại slide 18 |
 | 12:00 – 15:00 | Dự phòng: sự cố, hoặc hội đồng hỏi chen | — |
@@ -82,6 +82,8 @@ Cuối lệnh in bảng tổng kết theo tháng (số ca khám xong, vắng, h�
 | **3 – Bác sĩ** | `https://admin.gensmile.online/my-queue` | `tuanstyle0310@gmail.com` | **Hàng chờ của tôi** |
 | **4 – Quản trị** | `https://admin.gensmile.online` | Tài khoản quản trị | **Dashboard**, khoảng thời gian **6 tháng** |
 | 1 – Bệnh nhân (chỉ cho phần thêm) | `https://gensmile.online` | Không | Trang chủ, chế độ điện thoại: F12 → biểu tượng điện thoại |
+
+   **Chuyển cửa sổ bằng một phím (Windows).** Trong cài đặt của từng profile Chrome, ở phần tùy chỉnh hồ sơ, bật tạo lối tắt trên màn hình. Mỗi profile sẽ có biểu tượng riêng trên thanh tác vụ. Ghim rồi kéo theo đúng thứ tự: **1** PowerPoint, **2** Lễ tân, **3** Bác sĩ, **4** Quản trị, **5** Terminal (6 Bệnh nhân nếu dùng). Khi demo, bấm **Win+số** để chuyển. Thử ngay trên máy mình hôm trước; không được thì bấm thẳng biểu tượng trên thanh tác vụ. Trên macOS, dùng Cmd+` để đổi giữa các cửa sổ Chrome.
 
 3. Mở **Terminal**, đăng nhập SSH vào VPS, rồi gõ sẵn lệnh báo tiền về nhưng **chưa bấm Enter**:
 
@@ -335,6 +337,8 @@ Quy ước:
 
 **Trên slide:** "Phần tiếp theo · Demo trực tiếp", năm bước: Đặt lịch, Check-in, Khám và cảnh báo dị ứng, Thanh toán VietQR, Tra cứu lịch sử.
 
+Slide ghi năm bước, demo 3 phút làm ba bước giữa. Đặt lịch và tra cứu lịch sử đã nói ở slide 11 và 14; hội đồng muốn xem thì làm theo Phụ lục 3.
+
 **Nói:**
 
 > "Sau đây em xin demo trực tiếp trên hệ thống đang chạy, trong 3 phút: lễ tân check-in, bác sĩ khám và được cảnh báo dị ứng, rồi thu tiền bằng QR."
@@ -515,22 +519,24 @@ Sau mỗi lượt, ghi lại bước chậm nhất rồi tập riêng bước đ
 
 | # | Màn hình | Bấm chính | Câu chốt |
 |---|---|---|---|
-| 0 | VPS | Trước khi lên nói: `DEMO_APPT_AT=now … demo-appointment-vps.sh` → F5 cửa sổ 2 | In giờ hẹn của anh Sơn |
+| 0 | VPS | Trước khi lên nói: `DEMO_APPT_AT=now … demo-appointment-vps.sh` → F5 cửa sổ 2 → gõ sẵn `0909869678` | In giờ hẹn của anh Sơn |
 | A | Slide 1–17 | → (8 phút 20) | "24 module, 343 API, 71 bảng, 2.050 kiểm thử" |
-| 18 | Slide 18 | Alt+Tab sang cửa sổ 2 | "Demo trên hệ thống đang chạy" |
-| D1 | 2 Lễ tân | Danh sách lịch hẹn → `0909869678` → dòng anh Sơn → **Check-in** | "Không đặt trùng được" |
-| D2 | 3 Bác sĩ | Bắt đầu khám → Lý do khám → **Răng 37** → Trám → **Amoxicillin** → Clindamycin → Đóng phiên | "Cảnh báo dị ứng theo nhóm thuốc" |
-| D3 | 2 Lễ tân + Terminal | Hóa đơn → Phát hành → lệnh ngân hàng → Đã thanh toán → chạy lại → `duplicate` | "Tiền về tự ghi, không ghi trùng" |
-| D4 | 2 → 1 | Bệnh nhân → `0909869678` → Gửi link tra cứu → Sao chép → dán ở cửa sổ 1 | "Không cần tài khoản, chỉ lưu mã băm" |
-| D5 | 4 + 3 | Dashboard 6 tháng → so sánh hai menu | "Mỗi vai chỉ thấy phần của mình" |
-| C | Slide 18 | Alt+Tab về PowerPoint | "Hạn chế: X-quang, chưa thử ở phòng khám thật" |
+| 18 | Slide 18 | Win+2 | "Demo 3 phút trên hệ thống đang chạy" |
+| D1 | Win+2 Lễ tân | Dòng anh Sơn → **Check-in** | "Không đặt trùng được" |
+| D2 | Win+3 Bác sĩ | **Bắt đầu khám** ×2 → **răng 37** → Trám → `Amoxicillin` → **Quay lại sửa đơn** → `Clindamycin` → **Tổng quan** → tóm tắt, 3 ô → **Đóng phiên khám** | "Cảnh báo dị ứng theo nhóm thuốc" |
+| D3 | Win+2, Win+5 | **Hóa đơn** → dòng đầu → **Phát hành hóa đơn** → Terminal Enter → **Đã thanh toán** → ↑ Enter → `duplicate` | "Tiền về tự ghi, không ghi trùng" |
+| D4 | Win+4 Quản trị | Dashboard 6 tháng | "Chỉ số có tử số, mẫu số, mục tiêu" |
+| C | Win+1 | Slide 18 | "Hạn chế: X-quang, chưa thử ở phòng khám thật" |
+
+Mốc demo: **0:20** check-in xong · **1:15** đang hiện cảnh báo · **1:50** đóng phiên · **2:40** đã thanh toán · **3:00** về slide.
 
 ## Phụ lục 2. Bị nhắc giờ thì cắt theo thứ tự
 
-1. Mọi phần ✚ (AI soạn ghi chú, quét QR, hẹn tiếp, lịch tháng 1, nhật ký kiểm toán).
+1. Mọi phần ✚.
 2. Slide 11–14: lướt trong 20 giây, chỉ nói "phần này em demo trực tiếp".
-3. Lần chạy lặp lệnh ngân hàng (D3 bước 4, 20 giây): chỉ **nói** câu về không ghi trùng.
-4. D4 tra cứu lịch sử (40 giây): chỉ nói một câu về đường dẫn bảo mật.
+3. D4 dashboard (15 giây): nói một câu về số liệu khi quay về slide.
+4. Lần chạy lại lệnh ngân hàng (D3 bước 3): chỉ **nói** câu về không ghi trùng.
+5. Vẫn thiếu giờ: chuyển sang **bản 90 giây** (mục 3.6).
 
 **Không cắt** cảnh báo dị ứng (D2) và tiền về tự ghi (D3). Đây là hai điểm mạnh nhất của phần demo.
 
@@ -538,6 +544,11 @@ Sau mỗi lượt, ghi lại bước chậm nhất rồi tập riêng bước đ
 
 | Yêu cầu | Làm gì |
 |---|---|
+| Xem bệnh nhân tra cứu lịch sử | Cửa sổ 2: menu **Bệnh nhân** → gõ `0909869678` → mở hồ sơ anh Sơn → **Gửi link tra cứu lịch sử** → **Sao chép**. Cửa sổ 1 (chế độ điện thoại): dán đường dẫn, chỉ vào lần khám hôm nay, răng 37, đơn Clindamycin. Nói: "Không cần tài khoản; đường dẫn hạn 7 ngày, máy chủ chỉ lưu mã băm SHA-256 của đường dẫn." |
+| Xem phân quyền | Đặt cửa sổ 4 và cửa sổ 3 cạnh nhau: menu quản trị có **Nhân sự**, **Bảng lương**, **Vai trò & quyền**, **Nhật ký kiểm toán**; menu bác sĩ chỉ có **Hàng chờ của tôi**, **Lịch của tôi**, **Bệnh nhân của tôi**, **Lương của tôi**. |
+| Xem lịch tháng 1 | **Lịch hẹn** → **Tháng** → **Kỳ sau**: lịch tháng 1 đã kín. |
+| Xem nhật ký vừa ghi | **Nhật ký kiểm toán**, lọc hôm nay: check-in, đóng phiên khám, tiền chuyển khoản vừa ghi. |
+| Xem AI soạn ghi chú | Trong phiên khám, tab **Ghi chú** → **AI soạn từ ghi nhanh**: gõ `dau R37 3 ngay, tram composite, TD 1 tuan` → **Soạn ghi chú** → **Thêm vào ghi chú**. Nói: "AI chỉ soạn nháp từ đúng dòng bác sĩ gõ, không nhận tên hay số điện thoại bệnh nhân, và không tự lưu." |
 | Xem bệnh nhân tự đặt lịch | Cửa sổ 1 → **Đặt lịch khám** → gõ `khám` → **Khám tổng quát & tư vấn** → **Xem hồ sơ** một bác sĩ → **Chọn bác sĩ này và xem giờ trống** → **Ngày** chọn ngày mai → giờ trống → **Tiếp tục** → nhập họ tên, SĐT của khách mới → tích đồng ý → **Gửi yêu cầu đặt lịch**. Sau đó cửa sổ 2 → **Yêu cầu đặt lịch** → **Xử lý yêu cầu** → **Xác nhận lịch hẹn**. |
 | Xem các tính năng AI | Theo `DEMO_TUNG_BUOC.md`, kịch bản B: tóm tắt hồ sơ, soạn tin nhắc lịch, trợ lý dạng chat, nhận xét báo cáo. |
 | Xem kế hoạch điều trị | Menu **Điều trị chờ đặt lịch**: bệnh nhân đã đồng ý kế hoạch nhưng chưa làm xong, có nút **Gọi** và **Đặt lịch**. |

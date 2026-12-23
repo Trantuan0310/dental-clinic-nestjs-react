@@ -92,3 +92,23 @@
   - `DEMO_CHECK=1 bash scripts/demo-months-vps.sh` để xem dữ liệu hiện tại;
   - chạy lệnh `DEMO_FREE=... DEMO_FREE_DATE=<ngày bảo vệ>` ở mục 1.1 của `docs/10_Thesis/HUONG_DAN_THUYET_TRINH_DEMO.md`;
   - sáng ngày bảo vệ chạy lại lệnh đó với ngày hôm ấy.
+
+## 2026-12-23 — Demo 3 phút; sửa lý do khám ở nút "Bắt đầu khám" của bác sĩ; lệnh báo tiền về một chạm
+
+- Người dùng thấy demo 5 phút 40 quá dài. `HUONG_DAN_THUYET_TRINH_DEMO.md` (kèm Word/PDF 27 trang) đổi sang demo 3 phút: D1 check-in → D2 khám → D3 thu tiền → D4 dashboard. Có thêm:
+  - bảng mốc giờ, bản 90 giây;
+  - mục 5 luyện tập: bệnh nhân tập thay anh Sơn, lệnh mỗi buổi, 5 lượt bấm giờ, mẹo;
+  - chuyển cửa sổ bằng Win+số;
+  - tra cứu lịch sử và phân quyền chuyển sang Phụ lục 3.
+- Chạy thử cả chuỗi bấm bằng Playwright trên bản sao CSDL demo (`paytest`, cục bộ). Phát hiện lỗi thật: nút **Bắt đầu khám** ở Hàng chờ của tôi (`POST /appointments/:id/start-encounter`) không chép lý do khám của lịch hẹn vào ghi chú, nên đóng phiên báo 422 (BR-MR-013) nếu bác sĩ không gõ lại; đường lễ tân thì có chép.
+  - Sửa: hàm chung `startNoteFromBooking` (`medical-records/domain/booking-note.ts`), gọi ở cả hai đường.
+  - Test mới hỏng khi chưa sửa, qua khi đã sửa.
+- `scripts/demo-pay-vps.sh`:
+  - tự tìm hóa đơn mới nhất hôm nay của bệnh nhân demo; khóa đọc trong container backend;
+  - mã giao dịch `DEMO-<mã HĐ>`, nên chạy lại trả `duplicate`;
+  - thử với backend cục bộ: `recorded` → hóa đơn tự **Đã thanh toán** sau ≤ 8 giây, đúng một phiếu thu; chạy lại → `duplicate`.
+- Kiểm tra: tsc; 1.823/1.823 unit test; eslint không thêm lỗi; `bash -n`.
+- Còn lại:
+  - PR vào main (chờ người dùng đồng ý), chờ 10 check;
+  - deploy;
+  - người dùng tập theo mục 5.
