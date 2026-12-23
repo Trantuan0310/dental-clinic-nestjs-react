@@ -5,6 +5,7 @@ import * as argon2 from 'argon2';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { BillingService } from '../../src/billing/billing.service';
+import { InboxService } from '../../src/notifications/inbox.service';
 import { JwtService } from '@nestjs/jwt';
 import { createTestApp } from '../helpers/create-test-app';
 import { clinicDateOnly } from '../../src/common/date-range.util';
@@ -531,11 +532,20 @@ describe('Real HTTP and PostgreSQL regression', () => {
       .send({ discountType: 'PERCENT', discountValue: 0, version: discounted.version })
       .expect(200);
   });
-  it('issues the invoice', async () => {
+  it('issues the invoice, and the "waiting to be issued" notice settles by itself', async () => {
+    const inbox = app.get(InboxService);
+    await inbox.scanEvents();
+    const unread = { type: 'draftInvoice', targetId: invoiceId, readAt: null };
+    expect(await db.notification.count({ where: unread })).toBeGreaterThan(0);
+    await inbox.settleHandled();
+    // Still a draft: the notice stays.
+    expect(await db.notification.count({ where: unread })).toBeGreaterThan(0);
     const i = await db.invoice.findUniqueOrThrow({ where: { id: invoiceId } });
     await api('post', `/billing/invoices/${invoiceId}/issue`)
       .send({ version: i.version })
       .expect(200);
+    await inbox.settleHandled();
+    expect(await db.notification.count({ where: unread })).toBe(0);
   });
   it('rejects overpayment without a payment row', async () => {
     const r = await api('post', `/billing/invoices/${invoiceId}/payments`).send({

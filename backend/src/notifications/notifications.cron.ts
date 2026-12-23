@@ -17,6 +17,7 @@ export class NotificationsCron {
     this.scanning = true;
     try {
       await this.inbox.scanEvents();
+      await this.inbox.settleHandled();
     } catch (err: unknown) {
       this.logger.error(`scanEvents failed: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
