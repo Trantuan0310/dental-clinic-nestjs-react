@@ -1,5 +1,5 @@
 import { useAuthStore } from '@/stores/authStore';
-import { api, tokenStore, unwrap } from '@/lib/api';
+import { api, isSessionRejected, postRefresh, tokenStore, unwrap } from '@/lib/api';
 import type { AuthEnvelope, LoginResponse, UserInfo } from '@/types/auth';
 
 const setSession = (payload: LoginResponse) => {
@@ -11,11 +11,10 @@ const clearSession = () => {
   tokenStore.clear();
 };
 
-// Refresh tokens rotate on every use (old one revoked, new one issued), so
-// two callers racing to refresh at once — e.g. StrictMode's double effect
-// invocation on SessionBoot's mount — send the same stale cookie twice: the
-// first call rotates it, the second trips reuse detection and fails. Single-
-// flighting refresh() so concurrent callers share one in-flight request.
+// Refresh tokens rotate on every use, so callers racing to refresh at once —
+// e.g. StrictMode's double effect invocation on SessionBoot's mount — share
+// one in-flight request. Two tabs cannot share it: for them the server accepts
+// a token it rotated moments ago (REFRESH_ROTATION_GRACE_MS).
 let refreshInFlight: Promise<LoginResponse | null> | null = null;
 
 export const authApi = {
@@ -46,13 +45,13 @@ export const authApi = {
     if (refreshInFlight) return refreshInFlight;
     refreshInFlight = (async () => {
       try {
-        const payload = unwrap(
-          (await api.post<AuthEnvelope<LoginResponse>>('/auth/refresh')).data,
-        );
+        const payload = unwrap(await postRefresh<AuthEnvelope<LoginResponse>>());
         setSession(payload);
         return payload;
-      } catch {
-        clearSession();
+      } catch (error) {
+        // Unreachable server: stay signed in, the page's own requests refresh
+        // again once it answers.
+        if (isSessionRejected(error)) clearSession();
         return null;
       } finally {
         refreshInFlight = null;

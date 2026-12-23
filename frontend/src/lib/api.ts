@@ -67,6 +67,28 @@ function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+/**
+ * Ask for a new session, trying again over a dropped connection or a server
+ * that is restarting. Safe to repeat: the server accepts a refresh token it
+ * rotated moments ago, so a lost answer does not end the session.
+ */
+export async function postRefresh<T>(): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const resp = await axios.post<T>(`${API_BASE_URL}/auth/refresh`, {}, { withCredentials: true });
+      return resp.data;
+    } catch (error) {
+      if (isSessionRejected(error) || attempt >= RETRY_DELAYS_MS.length) throw error;
+      await sleep(RETRY_DELAYS_MS[attempt]);
+    }
+  }
+}
+
+/** The server refused the session, as opposed to not being reachable. */
+export function isSessionRejected(error: unknown): boolean {
+  return axios.isAxiosError(error) && !isRetryableError(error.response?.status);
+}
+
 api.interceptors.response.use(
   (resp) => resp,
   async (error: AxiosError) => {
@@ -104,12 +126,7 @@ api.interceptors.response.use(
       original._retry = true;
       isRefreshing = true;
       try {
-        const resp = await axios.post<{ data: { accessToken: string } }>(
-          `${API_BASE_URL}/auth/refresh`,
-          {},
-          { withCredentials: true },
-        );
-        const newToken = resp.data.data.accessToken;
+        const newToken = (await postRefresh<{ data: { accessToken: string } }>()).data.accessToken;
         tokenStore.set(newToken);
         flushQueue(newToken);
         original.headers = original.headers ?? {};
@@ -117,9 +134,13 @@ api.interceptors.response.use(
         return api(original);
       } catch (refreshError) {
         flushQueue(null);
-        tokenStore.clear();
-        const { useAuthStore } = await import('@/stores/authStore');
-        useAuthStore.getState().clear();
+        // Only a refusal ends the session; with the network down the user
+        // stays signed in and the next request tries again.
+        if (isSessionRejected(refreshError)) {
+          tokenStore.clear();
+          const { useAuthStore } = await import('@/stores/authStore');
+          useAuthStore.getState().clear();
+        }
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

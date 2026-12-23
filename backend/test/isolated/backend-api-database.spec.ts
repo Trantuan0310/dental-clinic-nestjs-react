@@ -964,10 +964,25 @@ describe('Real HTTP and PostgreSQL regression', () => {
       .set('Cookie', cookies.other)
       .expect(200);
     expect(r.body.data.accessToken).toEqual(expect.any(String));
+    // The same browser asking again at once (a second tab, a double reload)
+    // keeps its session: only a replay after the grace is reuse.
+    const again = await Promise.all(
+      [1, 2].map(() =>
+        request(app.getHttpServer()).post('/api/v1/auth/refresh').set('Cookie', cookies.other),
+      ),
+    );
+    expect(again.map(x => x.status)).toEqual([200, 200]);
+    const live = { userId: users.other, revokedAt: null };
+    expect(await db.refreshToken.count({ where: live })).toBeGreaterThanOrEqual(3);
+    await db.refreshToken.updateMany({
+      where: { userId: users.other, replacedByToken: { not: null } },
+      data: { revokedAt: new Date(Date.now() - 60_000) },
+    });
     await request(app.getHttpServer())
       .post('/api/v1/auth/refresh')
       .set('Cookie', cookies.other)
       .expect(401);
+    expect(await db.refreshToken.count({ where: live })).toBe(0);
   });
   it('logs out and revokes the refresh cookie', async () => {
     const r = await api('post', '/auth/logout', 'reception')

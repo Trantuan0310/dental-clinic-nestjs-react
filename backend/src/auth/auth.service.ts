@@ -68,6 +68,13 @@ export class AuthService {
   };
 
   private readonly REFRESH_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+  /**
+   * How long a refresh token that was just rotated is still accepted. One
+   * browser sends the same cookie twice whenever two tabs load together, or a
+   * page is reloaded before the first answer (with the new cookie) arrives;
+   * without this, that signed the user out on every device.
+   */
+  private readonly REFRESH_ROTATION_GRACE_MS = 30 * 1000;
   private readonly PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
   private readonly ACCESS_TOKEN_TTL_SEC = 15 * 60;
   private readonly LOCKOUT_DURATION_MS = 15 * 60 * 1000;
@@ -377,7 +384,7 @@ export class AuthService {
     const ipAddress = request.ip || null;
     const userAgent = request.get('user-agent') || null;
 
-    const user = await this.getUserFromRefreshToken(request);
+    const { user, nextTokenId } = await this.claimRefreshToken(request);
 
     const roles = user.userRoles.map(ur => ur.role.code);
     const permissions = [
@@ -387,7 +394,7 @@ export class AuthService {
     ];
 
     const accessToken = this.generateAccessToken(user.id, user.email, permissions);
-    const refreshToken = await this.createRefreshToken(user.id, ipAddress, userAgent);
+    const refreshToken = await this.createRefreshToken(user.id, ipAddress, userAgent, nextTokenId);
 
     return {
       accessToken,
@@ -663,6 +670,7 @@ export class AuthService {
     userId: string,
     ipAddress: string | null,
     userAgent: string | null,
+    id: string = crypto.randomUUID(),
   ): Promise<string> {
     const token = crypto.randomUUID();
     const tokenHash = this.hashToken(token);
@@ -670,6 +678,7 @@ export class AuthService {
 
     await this.prisma.refreshToken.create({
       data: {
+        id,
         userId,
         tokenHash,
         expiresAt,
@@ -681,7 +690,11 @@ export class AuthService {
     return token;
   }
 
-  private async getUserFromRefreshToken(request: Request) {
+  /**
+   * Spend the request's refresh token: its user, and the id the token that
+   * replaces it must be created with.
+   */
+  private async claimRefreshToken(request: Request) {
     const ipAddress = request.ip || null;
     const userAgent = request.get('user-agent') || null;
     const cookieToken = this.extractRefreshTokenFromCookie(request);
@@ -709,15 +722,16 @@ export class AuthService {
     // still unrevoked. Reading revokedAt and then writing it in two separate
     // steps let two concurrent /auth/refresh calls on the same cookie both
     // pass the read before either committed the revoke, so both walked away
-    // with a fresh session; the second use of a token (attacker replay, or
-    // just the losing side of a race) must land in the reuse-detected branch
-    // below instead, never in a second successful rotation.
+    // with a fresh session unnoticed; the second use of a token must land in
+    // the branch below. The successor's id is written by the same update, so
+    // the loser of a race always sees that the token was rotated.
+    const nextTokenId = crypto.randomUUID();
     const claimed = await this.prisma.refreshToken.updateMany({
       where: { id: refreshToken.id, revokedAt: null },
-      data: { revokedAt: new Date() },
+      data: { revokedAt: new Date(), replacedByToken: nextTokenId },
     });
 
-    if (claimed.count === 0) {
+    if (claimed.count === 0 && !(await this.wasJustRotated(refreshToken.id))) {
       await this.prisma.refreshToken.updateMany({
         where: { userId: refreshToken.userId, revokedAt: null },
         data: { revokedAt: new Date() },
@@ -735,8 +749,33 @@ export class AuthService {
     }
 
     const user = await this.getUserWithRolesAndPermissions(refreshToken.userId);
+    // The loser of a race opens its own session next to the winner's.
+    return { user, nextTokenId: claimed.count === 0 ? crypto.randomUUID() : nextTokenId };
+  }
 
-    return user;
+  /**
+   * True when a spent token was rotated moments ago and the session it was
+   * rotated into still stands: the same browser asking twice, not a stolen
+   * cookie. A token ended any other way (sign-out, password change, revoked by
+   * an admin) has no live successor, so replaying it is still reuse.
+   */
+  private async wasJustRotated(tokenId: string): Promise<boolean> {
+    const since = Date.now() - this.REFRESH_ROTATION_GRACE_MS;
+    let id = tokenId;
+    // Several reloads in a row rotate several times within the grace.
+    for (let hop = 0; hop < 10; hop++) {
+      const spent = await this.prisma.refreshToken.findUnique({
+        where: { id },
+        select: { revokedAt: true, replacedByToken: true },
+      });
+      // No row yet: the winner has claimed the token and is about to create
+      // its successor.
+      if (!spent) return hop > 0;
+      if (!spent.revokedAt) return hop > 0;
+      if (!spent.replacedByToken || spent.revokedAt.getTime() < since) return false;
+      id = spent.replacedByToken;
+    }
+    return false;
   }
 
   private extractRefreshTokenFromCookie(request: Request): string | null {
