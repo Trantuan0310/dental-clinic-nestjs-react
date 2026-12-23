@@ -136,6 +136,8 @@ export const vi = {
   yes: 'Có', no: 'Không',
   appError: {
     title: 'Trang chưa tải được',
+    offlineTitle: 'Mất kết nối mạng',
+    offline: 'Đang chờ mạng. Trang sẽ tự mở khi có kết nối trở lại.',
     staleVersion: 'Hệ thống vừa được cập nhật. Tải lại trang để dùng phiên bản mới.',
     generic: 'Đã có lỗi khi mở trang này. Hãy tải lại trang; nếu vẫn lỗi, báo cho quản trị viên.',
     reload: 'Tải lại trang',
