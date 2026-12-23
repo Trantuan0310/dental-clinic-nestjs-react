@@ -65,6 +65,7 @@ import {
 } from '../appointments/domain/queue';
 import { APPOINTMENT_STATUS_LABEL } from '../appointments/domain/status-label';
 import { reopenCancelledEncounter } from './domain/reopen-encounter';
+import { startNoteFromBooking } from './domain/booking-note';
 import { dentistCanReadPatient } from '../common/dentist-patient-access';
 
 /** left_reason of a visit whose exam, started on an earlier day, was cancelled. */
@@ -403,14 +404,7 @@ export class MedicalRecordsService {
         ).id;
       if (!existing) {
         opened = true;
-        // The reason the patient gave when booking starts the clinical note,
-        // so the chief complaint (needed to close, BR-MR-013) is already there.
-        const reason = (current.chiefComplaint ?? current.reason ?? '').trim();
-        if (reason) {
-          await tx.clinicalNote.create({
-            data: { encounterId, chiefComplaint: reason.slice(0, 2000), lastEditedBy: actor.sub },
-          });
-        }
+        await startNoteFromBooking(tx, encounterId, current, actor.sub);
       }
       // BR-APPT-034: the exam start is part of the visit's history.
       if (current.status === 'CHECKED_IN') {

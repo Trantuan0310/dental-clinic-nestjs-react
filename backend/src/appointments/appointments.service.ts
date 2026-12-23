@@ -103,6 +103,7 @@ import {
 } from './domain/queue';
 import { APPOINTMENT_STATUS_LABEL } from './domain/status-label';
 import { reopenCancelledEncounter } from '../medical-records/domain/reopen-encounter';
+import { startNoteFromBooking } from '../medical-records/domain/booking-note';
 import { dentistHasTreatedPatient } from '../common/dentist-patient-access';
 import { dentistProfileFilter, SCHEDULABLE_ACCOUNT_WHERE } from '../staff/staff-rules';
 import { calendarProblems } from './domain/day-calendar-loader';
@@ -815,7 +816,12 @@ export class AppointmentsService {
             startedAt: new Date(),
           },
         }));
-      if (!existing) openedFor = appt.patientId;
+      if (!existing) {
+        openedFor = appt.patientId;
+        // As at the front desk: the booking reason starts the note, so the
+        // doctor does not retype it before closing (BR-MR-013).
+        await startNoteFromBooking(tx, encounter.id, appt, actor.sub);
+      }
       // BR-APPT-034: the exam start is part of the visit's history.
       if (appt.status === AppointmentStatus.CHECKED_IN) {
         await this.audit.log(

@@ -894,6 +894,36 @@ describe('AppointmentsService', () => {
       );
     });
 
+    it('startEncounter() starts the clinical note with the booking reason (BR-MR-013)', async () => {
+      const ownAppt = {
+        ...otherDentistAppt,
+        patientId: 'patient-9',
+        dentistId: 'dentist-self',
+        status: AppointmentStatus.CHECKED_IN,
+        chiefComplaint: 'Đau răng hàm dưới bên trái khi ăn nhai',
+        reason: null,
+      };
+      (prisma.appointment.findUnique as jest.Mock).mockResolvedValue(ownAppt);
+      (prisma.encounter.findUnique as jest.Mock).mockResolvedValue(null);
+      (prisma.appointment.update as jest.Mock).mockResolvedValue({
+        ...ownAppt,
+        status: AppointmentStatus.IN_PROGRESS,
+      });
+      (prisma.encounter.create as jest.Mock).mockResolvedValue({ id: 'encounter-1' });
+
+      await service.startEncounter('appt-1', dentistActor);
+
+      // The doctor's queue now matches the front-desk path: closing does not
+      // need the reason typed again.
+      expect(prisma.clinicalNote.create).toHaveBeenCalledWith({
+        data: {
+          encounterId: 'encounter-1',
+          chiefComplaint: 'Đau răng hàm dưới bên trái khi ăn nhai',
+          lastEditedBy: dentistActor.sub,
+        },
+      });
+    });
+
     it('startEncounter() recovers an IN_PROGRESS appointment missing its encounter', async () => {
       const ownAppt = {
         ...otherDentistAppt,
@@ -935,6 +965,8 @@ describe('AppointmentsService', () => {
 
       expect(result.encounter.id).toBe('encounter-cancelled');
       expect(prisma.encounter.create).not.toHaveBeenCalled();
+      // The note made at the first start is kept; no second one.
+      expect(prisma.clinicalNote.create).not.toHaveBeenCalled();
       expect(prisma.encounter.update).toHaveBeenCalledWith({
         where: { id: 'encounter-cancelled' },
         data: expect.objectContaining({

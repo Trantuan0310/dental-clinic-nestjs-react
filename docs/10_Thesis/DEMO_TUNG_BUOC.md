@@ -1,5 +1,7 @@
 # Demo GenSmile từng bước
 
+> Bản dùng để bảo vệ (demo 3 phút, bản 90 giây, cách luyện tập): `HUONG_DAN_THUYET_TRINH_DEMO.md`. Tài liệu này giữ các kịch bản dài hơn để giới thiệu.
+
 Tài liệu gồm hai kịch bản, chọn một:
 
 - **Kịch bản A – Luồng chính:** đặt lịch → tiếp nhận → khám, điều trị → thu tiền → hẹn tái khám → bệnh nhân xem lịch sử → quản lý xem số liệu. Không dùng AI.
@@ -76,7 +78,7 @@ Lệnh này tạo lịch hẹn vài phút nữa cho bệnh nhân **Dương Văn 
 1. Menu **Hàng chờ của tôi** → thẻ Dương Văn Sơn → **Bắt đầu khám** → xác nhận **Bắt đầu khám**.
    - Đầu trang có thẻ **Tiền sử và dị ứng**, chữ Penicillin màu đỏ.
    - **Nói:** "Bác sĩ chỉ thấy bệnh nhân của mình. Vừa mở phiên khám, thẻ tiền sử và dị ứng nằm ngay đầu trang: anh Sơn dị ứng Penicillin, hiện màu đỏ để bác sĩ không bỏ sót."
-2. **Lý do khám**: tab **Ghi chú** → loại **Lý do khám** → **Thêm ghi chú** → gõ `Đau răng 37 ba ngày, ăn nhai đau` → **Thêm**.
+2. **Lý do khám**: từ bản 23/12/2026, lý do bệnh nhân nói lúc đặt lịch tự vào hồ sơ khi bấm **Bắt đầu khám**; bước này chỉ cần khi lịch hẹn không có lý do. Khi đó: tab **Ghi chú** → loại **Lý do khám** → **Thêm ghi chú** → gõ `Đau răng 37 ba ngày, ăn nhai đau` → **Thêm**.
 3. **Xem răng**: tab **Điều trị & sơ đồ răng** → bấm **răng 37**. Màn hình hiện các lần điều trị trước của răng này.
    - **Nói:** "Sơ đồ hai cung răng theo hệ đánh số FDI, mỗi răng tô màu theo tình trạng. Bấm răng 37 là thấy ngay răng này đã được điều trị gì, ngày nào, bác sĩ nào, mở lại được phiên khám cũ. Đây là điểm khác biệt của phần mềm nha khoa so với phần mềm phòng khám thông thường."
 4. **Thêm điều trị**: **Thêm điều trị cho răng này** → Dịch vụ từ danh mục: **Trám răng composite** (giá tự điền) → **Thêm**.

@@ -118,6 +118,8 @@ Giờ hẹn phải là giờ **sắp tới**. Lịch hẹn quá giờ check-in h
 
 ### 3.3. Lệnh mô phỏng ngân hàng báo tiền về
 
+> **Từ 23/12/2026 dùng lệnh trên VPS, không cần khóa, không sửa gì:** `cd /opt/dental-clinic/production && bash scripts/demo-pay-vps.sh`. Lệnh tự tìm hóa đơn mới nhất hôm nay của anh Sơn (hoặc `DEMO_PATIENT=<SĐT hoặc mã>`), gửi đúng số tiền còn nợ, và chạy lại thì trả `duplicate`. Các lệnh curl dưới đây chỉ để tham khảo.
+
 SePay gọi webhook này khi tài khoản phòng khám nhận tiền. Khóa là `BANK_WEBHOOK_API_KEY` trong `.env.production` trên VPS — **chỉ dán vào terminal lúc chuẩn bị, không lưu vào tài liệu hay chụp màn hình**.
 
 Bash (Linux, macOS, Git Bash):
