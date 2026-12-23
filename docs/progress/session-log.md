@@ -112,3 +112,11 @@
   - PR vào main (chờ người dùng đồng ý), chờ 10 check;
   - deploy;
   - người dùng tập theo mục 5.
+
+## 2026-12-23 — PR #125 đã merge
+
+- PR #125 squash vào main (251d723), 10/10 check xanh trên b1877ad; nhánh đã merge lại main.
+- Việc tiếp theo (người dùng chạy trên VPS):
+  - deploy từ main; `ls scripts/demo-pay-vps.sh` phải có file;
+  - chạy lệnh dữ liệu demo (`DEMO_CHECK=1`, rồi `DEMO_FREE=... DEMO_FREE_DATE=<ngày bảo vệ>`) nếu chưa chạy;
+  - tập theo mục 5 của `HUONG_DAN_THUYET_TRINH_DEMO.md`, dùng bệnh nhân tập.
