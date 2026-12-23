@@ -120,3 +120,18 @@
   - deploy từ main; `ls scripts/demo-pay-vps.sh` phải có file;
   - chạy lệnh dữ liệu demo (`DEMO_CHECK=1`, rồi `DEMO_FREE=... DEMO_FREE_DATE=<ngày bảo vệ>`) nếu chưa chạy;
   - tập theo mục 5 của `HUONG_DAN_THUYET_TRINH_DEMO.md`, dùng bệnh nhân tập.
+
+## 2026-12-23 — Rà lỗi trước buổi bảo vệ (giả lập ngày 29/12 và tháng 1/2027)
+
+- Cách thử: PostgreSQL và backend chạy với đồng hồ giả (libfaketime), giao diện là bản build production, giới hạn request như VPS, mạng trễ 120 ms. Chạy cả chuỗi demo ở 6 thời điểm (sáng, trưa, chiều, tối Chủ nhật 3/1/2027), 171 lượt trang × 3 lần, bộ test API ở 29/12 và 4/1/2027.
+- Lỗi tìm được và đã sửa (nhánh `claude/trusting-gauss-8544yk`, chưa merge):
+  - **F5 hai lần liền hoặc hai tab tải cùng lúc bị đăng xuất mọi nơi** (tái hiện 4/4 và 6/6): token làm mới vừa đổi bị coi là bị trộm. Nay chấp nhận trong 30 giây qua `replaced_by_token` (cột có sẵn, không cần migration).
+  - Mất mạng lúc làm mới phiên bị đẩy ra trang đăng nhập; nay chỉ kết thúc phiên khi máy chủ từ chối.
+  - Mất wifi lúc bấm menu ra trang trắng; nay báo "đang chờ mạng" rồi tự mở, và tải sẵn 10 trang hay dùng.
+  - Bấm đúp làm hộp thoại vừa mở đã đóng.
+  - Chuông thông báo dồn 99+ "hóa đơn nháp chờ phát hành" dù đã thu tiền; tác vụ 2 phút nay tự khép.
+  - Thông báo "Tạo kỳ lương mới" sau khi tạo xong; nay "Đã tạo kỳ lương" (và 4 chỗ tương tự).
+  - Lệnh đặt lịch demo: tự bỏ lượt tập làm dở. Lệnh dữ liệu tháng: nghỉ Tết Dương lịch 1/1/2027; bác sĩ demo chưa có lịch mẫu không làm dừng lệnh.
+- `HUONG_DAN_THUYET_TRINH_DEMO.md` (Word/PDF): chọn thẻ **Chưa đến** trước khi gõ SĐT, không F5 cửa sổ Dashboard, giới hạn đăng nhập, xử lý rớt wifi, câu hỏi về phiên bị đánh cắp.
+- Kiểm tra: 1.829/1.829 unit test; test API qua ở 29/12/2026 và 4/1/2027; typecheck, lint, build frontend.
+- Còn lại: PR vào main (chờ người dùng), deploy trước buổi tập.

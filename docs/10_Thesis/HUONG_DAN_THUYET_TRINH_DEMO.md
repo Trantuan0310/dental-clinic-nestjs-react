@@ -52,10 +52,12 @@ DEMO_FREE=tuanstyle0310@gmail.com DEMO_FREE_DATE=2026-12-29 bash scripts/demo-mo
 
 Cuối lệnh in bảng tổng kết theo tháng (số ca khám xong, vắng, hủy, sắp tới, doanh thu) và phần "Kiểm tra sau khi sửa" phải toàn số 0.
 
-**Bản deploy phải có hai thay đổi ngày 23/12** (kiểm tra: `ls scripts/demo-pay-vps.sh` có file):
+**Bản deploy phải có các thay đổi ngày 23/12** (kiểm tra: `grep -c HOLIDAYS backend/prisma/seed-demo-months.ts` in ra số khác 0):
 
 - lý do khám lúc đặt lịch tự vào hồ sơ khi bác sĩ bấm **Bắt đầu khám** ở hàng chờ; bản cũ bắt phải gõ lại mới đóng được phiên;
-- lệnh `scripts/demo-pay-vps.sh` báo tiền về cho hóa đơn mới nhất hôm nay của anh Sơn. Lệnh tự lấy mã hóa đơn, số tiền và khóa, không phải sửa gì.
+- lệnh `scripts/demo-pay-vps.sh` báo tiền về cho hóa đơn mới nhất hôm nay của anh Sơn. Lệnh tự lấy mã hóa đơn, số tiền và khóa, không phải sửa gì;
+- bấm F5 hai lần liền, mở nhiều tab cùng lúc hay rớt wifi không còn bị đăng xuất hoặc ra trang trắng;
+- chuông thông báo tự khép các việc đã xong (bản cũ dồn tới 99+).
 
 **Thông tin demo (chép ra giấy):**
 
@@ -96,7 +98,8 @@ Cuối lệnh in bảng tổng kết theo tháng (số ca khám xong, vắng, h�
 4. Điện thoại có app ngân hàng để quét QR. **Không chuyển tiền.**
 5. Phóng to trình duyệt 125%, tắt thông báo của hệ điều hành, đóng các tab khác, cắm sạc. Có sẵn mạng 4G dự phòng. Dùng chuột rời, không dùng bàn di chuột.
 6. PowerPoint mở ở slide 1, chế độ trình chiếu (F5). Nếu có hai màn hình, dùng Presenter View để đọc ghi chú.
-7. Kiểm tra cuối:
+7. Đăng nhập lần lượt từng cửa sổ. Hệ thống chỉ cho 5 lần đăng nhập mỗi phút, và khóa tài khoản 15 phút nếu sai mật khẩu 5 lần.
+8. Kiểm tra cuối:
    - [ ] `https://gensmile.online/health` hiện `"status":"ok"`.
    - [ ] Ba cửa sổ 2, 3, 4 đã đăng nhập đúng vai.
    - [ ] Terminal đã SSH, lệnh đã gõ sẵn.
@@ -111,7 +114,7 @@ DEMO_APPT_AT=now DEMO_DENTIST="tuanstyle0310@gmail.com" DEMO_PATIENT=0909869678 
 - Lệnh tạo lịch hẹn **đã xác nhận**, dịch vụ "Khám tổng quát & tư vấn", vào mốc 5 phút kế tiếp cách hiện tại ít nhất 5 phút. Kết quả in giờ hẹn; ghi lại giờ này.
 - Check-in được trong khoảng từ 15 phút trước đến 30 phút sau giờ hẹn. Phần slide mất khoảng 8 phút 30, nên chạy lệnh ngay trước khi lên nói (hoặc nhờ người hỗ trợ chạy) là vừa.
 - Nếu buổi bảo vệ bị lùi quá 20 phút so với lúc chạy lệnh, chạy lại lệnh; lịch cũ do script tạo sẽ được thay.
-- Chạy xong, bấm F5 ở **cửa sổ 2 – Lễ tân**, rồi **gõ sẵn** `0909869678` vào ô **Tìm theo tên, số điện thoại hoặc mã bệnh nhân**. Trên bảng chỉ còn dòng của anh Sơn.
+- Chạy xong, bấm F5 ở **cửa sổ 2 – Lễ tân**, chọn thẻ **Chưa đến**, rồi **gõ sẵn** `0909869678` vào ô **Tìm theo tên, số điện thoại hoặc mã bệnh nhân**. Trên bảng chỉ còn đúng một dòng của anh Sơn (thẻ **Tất cả** còn hiện cả các lịch cũ đã hủy, dễ bấm nhầm).
 - Ở Terminal, gõ lại `bash scripts/demo-pay-vps.sh` (chưa Enter) nếu đã dùng Terminal để chạy lệnh trên.
 - Muốn dùng **bản 90 giây** (mục 3.6): check-in anh Sơn luôn lúc này.
 
@@ -375,7 +378,7 @@ Nhìn đồng hồ góc màn hình, hoặc nhờ người ngồi dưới giơ ta
 
 ### 3.3. D2. Bác sĩ khám (1:30) — Win+3
 
-Hàng chờ tự cập nhật khi chuyển sang cửa sổ. Không thấy anh Sơn thì bấm F5.
+Hàng chờ tự cập nhật khi chuyển sang cửa sổ. Không thấy anh Sơn thì bấm F5. Riêng cửa sổ 4 đừng F5: Dashboard sẽ quay về **Hôm nay**, phải chọn lại **6 tháng**.
 
 1. **Bấm:** thẻ anh Sơn → **Bắt đầu khám** → **Bắt đầu khám**.
 
@@ -415,6 +418,7 @@ Chỉ **Tên thuốc** là bắt buộc nên liều, số ngày để trống ch
 
 **Nếu lỗi:**
 
+- Rớt wifi: màn hình báo **Mất kết nối mạng** và tự mở lại khi có mạng; đừng đóng cửa sổ, bật 4G của điện thoại.
 - Terminal in `LỖI: …`: đọc lý do, thường là chưa bấm **Phát hành hóa đơn**. Bấm xong rồi Enter lại.
 - Lệnh không chạy được: ở hóa đơn bấm **Thu tiền** → chuyển khoản → xác nhận, và nói "khi đã nối ngân hàng, bước này hệ thống tự làm".
 
@@ -491,7 +495,7 @@ DEMO_PATIENT=<BN tập> bash scripts/demo-pay-vps.sh
 ```
 
 - Không chạy lệnh đầu buổi thì lịch bác sĩ demo hôm đó đã kín dữ liệu mẫu, và lệnh đặt lịch báo "Bác sĩ đã có lịch hẹn … chọn giờ khác".
-- Lượt trước phải đóng phiên khám xong thì mới tạo lượt sau được. Một lượt cả đặt lại mất khoảng 5 phút.
+- Lượt tập dở (đã check-in hoặc đang khám) không cần đóng: lệnh đặt lịch của lượt sau tự bỏ lượt đó. Một lượt cả đặt lại mất khoảng 5 phút.
 
 ### 5.3. Năm lượt, bấm giờ bằng điện thoại
 
@@ -563,6 +567,7 @@ Trả lời theo khuôn: **một câu kết luận → một chi tiết kỹ thu
 | Sao không chỉ dùng ràng buộc duy nhất? | Trùng lịch là trùng **khoảng thời gian** (có thời gian đệm), không phải trùng một giá trị, nên ràng buộc duy nhất không diễn đạt được. |
 | Webhook bị giả mạo thì sao? | Phải có khóa bí mật chung với dịch vụ ngân hàng (sai khóa là lỗi 401); chỉ ghi khi khớp mã hóa đơn và số tiền không vượt nợ; mã giao dịch duy nhất chống ghi trùng. |
 | AI có làm lộ dữ liệu bệnh nhân? | Không gửi tên, SĐT, ngày sinh. Ghi chú chỉ gửi dòng bác sĩ gõ; trợ lý chat thay bệnh nhân bằng mã P1, P2. Mỗi lần dùng đều ghi nhật ký, theo Nghị định 13/2023. |
+| Phiên đăng nhập bị đánh cắp thì sao? | Token truy cập chỉ sống 15 phút; token làm mới nằm trong cookie HttpOnly, đổi mới sau mỗi lần dùng. Token cũ bị dùng lại sau hơn 30 giây thì thu hồi mọi phiên của tài khoản và ghi nhật ký. 30 giây đầu được chấp nhận vì hai tab của cùng một trình duyệt có thể gửi trùng. |
 | Bác sĩ A xem được bệnh nhân của bác sĩ B không? | Không. Giới hạn theo dòng dữ liệu kiểm ở máy chủ cho mọi truy vấn; có kiểm thử API riêng cho việc này. |
 | Sửa hồ sơ sau khi đóng phiên? | Không sửa được, chỉ ghi bổ sung trong 30 ngày và giữ nguyên bản gốc, đúng yêu cầu hồ sơ bệnh án. |
 | Vì sao NestJS + Prisma + PostgreSQL? | TypeScript cả hai đầu; NestJS có module, guard, DI hợp với 24 module nghiệp vụ; PostgreSQL có giao dịch, khóa tư vấn, kiểu số thập phân cho tiền. |
