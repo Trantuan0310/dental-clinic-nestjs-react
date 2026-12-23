@@ -1,14 +1,14 @@
 # Kịch bản bảo vệ GenSmile: thuyết trình 18 slide và demo
 
-> Cập nhật 22/12/2026, theo bộ slide 18 trang và bản đang chạy (bệnh nhân dùng `gensmile.online`, nhân viên dùng `admin.gensmile.online`). Chữ in đậm trong phần **Bấm** là chữ thật trên giao diện, đã đối chiếu với mã nguồn.
+> Cập nhật 23/12/2026, theo bộ slide 18 trang và bản đang chạy (bệnh nhân dùng `gensmile.online`, nhân viên dùng `admin.gensmile.online`). Chữ in đậm trong phần **Bấm** là chữ thật trên giao diện. Chuỗi bấm của phần demo đã chạy thử từ đầu đến cuối trên bản cục bộ ngày 23/12.
 >
-> Tổng thời lượng **khoảng 14 phút 40 giây**, dưới mức tối đa 15 phút:
+> Tổng thời lượng **khoảng 12 phút**, chừa 3 phút dự phòng dưới mức tối đa 15 phút:
 >
 > - **Phần A**: thuyết trình 18 slide, 8 phút 30.
-> - **Phần B**: demo trực tiếp, 5 phút 40.
+> - **Phần B**: demo trực tiếp **3 phút**. Có sẵn **bản 90 giây** khi bị giục giờ (mục 3.6).
 > - **Phần C**: kết, 30 giây.
 >
-> Ký hiệu ✚ là phần thêm, chỉ làm khi còn dư giờ. Lệnh mô phỏng ngân hàng và bảng câu hỏi đầy đủ nằm ở `KICH_BAN_DEMO_BAO_VE.md` (mục 3.3 và mục 6).
+> Demo 3 phút chỉ phải gõ ba chỗ: `Amoxicillin`, `Clindamycin` và một dòng tóm tắt. Lý do khám tự vào hồ sơ từ lúc đặt lịch. Tiền về chạy bằng một lệnh đã gõ sẵn, không phải sửa mã hóa đơn. Cách tập cho nhanh ở **mục 5**. Ký hiệu ✚ là phần thêm, chỉ làm khi còn dư giờ.
 
 ---
 
@@ -18,8 +18,9 @@
 |---|---|---|
 | 0:00 – 8:20 | A. Slide 1 đến 17 | PowerPoint |
 | 8:20 – 8:30 | Slide 18 "Demo trực tiếp", chuyển sang trình duyệt | PowerPoint → Alt+Tab |
-| 8:30 – 14:10 | B. Demo D1 đến D5 | Bốn cửa sổ Chrome và Terminal |
-| 14:10 – 14:40 | C. Kết, mời câu hỏi | Quay lại slide 18 |
+| 8:30 – 11:30 | B. Demo 3 phút: D1 check-in → D2 khám → D3 thu tiền → D4 dashboard | Ba cửa sổ Chrome và Terminal |
+| 11:30 – 12:00 | C. Kết, mời câu hỏi | Quay lại slide 18 |
+| 12:00 – 15:00 | Dự phòng: sự cố, hoặc hội đồng hỏi chen | — |
 
 ---
 
@@ -51,6 +52,11 @@ DEMO_FREE=tuanstyle0310@gmail.com DEMO_FREE_DATE=2026-12-29 bash scripts/demo-mo
 
 Cuối lệnh in bảng tổng kết theo tháng (số ca khám xong, vắng, hủy, sắp tới, doanh thu) và phần "Kiểm tra sau khi sửa" phải toàn số 0.
 
+**Bản deploy phải có hai thay đổi ngày 23/12** (kiểm tra: `ls scripts/demo-pay-vps.sh` có file):
+
+- lý do khám lúc đặt lịch tự vào hồ sơ khi bác sĩ bấm **Bắt đầu khám** ở hàng chờ; bản cũ bắt phải gõ lại mới đóng được phiên;
+- lệnh `scripts/demo-pay-vps.sh` báo tiền về cho hóa đơn mới nhất hôm nay của anh Sơn. Lệnh tự lấy mã hóa đơn, số tiền và khóa, không phải sửa gì.
+
 **Thông tin demo (chép ra giấy):**
 
 | | |
@@ -61,30 +67,37 @@ Cuối lệnh in bảng tổng kết theo tháng (số ca khám xong, vắng, h�
 
 **Việc khác hôm trước:**
 
-- [ ] Tập dượt một lượt trọn vẹn (chạy lệnh ở mục 1.3 trước khi tập).
-- [ ] Quay video dự phòng từng bước D1 đến D5, lưu trên máy và USB.
+- [ ] Tập theo **mục 5**, với bệnh nhân tập, không dùng anh Sơn.
+- [ ] Quay video dự phòng một lượt demo 3 phút, lưu trên máy và USB.
 - [ ] Máy chiếu: cài phông Be Vietnam Pro, hoặc nhúng phông vào PowerPoint (File → Options → Save → Embed fonts).
 
 ### 1.2. Sáng hôm bảo vệ, 30 phút trước
 
 1. Chạy lại **lệnh 4** ở mục 1.1, với `DEMO_FREE_DATE` là hôm nay. Lệnh dọn các lịch hôm qua bị tự đánh "vắng", và lấp các giờ trống hôm nay.
-2. Mở **bốn cửa sổ Chrome, mỗi cửa sổ một profile riêng** (biểu tượng người dùng góc phải trên → **Thêm**). Hai tab cùng profile dùng chung phiên đăng nhập, nên không đăng nhập được hai vai cùng lúc.
+2. Mở **ba cửa sổ Chrome, mỗi cửa sổ một profile riêng** (biểu tượng người dùng góc phải trên → **Thêm**). Hai tab cùng profile dùng chung phiên đăng nhập, nên không đăng nhập được hai vai cùng lúc. Cửa sổ 1 chỉ cần khi làm phần thêm.
 
 | Cửa sổ | Địa chỉ mở sẵn | Đăng nhập | Để sẵn ở trang |
 |---|---|---|---|
-| **1 – Bệnh nhân** | `https://gensmile.online` | Không | Trang chủ, bật chế độ điện thoại: F12 → biểu tượng điện thoại |
 | **2 – Lễ tân** | `https://admin.gensmile.online/appointments/list` | Tài khoản lễ tân | **Danh sách lịch hẹn** (menu **Lịch hẹn** → **Xem dạng bảng**), ngày hôm nay |
 | **3 – Bác sĩ** | `https://admin.gensmile.online/my-queue` | `tuanstyle0310@gmail.com` | **Hàng chờ của tôi** |
 | **4 – Quản trị** | `https://admin.gensmile.online` | Tài khoản quản trị | **Dashboard**, khoảng thời gian **6 tháng** |
+| 1 – Bệnh nhân (chỉ cho phần thêm) | `https://gensmile.online` | Không | Trang chủ, chế độ điện thoại: F12 → biểu tượng điện thoại |
 
-3. Mở sẵn **Terminal** đã dán lệnh mô phỏng ngân hàng (mục 3.3 của `KICH_BAN_DEMO_BAO_VE.md`), chỉ còn sửa mã hóa đơn và số tiền. Khóa chỉ dán lúc chuẩn bị, không chụp màn hình.
+3. Mở **Terminal**, đăng nhập SSH vào VPS, rồi gõ sẵn lệnh báo tiền về nhưng **chưa bấm Enter**:
+
+   ```bash
+   cd /opt/dental-clinic/production
+   bash scripts/demo-pay-vps.sh
+   ```
+
+   Trên laptop không cần dán khóa nào. Phóng chữ Terminal to (Ctrl + `+`) để hội đồng đọc được.
 4. Điện thoại có app ngân hàng để quét QR. **Không chuyển tiền.**
-5. Phóng to trình duyệt 125%, tắt thông báo của hệ điều hành, đóng các tab khác, cắm sạc. Có sẵn mạng 4G dự phòng.
+5. Phóng to trình duyệt 125%, tắt thông báo của hệ điều hành, đóng các tab khác, cắm sạc. Có sẵn mạng 4G dự phòng. Dùng chuột rời, không dùng bàn di chuột.
 6. PowerPoint mở ở slide 1, chế độ trình chiếu (F5). Nếu có hai màn hình, dùng Presenter View để đọc ghi chú.
 7. Kiểm tra cuối:
    - [ ] `https://gensmile.online/health` hiện `"status":"ok"`.
-   - [ ] Bốn cửa sổ đã đăng nhập đúng vai.
-   - [ ] Terminal sẵn sàng.
+   - [ ] Ba cửa sổ 2, 3, 4 đã đăng nhập đúng vai.
+   - [ ] Terminal đã SSH, lệnh đã gõ sẵn.
 
 ### 1.3. Ngay trước khi bắt đầu thuyết trình: đặt lịch cho anh Sơn
 
@@ -96,7 +109,9 @@ DEMO_APPT_AT=now DEMO_DENTIST="tuanstyle0310@gmail.com" DEMO_PATIENT=0909869678 
 - Lệnh tạo lịch hẹn **đã xác nhận**, dịch vụ "Khám tổng quát & tư vấn", vào mốc 5 phút kế tiếp cách hiện tại ít nhất 5 phút. Kết quả in giờ hẹn; ghi lại giờ này.
 - Check-in được trong khoảng từ 15 phút trước đến 30 phút sau giờ hẹn. Phần slide mất khoảng 8 phút 30, nên chạy lệnh ngay trước khi lên nói (hoặc nhờ người hỗ trợ chạy) là vừa.
 - Nếu buổi bảo vệ bị lùi quá 20 phút so với lúc chạy lệnh, chạy lại lệnh; lịch cũ do script tạo sẽ được thay.
-- Chạy xong, bấm F5 ở **cửa sổ 2 – Lễ tân**.
+- Chạy xong, bấm F5 ở **cửa sổ 2 – Lễ tân**, rồi **gõ sẵn** `0909869678` vào ô **Tìm theo tên, số điện thoại hoặc mã bệnh nhân**. Trên bảng chỉ còn dòng của anh Sơn.
+- Ở Terminal, gõ lại `bash scripts/demo-pay-vps.sh` (chưa Enter) nếu đã dùng Terminal để chạy lệnh trên.
+- Muốn dùng **bản 90 giây** (mục 3.6): check-in anh Sơn luôn lúc này.
 
 ---
 
@@ -322,141 +337,177 @@ Quy ước:
 
 **Nói:**
 
-> "Sau đây em xin demo trực tiếp trên hệ thống đang chạy, theo đúng vòng nghiệp vụ vừa trình bày."
+> "Sau đây em xin demo trực tiếp trên hệ thống đang chạy, trong 3 phút: lễ tân check-in, bác sĩ khám và được cảnh báo dị ứng, rồi thu tiền bằng QR."
 
-**Chuyển:** Alt+Tab (macOS: Cmd+Tab) sang **cửa sổ 2 – Lễ tân**. PowerPoint vẫn để nguyên ở slide 18.
+**Chuyển:** Win+2 sang **cửa sổ 2 – Lễ tân** (hoặc bấm biểu tượng trên thanh tác vụ). PowerPoint vẫn để nguyên ở slide 18.
 
 ---
 
-## 3. Phần B — Demo trực tiếp (5 phút 40)
+## 3. Phần B — Demo trực tiếp (3 phút)
 
-Quy ước: **Cửa sổ** là cửa sổ cần mở; **Bấm** là thao tác theo thứ tự; **Nói** là câu nói ngay khi bấm bước đó; **Nếu lỗi** là phương án dự phòng.
+Quy ước: **Bấm** là thao tác theo thứ tự; **Nói** là câu nói **trong lúc bấm**, không dừng tay để nói. Mỗi bước chỉ một câu chốt. **Win+2** nghĩa là chuyển sang cửa sổ 2 (cách ghim ở mục 1.2, bước 2).
 
-### Mở đầu demo (0:10)
+### 3.0. Mốc thời gian
 
-**Nói:**
+Nhìn đồng hồ góc màn hình, hoặc nhờ người ngồi dưới giơ tay ở các mốc.
 
-> "Bệnh nhân là anh Dương Văn Sơn, khách cũ, dị ứng Penicillin, đau răng 37, đã gọi điện đặt lịch với bác sĩ Tuấn Anh vào giờ này. Phần đặt lịch trực tuyến em đã trình bày ở slide 11. Em dùng bốn cửa sổ trình duyệt, mỗi cửa sổ là một người dùng: bệnh nhân, lễ tân, bác sĩ và quản lý."
+| Mốc | Lúc này phải đang ở | Nếu trễ hơn 20 giây |
+|---|---|---|
+| 0:20 | Đã check-in, chuyển sang cửa sổ 3 | Bỏ câu nói ở D1 |
+| 1:15 | Hộp **Cảnh báo dị ứng thuốc** đang hiện | Bỏ câu về lịch sử răng ở D2 |
+| 1:50 | Đã bấm **Đóng phiên khám** | Tóm tắt chỉ gõ `Trám 37` |
+| 2:40 | Hóa đơn **Đã thanh toán**, Terminal hiện `duplicate` | Bỏ lần chạy lại, chỉ nói |
+| 3:00 | Dashboard, về slide 18 | Bỏ D4, về thẳng slide |
 
-### D1. Lễ tân check-in (0:30) — Cửa sổ 2 – Lễ tân
+### 3.1. Mở đầu (0:05)
 
-**Bấm:**
+**Nói:** "Bệnh nhân là anh Dương Văn Sơn, dị ứng Penicillin, đau răng 37, đã gọi điện đặt lịch với bác sĩ Tuấn Anh vào giờ này."
 
-1. Trang **Danh sách lịch hẹn** đang mở ở ngày hôm nay, nhiều lịch hẹn. Gõ `0909869678` vào ô **Tìm theo tên, số điện thoại hoặc mã bệnh nhân**.
-2. Bấm dòng của **Dương Văn Sơn** (trạng thái đã xác nhận) để mở ngăn chi tiết.
-3. Bấm **Check-in**. Nếu nút hiện **Có thể check-in sớm từ …**, chọn lý do **Bệnh nhân đến sớm** → **Check-in sớm**.
+### 3.2. D1. Lễ tân check-in (0:15) — Win+2
 
-**Nói:**
+**Bấm:** dòng **Dương Văn Sơn** (ô tìm đã gõ sẵn số điện thoại) → **Check-in**. Nếu nút hiện **Có thể check-in sớm từ …**: chọn **Bệnh nhân đến sớm** → **Check-in sớm**.
 
-> "Đây là lịch hôm nay của cả phòng khám. Anh Sơn đã gọi điện đặt lịch. Khi tạo lịch, máy chủ khóa theo bác sĩ và bệnh nhân rồi mới kiểm tra trùng, nên không thể có hai lịch trùng giờ. Check-in mở từ 15 phút trước giờ hẹn; sớm hơn phải ghi lý do và được lưu vào nhật ký. Check-in xong, anh Sơn vào hàng chờ của đúng bác sĩ."
+**Nói:** "Lễ tân check-in. Lúc đặt lịch, máy chủ khóa theo bác sĩ và bệnh nhân rồi mới ghi, nên không thể có hai lịch trùng giờ."
+
+### 3.3. D2. Bác sĩ khám (1:30) — Win+3
+
+Hàng chờ tự cập nhật khi chuyển sang cửa sổ. Không thấy anh Sơn thì bấm F5.
+
+1. **Bấm:** thẻ anh Sơn → **Bắt đầu khám** → **Bắt đầu khám**.
+
+   **Nói:** "Dị ứng Penicillin hiện đỏ ngay đầu hồ sơ. Lý do khám anh Sơn nói lúc đặt lịch đã tự vào hồ sơ, bác sĩ không phải gõ lại."
+
+2. **Bấm:** **Điều trị & sơ đồ răng** → **răng 37** → **Thêm điều trị cho răng này** → **Dịch vụ từ danh mục** chọn **Trám răng composite** → **Thêm**.
+
+   **Nói:** "Bấm một răng là thấy các lần điều trị trước của đúng răng đó."
+
+3. **Bấm:** **Đơn thuốc** → **Tạo đơn thuốc** → **Thêm thuốc** → **Tên thuốc** gõ `Amoxicillin` → **Tạo đơn thuốc**. Hộp **Cảnh báo dị ứng thuốc** hiện ra.
+
+   **Nói (điểm nhấn chính):** "Amoxicillin không có chữ Penicillin, nhưng vẫn bị chặn vì hệ thống so theo nhóm thuốc. Phần này dùng quy tắc cố định, không giao cho AI, vì bỏ sót một lần là nguy hiểm."
+
+4. **Bấm:** **Quay lại sửa đơn** → sửa **Tên thuốc** thành `Clindamycin` → **Tạo đơn thuốc**.
+
+   **Nói:** "Đổi sang Clindamycin, kháng sinh thay thế khi dị ứng Penicillin."
+
+5. **Bấm:** **Tổng quan** → **Tóm tắt cuối cùng** gõ `Trám 37, đổi Clindamycin` → tích ba ô → **Đóng phiên khám**.
+
+   **Nói:** "Đóng phiên là một giao dịch: khóa hồ sơ, trừ vật tư, tự lập hóa đơn nháp. Lỗi một bước thì hủy cả."
+
+Chỉ **Tên thuốc** là bắt buộc nên liều, số ngày để trống cho nhanh. Nếu hội đồng hỏi: "bác sĩ điền như bình thường, em bỏ qua cho kịp giờ". Gõ sai phần đuôi tên thuốc vẫn ra cảnh báo, vì hệ thống nhận cả tiền tố "amoxi".
+
+### 3.4. D3. Thu tiền bằng VietQR (0:45) — Win+2 và Win+5
+
+1. **Bấm:** Win+2 → menu **Hóa đơn** → dòng trên cùng (**Bản nháp**, Dương Văn Sơn, vừa tạo) → **Phát hành hóa đơn**. Thẻ **Thu bằng chuyển khoản** hiện mã QR.
+
+   **Nói:** "Mã VietQR sinh ngay trên máy chủ; khách quét bằng app ngân hàng là số tiền và nội dung tự điền."
+
+2. **Bấm:** Win+5 (Terminal, lệnh đã gõ sẵn) → **Enter**. Dòng cuối có `"outcome":"recorded"`. Win+2: trong tối đa 8 giây hóa đơn tự chuyển **Đã thanh toán**, kèm dòng "Đã nhận … chuyển khoản".
+
+   **Nói (đúng lúc chờ):** "Lệnh này gửi đúng thông báo ngân hàng gửi khi có tiền về; em mô phỏng vì không chuyển tiền thật ở đây. Hệ thống chỉ tự ghi khi nội dung có mã hóa đơn và số tiền không vượt số nợ."
+
+3. **Bấm:** Win+5 → **↑** → **Enter**. Dòng cuối có `"outcome":"duplicate"`.
+
+   **Nói:** "Ngân hàng gửi lại thông báo thì cũng chỉ ghi một lần, nhờ ràng buộc duy nhất trên mã giao dịch."
 
 **Nếu lỗi:**
 
-- Không thấy lịch: kiểm tra ngày đang xem là hôm nay.
-- Quá 30 phút sau giờ hẹn: chạy lại lệnh ở mục 1.3 rồi F5, hoặc dùng **Lịch hẹn → Khách vãng lai**.
+- Terminal in `LỖI: …`: đọc lý do, thường là chưa bấm **Phát hành hóa đơn**. Bấm xong rồi Enter lại.
+- Lệnh không chạy được: ở hóa đơn bấm **Thu tiền** → chuyển khoản → xác nhận, và nói "khi đã nối ngân hàng, bước này hệ thống tự làm".
 
-### D2. Bác sĩ khám (2:30) — Cửa sổ 3 – Bác sĩ
+### 3.5. D4. Dashboard (0:15) — Win+4
 
-1. **Bấm:** **Hàng chờ của tôi** → thẻ anh Sơn → **Bắt đầu khám** → xác nhận **Bắt đầu khám**.
+**Bấm:** Win+4 (Dashboard, **6 tháng** đã mở sẵn). Chỉ vào thẻ **Chỉ số vận hành**.
 
-   **Nói:** "Thẻ **Tiền sử và dị ứng** nằm ngay đầu phiên khám, chữ Penicillin màu đỏ."
+**Nói:** "Mọi thao tác vừa làm đổ về dashboard. Mỗi chỉ số có tử số, mẫu số và vạch mục tiêu, nên kiểm chứng được."
 
-2. **Bấm:** tab **Ghi chú** → chọn loại **Lý do khám** → **Thêm ghi chú** → gõ `Đau răng 37 ba ngày, ăn nhai đau` → **Thêm**.
+**Chuyển:** Win+1 về PowerPoint (slide 18), sang Phần C.
 
-   **Nói:** "Không có lý do khám hoặc chẩn đoán thì không đóng được phiên."
+### 3.6. Bản 90 giây (khi bị giục giờ)
 
-3. **Bấm:** tab **Điều trị & sơ đồ răng** → bấm **răng 37**.
+Chuẩn bị thêm: check-in anh Sơn ngay sau lệnh ở mục 1.3, để anh Sơn nằm sẵn trong hàng chờ bác sĩ. Lời mở đầu gộp vào bước đầu tiên.
 
-   **Nói:** "Bấm một răng là thấy tình trạng và các lần điều trị trước của đúng răng đó: ngày nào, bác sĩ nào, mở lại được phiên cũ. Đây là điểm khác của phần mềm nha khoa so với phần mềm phòng khám thông thường, và dữ liệu này chỉ cần một lần gọi API."
+| Mốc | Bấm | Nói |
+|---|---|---|
+| 0:00 | Win+3 → thẻ anh Sơn → **Bắt đầu khám** → **Bắt đầu khám** | "Anh Sơn dị ứng Penicillin, hiện đỏ đầu hồ sơ." |
+| 0:10 | **Điều trị & sơ đồ răng** → **răng 37** → **Trám răng composite** → **Thêm** | (không nói) |
+| 0:25 | **Đơn thuốc** → `Amoxicillin` → **Tạo đơn thuốc** | Câu điểm nhấn chính ở D2 bước 3 |
+| 0:45 | **Quay lại sửa đơn** → `Clindamycin` → **Tạo đơn thuốc** → **Tổng quan** → `Trám 37` → ba ô → **Đóng phiên khám** | "Đóng phiên tự lập hóa đơn." |
+| 1:05 | Win+2 → **Hóa đơn** → dòng trên cùng → **Phát hành hóa đơn** → Win+5 → **Enter** | "Ngân hàng báo tiền về là hệ thống tự ghi; gửi lại cũng chỉ ghi một lần." |
+| 1:25 | Win+2: **Đã thanh toán** → Win+1 về slide | |
 
-4. **Bấm:** **Thêm điều trị cho răng này** → **Dịch vụ từ danh mục** chọn **Trám răng composite** (giá tự điền) → **Thêm**.
-
-   **Nói:** "Danh sách chỉ có các dịch vụ bác sĩ này được phân công; muốn sửa giá phải có quyền và ghi lý do."
-
-5. **Bấm:** tab **Đơn thuốc** → **Tạo đơn thuốc** → **Thêm thuốc**, điền: **Tên thuốc** `Amoxicillin`, **Liều** `500mg`, **Tần suất** `3 lần/ngày`, **Số lượng** `15`, **Đơn vị** `viên`, **Số ngày** `5` → **Tạo đơn thuốc**. Hộp **Cảnh báo dị ứng thuốc** hiện ra.
-
-   **Nói (điểm nhấn chính):** "Tên Amoxicillin không chứa chữ Penicillin, nhưng hệ thống vẫn cảnh báo vì so theo **nhóm thuốc**. Phần này chạy bằng quy tắc cố định, không giao cho AI, vì bỏ sót một lần là nguy hiểm cho bệnh nhân. Muốn vẫn kê thì phải ghi lý do, và lý do được lưu vào nhật ký."
-
-   **Bấm:** **Quay lại sửa đơn** → đổi **Tên thuốc** thành `Clindamycin`, **Liều** `300mg` → **Tạo đơn thuốc**.
-
-   **Nói:** "Clindamycin là kháng sinh thay thế thường dùng khi dị ứng Penicillin."
-
-   *Gõ liều ở ô Liều, không gõ vào tên thuốc, để đơn không bị lặp "300mg 300mg".*
-
-6. **Bấm:** tab **Tổng quan** → ô **Tóm tắt cuối cùng** gõ `Trám composite răng 37. Kê Clindamycin do dị ứng Penicillin. Tái khám sau 1 tuần.` → tích ba ô kiểm → **Đóng phiên khám**.
-
-   **Nói:** "Đóng phiên khám là một giao dịch duy nhất: khóa hồ sơ, trừ vật tư trong kho, cập nhật lịch hẹn và tự lập hóa đơn nháp. Một bước lỗi thì cả giao dịch hủy. Sau khi đóng, hồ sơ không sửa được nữa, chỉ ghi bổ sung được trong 30 ngày."
-
-✚ Nếu dư giờ, ở bước 2 dùng **AI soạn từ ghi nhanh**: gõ `dau R37 3 ngay, tram composite, TD 1 tuan` → **Soạn ghi chú** → **Thêm vào ghi chú**.
-**Nói:** "AI chỉ soạn nháp từ đúng dòng bác sĩ gõ, không nhận tên hay số điện thoại bệnh nhân, và không tự lưu."
-Nếu hiện dòng "Chưa dùng được AI…", thêm lý do khám bằng tay như bước 2.
-
-### D3. Thu tiền bằng VietQR (1:20) — Cửa sổ 2 – Lễ tân, sau đó Terminal
-
-**Bấm:**
-
-1. Menu **Hóa đơn** → ô tìm kiếm gõ `Dương Văn Sơn` → mở hóa đơn **Bản nháp** mới nhất (tạo hôm nay) → **Phát hành hóa đơn**.
-2. Chỉ vào thẻ **Thu bằng chuyển khoản**: mã QR, số tiền, nội dung chứa mã hóa đơn.
-3. Giữ nguyên trang. Sang **Terminal**, sửa `INV` (mã hóa đơn bỏ dấu gạch) và `AMOUNT` (số tiền **Phải thu**) rồi chạy lệnh. Kết quả là `recorded`. Quay lại cửa sổ 2: sau vài giây hóa đơn tự chuyển **Đã thanh toán**.
-4. Chạy lại **đúng lệnh đó**. Kết quả là `duplicate`, và phần **Lịch sử thanh toán** vẫn chỉ có một phiếu thu.
-
-**Nói:**
-
-> (bước 2) "Mã QR theo chuẩn VietQR, sinh ngay trên máy chủ. Khách quét bằng app ngân hàng là số tiền và nội dung tự điền."
->
-> (bước 3) "Lệnh này gửi đúng thông báo mà ngân hàng gửi khi tiền về; em mô phỏng vì không chuyển tiền thật trong phòng bảo vệ. Hệ thống chỉ tự ghi khi nội dung có mã hóa đơn, hóa đơn còn nợ và số tiền không vượt số nợ."
->
-> (bước 4) "Ngân hàng có thể gửi lại một thông báo nhiều lần, nhưng mỗi mã giao dịch chỉ được ghi một lần nhờ ràng buộc duy nhất trong cơ sở dữ liệu."
-
-✚ Nếu dư giờ:
-
-- Quét QR bằng điện thoại cho hội đồng thấy tên tài khoản và số tiền tự điền (**không chuyển**).
-- Bấm **Hẹn lần khám tiếp** → **Đặt hẹn tiếp** → đổi **Ngày hẹn** sang tuần sau → chọn giờ → **Tạo lịch hẹn**.
-
-**Nếu lỗi:** lệnh mô phỏng không chạy được thì bấm **Thu tiền** → chọn chuyển khoản → xác nhận, và nói: "Khi đã nối ngân hàng, bước này hệ thống tự làm."
-
-### D4. Bệnh nhân xem lịch sử khám (0:40) — Cửa sổ 2 rồi cửa sổ 1
-
-**Bấm:**
-
-1. Cửa sổ 2: menu **Bệnh nhân** → ô tìm kiếm gõ `0909869678` → mở hồ sơ anh Sơn → **Gửi link tra cứu lịch sử** → **Sao chép**.
-2. Cửa sổ 1 (chế độ điện thoại): dán đường dẫn vào thanh địa chỉ. Chỉ lần lượt vào lần khám hôm nay, điều trị răng 37 và đơn Clindamycin.
-
-**Nói:**
-
-> "Bệnh nhân không cần tài khoản. Đường dẫn có hạn 7 ngày và chỉ gửi tới số điện thoại hoặc email trong hồ sơ. Máy chủ chỉ lưu mã băm SHA-256 của đường dẫn, nên dù lộ cơ sở dữ liệu cũng không dùng lại được."
-
-### D5. Quản lý: số liệu và phân quyền (0:30) — Cửa sổ 4, sau đó cửa sổ 3
-
-**Bấm:**
-
-1. Cửa sổ 4: **Dashboard**, khoảng **6 tháng**. Chỉ vào thẻ **Chỉ số vận hành**: vạch đen là mục tiêu, nhãn **Đạt mục tiêu / Chấp nhận được / Cần cải thiện**, dòng tử số/mẫu số dưới mỗi chỉ số.
-2. Đặt cửa sổ 4 và cửa sổ 3 cạnh nhau. Menu quản trị có **Nhân sự**, **Bảng lương**, **Vai trò & quyền**, **Nhật ký kiểm toán**; menu bác sĩ chỉ có **Hàng chờ của tôi**, **Lịch của tôi**, **Bệnh nhân của tôi**, **Lương của tôi**.
-
-**Nói:**
-
-> "Mọi thao tác vừa làm đều đổ về dashboard. Mỗi chỉ số có tử số và mẫu số nên kiểm chứng được; dữ liệu mẫu ở đây trải từ tháng 6 tới tháng 1 năm sau.
->
-> Cùng một hệ thống nhưng mỗi vai chỉ thấy phần việc của mình. Bác sĩ có tự gõ địa chỉ API cũng không xem được bệnh nhân của bác sĩ khác."
-
-✚ Nếu dư giờ:
-
-- **Lịch hẹn** → **Tháng** → **Kỳ sau**: lịch tháng 1 đã kín.
-- **Nhật ký kiểm toán**, lọc hôm nay: thấy check-in, đóng phiên khám và tiền chuyển khoản vừa ghi.
+Bước điều trị răng 37 không bỏ được: thiếu nó hóa đơn bằng 0 đồng, tự đóng, không còn gì để thu.
 
 ---
 
 ## 4. Phần C — Kết (0:30) — quay lại slide 18
 
-**Bấm:** Alt+Tab về PowerPoint, vẫn ở slide 18 "Em xin cảm ơn thầy cô đã lắng nghe".
+**Bấm:** Win+1 về PowerPoint, vẫn ở slide 18 "Em xin cảm ơn thầy cô đã lắng nghe". Nếu hiện màn hình soạn thảo thay vì trình chiếu, bấm Shift+F5 để chiếu tiếp từ slide đang đứng.
 
 **Nói:**
 
-> "Vừa rồi là trọn một vòng nghiệp vụ trên hệ thống đang chạy thật: lễ tân tiếp nhận, bác sĩ khám và được cảnh báo dị ứng, thu tiền bằng QR không ghi trùng, bệnh nhân tự xem lịch sử, và quản lý theo dõi số liệu. Hệ thống đáp ứng các mục tiêu của phiếu giao đề tài, với khoảng 2.000 kiểm thử tự động đều đạt. Hạn chế lớn nhất là chưa lưu phim X-quang và chưa thử nghiệm tại phòng khám thật; đó cũng là hướng phát triển tiếp theo.
+> "Vừa rồi là trọn một vòng nghiệp vụ trên hệ thống đang chạy thật: lễ tân tiếp nhận, bác sĩ khám và được cảnh báo dị ứng, thu tiền bằng QR không ghi trùng, và quản lý theo dõi số liệu. Hệ thống đáp ứng các mục tiêu của phiếu giao đề tài, với khoảng 2.000 kiểm thử tự động đều đạt. Hạn chế lớn nhất là chưa lưu phim X-quang và chưa thử nghiệm tại phòng khám thật; đó cũng là hướng phát triển tiếp theo.
 >
 > Em xin cảm ơn thầy cô đã lắng nghe, kính mời thầy cô đặt câu hỏi."
 
 **Không mở** menu *Tin nhắn SMS / Zalo*: báo cáo đã bỏ phần Zalo. Nếu được hỏi: "phần kết nối Zalo có trong mã nhưng ngoài phạm vi báo cáo."
+
+---
+
+## 5. Luyện tập để nhanh hơn
+
+Máy chạy cả chuỗi bấm D1 → D3 chỉ mất khoảng 10 giây (đo trên bản cục bộ). Ba phút là để nói và tìm nút. Muốn nhanh thì tập cho tay biết nút nằm đâu, và chỉ học thuộc câu chốt.
+
+### 5.1. Không tập trên hồ sơ anh Sơn
+
+Mỗi lượt tập thêm một lần trám răng 37 vào lịch sử khám thật. Nếu tập trên hồ sơ anh Sơn, ngày bảo vệ bấm răng 37 sẽ thấy cả chục lần trám tập. Hãy chọn một bệnh nhân mẫu khác cũng dị ứng Penicillin:
+
+```bash
+cd /opt/dental-clinic/production
+docker compose --env-file .env.production -f docker-compose.prod.yml exec -T postgres \
+  sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tA' <<'SQL'
+SELECT code, full_name, primary_phone FROM patients
+WHERE deleted_at IS NULL AND primary_phone IS NOT NULL AND primary_phone <> '0909869678'
+  AND allergies::text ILIKE '%penicillin%'
+ORDER BY code LIMIT 3;
+SQL
+```
+
+Lấy mã của một dòng (dạng `PAT-2026-00112`). Dưới đây gọi là `<BN tập>`. Khi tập, ô tìm ở cửa sổ 2 gõ số điện thoại của bệnh nhân này.
+
+### 5.2. Lệnh cho mỗi buổi tập (chạy trên VPS)
+
+```bash
+cd /opt/dental-clinic/production
+# Đầu buổi, một lần: giữ trống lịch bác sĩ demo hôm nay
+DEMO_FREE=tuanstyle0310@gmail.com DEMO_FREE_DATE=$(TZ=Asia/Ho_Chi_Minh date +%F) bash scripts/demo-months-vps.sh
+# Mỗi lượt: lịch hẹn mới cho bệnh nhân tập, 5–10 phút nữa
+DEMO_APPT_AT=now DEMO_DENTIST="tuanstyle0310@gmail.com" DEMO_PATIENT=<BN tập> bash scripts/demo-appointment-vps.sh
+# Đến D3 của lượt đó (Terminal gõ sẵn lệnh này thay cho lệnh không có DEMO_PATIENT)
+DEMO_PATIENT=<BN tập> bash scripts/demo-pay-vps.sh
+```
+
+- Không chạy lệnh đầu buổi thì lịch bác sĩ demo hôm đó đã kín dữ liệu mẫu, và lệnh đặt lịch báo "Bác sĩ đã có lịch hẹn … chọn giờ khác".
+- Lượt trước phải đóng phiên khám xong thì mới tạo lượt sau được. Một lượt cả đặt lại mất khoảng 5 phút.
+
+### 5.3. Năm lượt, bấm giờ bằng điện thoại
+
+| Lượt | Cách tập | Đạt khi |
+|---|---|---|
+| 1–2 | Chỉ bấm, không nói; đọc nhỏ tên nút trước khi bấm | D1 → D4 dưới 1 phút 30 |
+| 3–4 | Bấm và nói đúng câu chốt; có người bấm giờ theo bảng mốc 3.0 | Dưới 3 phút, không mốc nào trễ quá 10 giây |
+| 5 | Cả bài: slide rồi demo, có người ngồi nghe và hỏi chen | Dưới 12 phút |
+| Thêm | Một lượt bản 90 giây | Dưới 1 phút 40 |
+
+Sau mỗi lượt, ghi lại bước chậm nhất rồi tập riêng bước đó ba lần liền. Thường chậm nhất là kê đơn (D2 bước 3–4).
+
+### 5.4. Mẹo cho nhanh
+
+- Nói trong lúc tay bấm. Không dừng lại để nói, không đọc lại chữ trên màn hình.
+- Chỉ một chỗ phải chờ máy: 8 giây sau khi báo tiền về. Câu nói ở D3 bước 2 vừa đúng độ dài đó.
+- Chỉ gõ ba chỗ. Tóm tắt gõ sai thì để nguyên, không xóa sửa.
+- Chuyển cửa sổ bằng Win+số, không bấm Alt+Tab nhiều lần.
+- Chuột rời, trình duyệt 125%: nút to, ít bấm trượt.
+- Lỡ bấm nhầm thì nói "em quay lại một bước", bấm lại, đừng giải thích dài.
 
 ---
 
