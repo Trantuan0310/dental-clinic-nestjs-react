@@ -13,7 +13,8 @@
  *
  * Bác sĩ được gán (lâu dài) hai dịch vụ dùng trong demo: khám tổng quát và trám composite.
  * Lịch hẹn còn mở khác của bệnh nhân trong ngày đó bị hủy. Chạy lại an toàn: lịch hẹn
- * trùng bệnh nhân, bác sĩ, giờ thì giữ nguyên.
+ * trùng bệnh nhân, bác sĩ, giờ thì giữ nguyên; lượt tập làm dở trong ngày (đã check-in
+ * hoặc đang khám) bị bỏ.
  */
 import { PrismaClient } from '@prisma/client';
 import { DEMO_PATIENT_NOTE } from './seed-demo-charts';
@@ -24,6 +25,57 @@ const DEMO_COMPLAINT = 'Đau răng hàm dưới bên trái khi ăn nhai';
 const OPEN = ['SCHEDULED', 'CONFIRMED', 'CHECKED_IN', 'IN_PROGRESS'] as const;
 const fmt = (d: Date) =>
   new Date(d.getTime() + 7 * 3600 * 1000).toISOString().slice(0, 16).replace('T', ' ');
+
+/**
+ * A rehearsal stopped half-way leaves its visit checked in or in the chair:
+ * the next run would show the patient twice in the list and in the queue, and
+ * a click on the old row stalls the demo. Ends those visits, only the ones
+ * this script made that day for this patient or this dentist.
+ */
+async function dropUnfinishedRuns(
+  prisma: PrismaClient,
+  run: { admin: string; dentistId: string; patientId: string; dayStart: Date; dayEnd: Date },
+) {
+  const stuck = await prisma.appointment.findMany({
+    where: {
+      OR: [{ patientId: run.patientId }, { dentistId: run.dentistId }],
+      chiefComplaint: DEMO_COMPLAINT,
+      deletedAt: null,
+      startAt: { gte: run.dayStart, lt: run.dayEnd },
+      status: { in: ['CHECKED_IN', 'IN_PROGRESS'] },
+    },
+    select: { id: true, startAt: true, patient: { select: { fullName: true } } },
+  });
+  const reason = 'Bỏ lượt tập demo làm dở';
+  const now = new Date();
+  for (const visit of stuck) {
+    await prisma.$transaction([
+      prisma.encounter.updateMany({
+        where: { appointmentId: visit.id, status: 'IN_PROGRESS' },
+        data: {
+          status: 'CANCELLED',
+          cancelledAt: now,
+          cancelledBy: run.admin,
+          cancelledReason: reason,
+        },
+      }),
+      prisma.queueEntry.updateMany({
+        where: { appointmentId: visit.id, doneAt: null },
+        data: { status: 'CANCELLED', closeReason: 'CANCELLED', doneAt: now, updatedBy: run.admin },
+      }),
+      prisma.appointment.update({
+        where: { id: visit.id },
+        data: {
+          status: 'CANCELLED',
+          cancelledAt: now,
+          cancelledBy: run.admin,
+          cancelledReason: reason,
+        },
+      }),
+    ]);
+    console.log(`✓ Bỏ lượt tập làm dở: ${visit.patient.fullName}, ${fmt(visit.startAt)}`);
+  }
+}
 
 async function main() {
   const prisma = new PrismaClient();
@@ -135,6 +187,13 @@ async function main() {
       select: { id: true, status: true },
     });
     if (!appt) {
+      await dropUnfinishedRuns(prisma, {
+        admin: admin.id,
+        dentistId: dentist.id,
+        patientId: patient.id,
+        dayStart,
+        dayEnd,
+      });
       await prisma.appointment.updateMany({
         where: {
           patientId: patient.id,
