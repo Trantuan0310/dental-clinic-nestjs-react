@@ -46,30 +46,30 @@ export function PayrollListPage() {
         periodEnd: newPeriodEnd,
         payrollCycle: newPeriodCycle,
       });
-      notify.success(t('uiWorkforce.createNewPeriod'));
+      notify.success(t('uiWorkforce.payrollPeriodCreatedToast'));
       setShowCreateModal(false);
       setNewPeriodStart('');
       setNewPeriodEnd('');
     } catch (err) {
-      notify.error(getApiErrorMessage(err, t('uiWorkforce.createNewPeriod')));
+      notify.error(getApiErrorMessage(err, t('uiWorkforce.payrollPeriodCreateError')));
     }
   };
 
   const handleCompute = async (id: string) => {
     try {
       await computePeriod.mutateAsync(id);
-      notify.success(t('uiWorkforce.computePayroll'));
+      notify.success(t('uiWorkforce.payrollComputedToast'));
     } catch (err) {
-      notify.error(getApiErrorMessage(err, t('uiWorkforce.computePayroll')));
+      notify.error(getApiErrorMessage(err, t('uiWorkforce.payrollComputeError')));
     }
   };
 
   const handleApprove = async (id: string) => {
     try {
       await approvePeriod.mutateAsync(id);
-      notify.success(t('uiWorkforce.approve'));
+      notify.success(t('uiWorkforce.payrollApprovedToast'));
     } catch (err) {
-      notify.error(getApiErrorMessage(err, t('uiWorkforce.approve')));
+      notify.error(getApiErrorMessage(err, t('uiWorkforce.payrollApproveError')));
     }
   };
 
