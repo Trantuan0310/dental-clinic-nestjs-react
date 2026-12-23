@@ -57,6 +57,8 @@ const TO = parseDay(opt('DEMO_TO') ?? '2027-01-31');
 const CHECK_ONLY = opt('DEMO_CHECK') === '1';
 const KEEP_PHONE = opt('DEMO_PATIENT') ?? '0909869678';
 const FREE = opt('DEMO_FREE');
+/** Public holidays the clinic closes on, inside the months this script fills. */
+const HOLIDAYS: ReadonlyArray<readonly [string, string]> = [['2027-01-01', 'Tết Dương lịch']];
 
 // ---------------------------------------------------------------- random
 let state = 0x5eed1234;
@@ -312,7 +314,23 @@ async function main() {
           d.fullName.toLowerCase().includes(FREE.toLowerCase()),
       )
     : undefined;
-  if (FREE && !freeDentist) throw new Error(`DEMO_FREE="${FREE}" không khớp bác sĩ nào ở trên.`);
+  if (FREE && !freeDentist) {
+    // A dentist without sample visits is free already: say so and go on, the
+    // rest of the data still has to be refreshed.
+    const other = await prisma.user.findFirst({
+      where: {
+        ...active,
+        userRoles: { some: { role: { code: 'dentist' } } },
+        OR: [
+          { email: { equals: FREE, mode: 'insensitive' } },
+          { fullName: { contains: FREE, mode: 'insensitive' } },
+        ],
+      },
+      select: { fullName: true },
+    });
+    if (!other) throw new Error(`DEMO_FREE="${FREE}" không khớp bác sĩ nào.`);
+    console.log(`✓ ${other.fullName} không có lịch hẹn mẫu nào, vốn đã trống`);
+  }
   if (freeDentist && freeDay) {
     const freed = await prisma.appointment.updateMany({
       where: {
@@ -328,6 +346,32 @@ async function main() {
       `✓ Giữ trống ${freeDentist.fullName} ngày ${dayKey(freeDay)}` +
         (freed.count ? ` (bỏ ${freed.count} lịch mẫu đã có)` : ''),
     );
+  }
+
+  // New Year's Day: a full calendar on a public holiday looks made up.
+  for (const [day, reason] of HOLIDAYS) {
+    const date = parseDay(day);
+    if (date < today || date < FROM || date > TO) continue;
+    const known = await prisma.clinicClosure.findFirst({
+      where: { deletedAt: null, startDate: { lte: date }, endDate: { gte: date } },
+      select: { id: true },
+    });
+    if (!known) {
+      await prisma.clinicClosure.create({
+        data: { startDate: date, endDate: date, reason, createdBy: admin.id },
+      });
+    }
+    const dropped = await prisma.appointment.updateMany({
+      where: {
+        notes: NOTE,
+        deletedAt: null,
+        status: { in: ['SCHEDULED', 'CONFIRMED'] },
+        startAt: { gte: later(at(date, 0), now), lt: at(nextDay(date), 0) },
+      },
+      data: { deletedAt: now },
+    });
+    if (!known || dropped.count)
+      console.log(`✓ Nghỉ ${reason} ngày ${day} (bỏ ${dropped.count} lịch mẫu)`);
   }
 
   // ------------------------------------------------------------ hours
