@@ -46,10 +46,10 @@ export interface MessageDraft {
 export interface ReportFacts {
   from: string;
   to: string;
-  patients: { total: number; newCount: number; pctChange: number };
-  appointments: { total: number; arrived: number; cancelled: number; pctChange: number };
-  treatmentRevenue: { total: number; pctChange: number };
-  collected: { total: number; pctChange: number };
+  patients: { total: number; newCount: number; pctChange: number | null };
+  appointments: { total: number; arrived: number; cancelled: number; pctChange: number | null };
+  treatmentRevenue: { total: number; pctChange: number | null };
+  collected: { total: number; pctChange: number | null };
   expense: number;
   outstanding: { totalDebt: number; invoiceCount: number };
   topProcedures: Array<{ procedure: string; revenue: number; count: number }>;
@@ -391,7 +391,8 @@ export function vndText(amount: number): string {
   return `${Math.round(amount)} đồng`;
 }
 
-function trend(pct: number): string {
+function trend(pct: number | null): string {
+  if (pct === null) return 'chưa đủ dữ liệu kỳ trước để so sánh';
   if (pct === 0) return 'không đổi so với kỳ trước';
   return `${pct > 0 ? 'tăng' : 'giảm'} ${Math.abs(pct).toString().replace('.', ',')}% so với kỳ trước`;
 }

@@ -141,3 +141,5 @@ Cập nhật lần cuối: 08/11/2026 (sau các PR #87 đến #95).
 - Thử đúng điều kiện buổi demo: chạy PostgreSQL (`/etc/postgresql/16/main/environment`) và backend dưới libfaketime, nới `RTLD_DEEPBIND` cho engine Prisma, dùng bản build production, độ trễ mạng thật, giới hạn request mặc định. Các lần thử trước chạy trên localhost không trễ, giới hạn nới rộng nên không lộ lỗi bị đăng xuất khi F5 hai lần.
 - Xoay refresh token phải có khoảng chờ (30 giây) cho cùng trình duyệt gửi trùng; nếu không, F5 hai lần hay hai tab là đủ để thu hồi mọi phiên. Ghi token kế nhiệm trong cùng câu UPDATE để bên thua cuộc đua luôn thấy.
 - Thông báo dạng "việc cần làm" phải có bước tự khép khi việc xong, không thì chuông mất ý nghĩa.
+- Dữ liệu demo sinh ngẫu nhiên từng trường nhìn "ảo" dù từng bản ghi hợp lệ: phải sinh theo câu chuyện điều trị (một ca nhiều lần hẹn) rồi suy ra ghi chú, đơn thuốc, hóa đơn; và có bộ câu SQL đếm điều vô lý (răng trám sau khi nhổ, nghề trái tuổi, mã sai thứ tự) để kiểm sau mỗi lần sinh.
+- So sánh với kỳ trước chỉ có nghĩa khi kỳ trước đủ dữ liệu: phòng khám mới dùng 6 tháng mà so "6 tháng trước" ra +557%. Trả `null` và ẩn mũi tên thay vì in con số.

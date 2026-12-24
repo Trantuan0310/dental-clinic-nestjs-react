@@ -48,11 +48,13 @@ DEMO_FREE=tuanstyle0310@gmail.com DEMO_FREE_DATE=2026-12-29 bash scripts/demo-mo
 - Có thêm kế hoạch điều trị (khoảng 4/5 được đồng ý) để trang **Điều trị chờ đặt lịch** và chỉ số "Chấp nhận kế hoạch" có số liệu.
 - Hóa đơn nháp bị bỏ quên được phát hành; chi phí tháng 12 được thêm.
 - Bác sĩ demo **ThS. BS Trần Tuấn Anh** để trống cả ngày bảo vệ, để lịch của anh Sơn tạo được đúng giờ.
-- Bệnh nhân demo (SĐT 0909869678) được giữ nguyên.
+- Bệnh nhân demo (SĐT 0909869678) giữ nguyên tên, SĐT, mã, ngày sinh, dị ứng. Lịch sử khám gồm 3 lần dẫn tới răng 37: cạo vôi và phát hiện sâu răng 37 → trám tạm GIC → kiểm tra thấy miếng trám mòn.
+- Bước cuối (khoảng 1 phút) viết lại nội dung dữ liệu mẫu theo ca điều trị thật: lý do khám, chẩn đoán, điều trị, đơn thuốc, kế hoạch, hóa đơn và trả góp của cùng một ca khớp nhau qua các lần hẹn. Nghề nghiệp, địa chỉ, bệnh mạn tính hợp với tuổi. Kho có nhập/xuất hằng tuần, chi phí đủ tiền lương, mặt bằng, labo. Trang **Nhắc tái khám**, **Danh sách chờ**, **Yêu cầu đặt lịch** có dữ liệu.
+- **Mã bệnh nhân mẫu được đánh lại theo ngày đến khám**, nên mã chép từ trước không còn đúng (trừ anh Sơn). Kỳ lương đã tính theo dữ liệu cũ thì bấm **Tính lương** lại.
 
 Cuối lệnh in bảng tổng kết theo tháng (số ca khám xong, vắng, hủy, sắp tới, doanh thu) và phần "Kiểm tra sau khi sửa" phải toàn số 0.
 
-**Bản deploy phải có các thay đổi ngày 23/12** (kiểm tra: `grep -c HOLIDAYS backend/prisma/seed-demo-months.ts` in ra số khác 0):
+**Bản deploy phải có các thay đổi ngày 24/12** (kiểm tra: `ls backend/prisma/seed-demo-realism.ts` thấy file):
 
 - lý do khám lúc đặt lịch tự vào hồ sơ khi bác sĩ bấm **Bắt đầu khám** ở hàng chờ; bản cũ bắt phải gõ lại mới đóng được phiên;
 - lệnh `scripts/demo-pay-vps.sh` báo tiền về cho hóa đơn mới nhất hôm nay của anh Sơn. Lệnh tự lấy mã hóa đơn, số tiền và khóa, không phải sửa gì;
@@ -467,7 +469,7 @@ Máy chạy cả chuỗi bấm D1 → D3 chỉ mất khoảng 10 giây (đo trê
 
 ### 5.1. Không tập trên hồ sơ anh Sơn
 
-Mỗi lượt tập thêm một lần trám răng 37 vào lịch sử khám thật. Nếu tập trên hồ sơ anh Sơn, ngày bảo vệ bấm răng 37 sẽ thấy cả chục lần trám tập. Hãy chọn một bệnh nhân mẫu khác cũng dị ứng Penicillin:
+Mỗi lượt tập thêm một lần trám răng 37 vào lịch sử khám thật. Nếu tập trên hồ sơ anh Sơn, ngày bảo vệ bấm răng 37 sẽ thấy cả chục lần trám tập. Hãy chọn một bệnh nhân mẫu khác cũng dị ứng Penicillin. Tra lại **sau** mỗi lần chạy lệnh đầu buổi (mục 5.2), vì mã bệnh nhân mẫu có thể đổi:
 
 ```bash
 cd /opt/dental-clinic/production
@@ -572,7 +574,7 @@ Trả lời theo khuôn: **một câu kết luận → một chi tiết kỹ thu
 | Sửa hồ sơ sau khi đóng phiên? | Không sửa được, chỉ ghi bổ sung trong 30 ngày và giữ nguyên bản gốc, đúng yêu cầu hồ sơ bệnh án. |
 | Vì sao NestJS + Prisma + PostgreSQL? | TypeScript cả hai đầu; NestJS có module, guard, DI hợp với 24 module nghiệp vụ; PostgreSQL có giao dịch, khóa tư vấn, kiểu số thập phân cho tiền. |
 | Hiệu năng thế nào? | Thao tác hằng ngày 12–15 ms trung vị, dashboard 46 ms (Bảng 5.8). Sau báo cáo, em còn gộp phần kiểm tra đăng nhập và quyền ở mỗi request từ 5 truy vấn xuống 1; API nhẹ nhanh khoảng 2,4 lần. Chưa kiểm thử tải nhiều người dùng, đã nêu ở phần hạn chế. |
-| Dữ liệu demo là thật? | Không. Đây là dữ liệu mẫu do script sinh từ tháng 6/2026 đến tháng 1/2027: 500 bệnh nhân, vài nghìn lượt khám, xếp đúng ca làm của từng bác sĩ, đánh dấu "Dữ liệu mẫu (demo)". Có quy tắc cho hợp chuyên môn: dịch vụ trẻ em chỉ cho trẻ, răng khớp dịch vụ, không kê nhóm Penicillin cho người dị ứng. |
+| Dữ liệu demo là thật? | Không. Đây là dữ liệu mẫu do script sinh từ tháng 6/2026 đến tháng 1/2027: gần 2.000 bệnh nhân, vài nghìn lượt khám, xếp đúng ca làm của từng bác sĩ, đánh dấu "Dữ liệu mẫu (demo)". Mỗi ca đi theo phác đồ thật (ví dụ điều trị tủy 3 lần hẹn rồi bọc sứ), có quy tắc cho hợp chuyên môn: dịch vụ trẻ em chỉ cho trẻ, răng khớp dịch vụ, không kê nhóm Penicillin cho người dị ứng. |
 | Còn thiếu gì? | Phim X-quang/DICOM, kiểm thử tải, thử nghiệm tại phòng khám thật, nhiều chi nhánh, liên thông đơn thuốc điện tử. |
 
 ## Phụ lục 5. Sau buổi bảo vệ

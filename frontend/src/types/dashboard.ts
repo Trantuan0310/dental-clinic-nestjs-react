@@ -11,7 +11,7 @@ export interface KpiDelta {
   total: number;
   newCount?: number;
   returningCount?: number;
-  pctChange: number; // % vs previous equivalent period
+  pctChange: number | null; // % vs previous equivalent period; null = no full period to compare with
   /** Daily series used to render the sparkline. */
   sparkline?: SparklinePoint[];
 }

@@ -19,7 +19,8 @@ export class DashboardKpiDeltaDto {
   @ApiProperty() total!: number;
   @ApiPropertyOptional() newCount?: number;
   @ApiPropertyOptional() returningCount?: number;
-  @ApiProperty() pctChange!: number;
+  /** null when the previous period starts before the clinic's first visit. */
+  @ApiProperty({ type: Number, nullable: true }) pctChange!: number | null;
   @ApiProperty({ type: [Object] }) sparkline!: Array<{ date: string; value: number }>;
 }
 

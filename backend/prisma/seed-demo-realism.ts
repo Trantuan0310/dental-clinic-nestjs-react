@@ -15,6 +15,9 @@
  *    not eight.
  *  - Stock: monthly purchases and weekly use, a few items under the minimum.
  *  - Expenses: rent, wages, lab, supplies… in proportion to the takings.
+ *  - Front desk: recalls due, a short waitlist, the online booking requests
+ *    behind the online visits, calls to patients with agreed treatment.
+ *  - Demo staff (@demo.gensmile.online): hire date, phone, birth date if blank.
  *
  * Touches only patients noted 'Dữ liệu mẫu (demo)' and their records. The
  * patient of the live demo (DEMO_PATIENT, default 0909869678) keeps their name,
@@ -37,12 +40,18 @@ import {
   recallCheckup,
   recallChildCheckup,
 } from './demo-cases';
+import { clinicDateOnly } from '../src/common/date-range.util';
+import { addMonthsToDate } from '../src/recalls/domain/recall-schedule';
+import { atClinicTime, freeSlots } from '../src/appointments/domain/day-calendar';
+import { dayKey, loadDayCalendars } from '../src/appointments/domain/day-calendar-loader';
 import { DEMO_PATIENT_NOTE as NOTE, seedDemoCharts } from './seed-demo-charts';
 
 const prisma = new PrismaClient();
 type Tx = Prisma.TransactionClient;
 const opt = (k: string) => process.env[k]?.trim() || undefined;
 const KEEP_PHONE = opt('DEMO_PATIENT') ?? '0909869678';
+/** Marks the online requests made here: never the hash of a real access token. */
+const OUR_REQUEST = 'demo-';
 const DEMO_COMPLAINT = 'Đau răng hàm dưới bên trái khi ăn nhai';
 
 const MIN = 60_000;
@@ -381,13 +390,13 @@ async function rebuild(tx: Tx) {
     orderBy: [{ startAt: 'asc' }, { id: 'asc' }],
     include: {
       encounter: { select: { id: true, status: true, startedAt: true, closedAt: true } },
-      bookingRequest: { select: { id: true } },
+      bookingRequest: { select: { accessTokenHash: true } },
     },
   });
   // Left as they are: a live demo of today, open visits, online bookings.
   const pinned = all.filter(
     a =>
-      a.bookingRequest ||
+      (a.bookingRequest && !a.bookingRequest.accessTokenHash.startsWith(OUR_REQUEST)) ||
       a.status === 'CHECKED_IN' ||
       a.status === 'IN_PROGRESS' ||
       a.status === 'LEFT' ||
@@ -444,6 +453,16 @@ async function rebuild(tx: Tx) {
   await tx.visitTemplateApplication.deleteMany({ where: { encounterId: { in: encIds } } });
   await tx.encounterAudit.deleteMany({ where: { encounterId: { in: encIds } } });
   const demoIds = people.map(p => p.id);
+  await tx.bookingRequest.deleteMany({
+    where: { accessTokenHash: { startsWith: OUR_REQUEST } },
+  });
+  await tx.waitlistEntry.deleteMany({ where: { patientId: { in: demoIds } } });
+  await tx.recall.deleteMany({
+    where: {
+      patientId: { in: demoIds },
+      OR: [{ sourceEncounterId: { in: encIds } }, { sourceEncounterId: null }],
+    },
+  });
   await tx.treatmentPlanContact.deleteMany({ where: { plan: { patientId: { in: demoIds } } } });
   await tx.treatmentPlan.deleteMany({ where: { patientId: { in: demoIds } } });
   await tx.appointmentService.deleteMany({
@@ -666,7 +685,7 @@ async function rebuild(tx: Tx) {
       else {
         const back = recalls.findIndex(x => x.due <= day && free(x.person) && room >= 30);
         const kids = skills.get(slot.dentistId)?.has('NHA_TRE_EM');
-        if (back >= 0 && (future || r.chance(0.5))) {
+        if (back >= 0 && (future || r.chance(0.6))) {
           const [{ person }] = recalls.splice(back, 1);
           if (resting.includes(person)) resting.splice(resting.indexOf(person), 1);
           const story = (ageOn(person.dob, day) < 12 ? recallChildCheckup : recallCheckup)(r);
@@ -696,7 +715,7 @@ async function rebuild(tx: Tx) {
           }
           story ??= recallChildCheckup(r);
           // A little under half the time it is someone the clinic already knows.
-          const known = r.chance(0.5)
+          const known = r.chance(0.58)
             ? resting.findIndex(
                 p =>
                   day - p.lastDay >= 25 &&
@@ -852,6 +871,7 @@ async function rebuild(tx: Tx) {
       isLocked: true,
       lockedAt: closedAt,
       createdAt: begun,
+      updatedAt: closedAt,
     });
 
     // The plan proposed at the first visit, and whether the patient goes on.
@@ -1082,7 +1102,7 @@ async function rebuild(tx: Tx) {
       }
     } else {
       drop(run);
-      if (run.story.kind !== 'ortho' && r.chance(0.62))
+      if (run.story.kind !== 'ortho' && r.chance(0.75))
         recalls.push({ person, due: day + r.int(165, 200) });
     }
   }
@@ -1170,6 +1190,8 @@ async function rebuild(tx: Tx) {
     data: { deletedAt: now },
   });
 
+  const demoIdsNow = came.map(p => p.id);
+
   // ------------------------------------------------------------ write the visits
   for (const a of out.appt) await tx.appointment.update({ where: { id: a.id }, data: a.data });
   await insertAll(out.apptServices, data =>
@@ -1200,11 +1222,418 @@ async function rebuild(tx: Tx) {
   await insertAll(out.items, data => tx.invoiceItem.createMany({ data }));
   await insertAll(out.payments, data => tx.payment.createMany({ data }));
 
+  await frontDesk(tx, now, today, reception, demoIdsNow);
+  await staffFiles(tx, firstDay, today);
   await stockAndExpenses(tx, now, firstDay, today, admins[0].id, reception[0]);
   console.log(
     `✓ ${slots.length} lịch hẹn viết lại theo ${out.plans.length} kế hoạch điều trị và các ca khám; ` +
       `${came.length} bệnh nhân (${fresh.length} mới)`,
   );
+}
+
+// ---------------------------------------------------------------- the front desk's lists
+/** Calls about agreed treatment, recalls, the waitlist and online requests. */
+async function frontDesk(tx: Tx, now: Date, today: number, reception: string[], ids: string[]) {
+  const r = randomFrom('front-desk');
+  const deskHours = (day: number) => atDay(day, r.int(8 * 60 + 30, 17 * 60 + 30));
+  const lastWorkday = (day: number) => (weekday(day) === 0 ? day - 1 : day);
+
+  // Agreed treatment with nothing booked: called within weeks, or it ends.
+  const waiting = await tx.treatmentPlan.findMany({
+    where: { patientId: { in: ids }, status: { in: ['ACCEPTED', 'IN_PROGRESS'] } },
+    orderBy: [{ acceptedAt: 'asc' }, { id: 'asc' }],
+    select: {
+      id: true,
+      patientId: true,
+      acceptedAt: true,
+      createdAt: true,
+      items: { select: { doneAt: true } },
+    },
+  });
+  const nextVisit = new Map<string, Date>();
+  for (const a of await tx.appointment.findMany({
+    where: {
+      patientId: { in: ids },
+      deletedAt: null,
+      status: { in: ['SCHEDULED', 'CONFIRMED'] },
+      startAt: { gt: now },
+    },
+    orderBy: { startAt: 'asc' },
+    select: { patientId: true, startAt: true },
+  })) {
+    if (!nextVisit.has(a.patientId)) nextVisit.set(a.patientId, a.startAt);
+  }
+  const contacts: Prisma.TreatmentPlanContactCreateManyInput[] = [];
+  let ended = 0;
+  for (const p of waiting) {
+    if (nextVisit.has(p.patientId)) continue;
+    const from = dayNo(
+      p.items.reduce<Date>(
+        (last, x) => (x.doneAt && x.doneAt > last ? x.doneAt : last),
+        p.acceptedAt ?? p.createdAt,
+      ),
+    );
+    const stops = today - from > 32;
+    const calls = stops ? 2 : Math.min(2, Math.floor((today - from) / 8));
+    for (let i = 0; i < calls; i++) {
+      const at = deskHours(lastWorkday(from + 8 + i * r.int(7, 10)));
+      if (at >= now) continue;
+      contacts.push({
+        planId: p.id,
+        channel: r.pick(['PHONE', 'PHONE', 'ZALO']),
+        outcome: stops && i === calls - 1 ? 'DECLINED' : r.pick(['CALL_BACK', 'UNREACHABLE']),
+        contactedAt: at,
+        createdBy: r.pick(reception),
+      });
+    }
+    if (stops) {
+      ended++;
+      await tx.treatmentPlan.update({
+        where: { id: p.id },
+        data: {
+          status: 'CANCELLED',
+          cancelledAt: deskHours(lastWorkday(from + 26)),
+          cancelReason: r.pick([
+            'Bệnh nhân đi làm xa, chưa quay lại được',
+            'Chuyển điều trị gần nhà',
+            'Chưa sắp xếp được chi phí',
+            'Gọi hai lần, bệnh nhân xin dừng',
+          ]),
+        },
+      });
+    }
+  }
+  await tx.treatmentPlanContact.createMany({ data: contacts });
+
+  // Recalls: the clinic asks patients back six months after a cleaning.
+  if (!(await tx.service.count({ where: { recallIntervalMonths: { not: null } } })))
+    await tx.service.updateMany({ where: { code: 'CAO_VOI' }, data: { recallIntervalMonths: 6 } });
+  const cleaned = await tx.treatment.findMany({
+    where: {
+      deletedAt: null,
+      service: { recallIntervalMonths: { gt: 0 } },
+      encounter: { status: 'COMPLETED', patientId: { in: ids } },
+    },
+    orderBy: { encounter: { closedAt: 'asc' } },
+    select: {
+      serviceId: true,
+      encounterId: true,
+      service: { select: { recallIntervalMonths: true } },
+      encounter: { select: { patientId: true, closedAt: true, startedAt: true } },
+    },
+  });
+  const kept = new Set(
+    (
+      await tx.recall.findMany({
+        where: { patientId: { in: ids } },
+        select: { patientId: true, serviceId: true },
+      })
+    ).map(x => `${x.patientId}|${x.serviceId}`),
+  );
+  const mails = new Map(
+    (
+      await tx.patient.findMany({ where: { id: { in: ids } }, select: { id: true, email: true } })
+    ).map(p => [p.id, p.email]),
+  );
+  const open = new Map<string, Prisma.RecallCreateManyInput>();
+  const recalls: Prisma.RecallCreateManyInput[] = [];
+  for (const t of cleaned) {
+    const { patientId, closedAt, startedAt } = t.encounter;
+    const key = `${patientId}|${t.serviceId}`;
+    if (kept.has(key)) continue;
+    const at = closedAt ?? startedAt;
+    const before = open.get(key);
+    if (before) {
+      if (before.sourceEncounterId === t.encounterId) continue;
+      Object.assign(before, {
+        status: 'DONE',
+        resolvedByEncounterId: t.encounterId,
+        closedAt: at,
+      });
+    }
+    const row: Prisma.RecallCreateManyInput = {
+      patientId,
+      serviceId: t.serviceId!,
+      sourceEncounterId: t.encounterId,
+      dueDate: new Date(
+        `${addMonthsToDate(clinicDateOnly(at), t.service!.recallIntervalMonths!)}T00:00:00Z`,
+      ),
+      status: 'PENDING',
+      createdAt: at,
+    };
+    open.set(key, row);
+    recalls.push(row);
+  }
+  for (const row of open.values()) {
+    const due = Math.floor((row.dueDate as Date).getTime() / DAY);
+    const late = today - due;
+    const booked = nextVisit.has(row.patientId);
+    if (late > 0 && mails.get(row.patientId)) row.emailedAt = atDay(due, 9 * 60 + 10);
+    if (late < 2 && !(booked && late > -14)) continue;
+    const called = deskHours(lastWorkday(Math.min(today - 1, due + r.int(1, 6))));
+    const by = {
+      contactAttempts: 1,
+      lastContactAt: called,
+      lastContactBy: r.pick(reception),
+    };
+    if (booked) Object.assign(row, by, { status: 'BOOKED', lastContactResult: 'BOOKED' });
+    else if (late > 18)
+      // Called twice by now: they came back, moved on, or asked for a later date.
+      Object.assign(
+        row,
+        by,
+        r.chance(0.7)
+          ? {
+              status: 'DISMISSED',
+              contactAttempts: 2,
+              closedAt: called,
+              lastContactResult: 'DISMISSED',
+              lastContactNote: r.pick([
+                'Đã làm ở nơi khác',
+                'Chuyển nhà, không đi được',
+                'Bệnh nhân chưa có nhu cầu',
+              ]),
+            }
+          : {
+              status: 'POSTPONED',
+              lastContactResult: 'POSTPONED',
+              postponedUntil: new Date((today + r.int(-1, 9)) * DAY),
+              lastContactNote: r.pick(['Hẹn gọi lại sau Tết Dương lịch', 'Đang đi công tác']),
+            },
+      );
+    else if (late > 5) Object.assign(row, by, { lastContactResult: 'UNREACHABLE' });
+  }
+  await insertAll(recalls, data => tx.recall.createMany({ data }));
+
+  // Waitlist: booked, but would like to come sooner.
+  const later = await tx.appointment.findMany({
+    where: {
+      patientId: { in: ids },
+      deletedAt: null,
+      status: { in: ['SCHEDULED', 'CONFIRMED'] },
+      source: { not: 'ONLINE' },
+      startAt: { gte: atDay(today + 6, 0), lt: atDay(today + 16, 0) },
+      createdAt: { lt: atDay(today - 1, 0) },
+    },
+    orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+    distinct: ['patientId'],
+    take: 40,
+    select: {
+      patientId: true,
+      dentistId: true,
+      startAt: true,
+      createdAt: true,
+      services: { select: { serviceId: true }, orderBy: { sortOrder: 'asc' }, take: 1 },
+    },
+  });
+  const wishes: Array<[string, string]> = [
+    ['Đang ê buốt, muốn khám sớm hơn nếu có giờ trống', 'ANY'],
+    ['Chỉ rảnh sau 16 giờ', 'PM'],
+    ['Sắp đi công tác, xin dời sớm', 'AM'],
+    ['Gọi trước 30 phút là tới được', 'ANY'],
+  ];
+  const wait = later.filter(a => a.services[0]?.serviceId).slice(0, wishes.length);
+  await tx.waitlistEntry.createMany({
+    data: wait.map((a, i) => ({
+      patientId: a.patientId,
+      serviceId: a.services[0].serviceId!,
+      dentistId: i % 2 ? a.dentistId : null,
+      fromDate: new Date(today * DAY),
+      toDate: new Date((dayNo(a.startAt) - 1) * DAY),
+      period: wishes[i][1],
+      note: wishes[i][0],
+      createdAt: [add(a.createdAt, 3), now].reduce((x, y) => (x < y ? x : y)),
+    })),
+  });
+
+  // Online visits of the last weeks came in as requests; a few still wait.
+  const online = await tx.appointment.findMany({
+    where: {
+      patientId: { in: ids },
+      deletedAt: null,
+      source: 'ONLINE',
+      createdAt: { gte: atDay(today - 30, 0) },
+      bookingRequest: null,
+    },
+    orderBy: { createdAt: 'asc' },
+    include: {
+      patient: true,
+      services: { select: { serviceId: true }, orderBy: { sortOrder: 'asc' }, take: 1 },
+    },
+  });
+  const ref = () =>
+    'GS-' + Array.from({ length: 10 }, () => r.pick([...'0123456789ABCDEF'])).join('');
+  const hash = () => (OUR_REQUEST + randomUUID() + randomUUID()).slice(0, 64);
+  const requests: Prisma.BookingRequestCreateManyInput[] = [];
+  for (const a of online) {
+    const p = a.patient;
+    const phone = p.primaryPhone ?? p.contactPersonPhone;
+    if (!phone || !a.services[0]?.serviceId) continue;
+    const sent = add(a.createdAt, -r.int(3, 25));
+    requests.push({
+      referenceCode: ref(),
+      accessTokenHash: hash(),
+      fullName: p.fullName,
+      dob: p.dob,
+      gender: p.gender,
+      phone,
+      email: p.email,
+      contactPersonName: p.contactPersonName,
+      contactPersonPhone: p.contactPersonPhone,
+      serviceId: a.services[0].serviceId,
+      preferredDentistId: a.dentistId,
+      requestedStartAt: a.startAt,
+      reason: a.reason,
+      status: 'CONFIRMED',
+      patientId: p.id,
+      appointmentId: a.id,
+      handledBy: r.pick(reception),
+      consentedAt: sent,
+      notificationSentAt: p.email ? a.createdAt : null,
+      staffRemindedAt: a.createdAt,
+      createdAt: sent,
+      updatedAt: a.createdAt,
+    });
+  }
+
+  // Still open: times that are free, over a week ahead.
+  const dentists = await tx.dentistProfile.findMany({
+    where: { acceptsOnlineBooking: true, practiceStatus: 'ACTIVE', deletedAt: null },
+    orderBy: { createdAt: 'asc' },
+    select: { userId: true },
+  });
+  const bookable = new Map(
+    (
+      await tx.service.findMany({
+        where: {
+          isActive: true,
+          code: { in: ['KHAM_TQ', 'CAO_VOI', 'TRAM_COMPOSITE', 'TAY_TRANG'] },
+        },
+      })
+    ).map(s => [s.code, s]),
+  );
+  const asks = [
+    ['Nguyễn Thị Hải Yến', '1994-03-18', 'FEMALE', 'KHAM_TQ', 'Hay chảy máu nướu khi đánh răng'],
+    [
+      'Phan Trọng Nhân',
+      '1987-11-02',
+      'MALE',
+      'CAO_VOI',
+      'Lấy cao răng định kỳ, lần cuối cách đây 1 năm',
+    ],
+    ['Lê Hoàng Phúc', '2001-06-25', 'MALE', 'KHAM_TQ', 'Răng khôn hàm dưới bên phải hay sưng'],
+    ['Trần Thị Bảo Châu', '1990-08-09', 'FEMALE', 'CAO_VOI', 'Muốn khám và lấy cao răng trước Tết'],
+  ] as const;
+  const used = new Set(
+    (await tx.patient.findMany({ where: { deletedAt: null }, select: { primaryPhone: true } })).map(
+      p => p.primaryPhone,
+    ),
+  );
+  const days = Array.from({ length: 8 }, (_, i) => clinicDateOnly(atDay(today + 8 + i, 720)));
+  const keys = dentists.flatMap(d => days.map(date => ({ dentistId: d.userId, date })));
+  const calendars = await loadDayCalendars(tx, keys, { withBookings: true });
+  for (const [i, [fullName, dob, gender, code, reason]] of asks.entries()) {
+    const service = bookable.get(code);
+    if (!service || !dentists.length) continue;
+    const minutes = service.defaultDurationMin;
+    const dentistId = dentists[i % dentists.length].userId;
+    const starts = days.flatMap(date => {
+      const cal = calendars.get(dayKey(dentistId, date));
+      return cal
+        ? freeSlots(cal, minutes, 30, now, {
+            beforeMin: service.bufferBeforeMin,
+            afterMin: service.bufferAfterMin,
+          })
+            .map(t => atClinicTime(date, t))
+            .filter(t => minuteOf(t) >= 8 * 60 && minuteOf(t) <= 18 * 60)
+        : [];
+    });
+    if (!starts.length) continue;
+    const requestedStartAt = starts[(i * 7) % starts.length];
+    let phone = '';
+    while (!phone || used.has(phone))
+      phone = r.pick(PREFIXES) + String(r.int(0, 9_999_999)).padStart(7, '0');
+    used.add(phone);
+    const sent = add(now, -(i < 2 ? r.int(4, 22) : r.int(20, 34) * 60));
+    const declined = i === 3;
+    const proposed = i === 2;
+    requests.push({
+      referenceCode: ref(),
+      accessTokenHash: hash(),
+      fullName,
+      dob: new Date(dob),
+      gender,
+      phone,
+      serviceId: service.id,
+      preferredDentistId: dentistId,
+      requestedStartAt,
+      reason,
+      status: declined ? 'CANCELLED' : proposed ? 'PROPOSED' : 'PENDING_REVIEW',
+      ...(proposed
+        ? {
+            proposedStartAt: starts[(i * 7 + 3) % starts.length],
+            proposedDentistId: dentistId,
+            responseMessage: 'Giờ bạn chọn bác sĩ có ca dài, phòng khám đề xuất giờ gần nhất.',
+            handledBy: reception[0],
+          }
+        : {}),
+      ...(declined
+        ? { patientMessage: 'Tôi bận, xin hủy giúp.', patientCancelledAt: add(sent, 95) }
+        : {}),
+      consentedAt: sent,
+      // Set, so no reminder email goes to the staff for these.
+      staffRemindedAt: now,
+      createdAt: sent,
+      updatedAt: declined ? add(sent, 95) : sent,
+    });
+  }
+  await insertAll(requests, data => tx.bookingRequest.createMany({ data }));
+  console.log(
+    `✓ Lễ tân: ${contacts.length} lượt gọi về kế hoạch (${ended} kế hoạch dừng), ` +
+      `${recalls.length} lượt nhắc tái khám, ${wait.length} người chờ, ${requests.length} yêu cầu đặt lịch`,
+  );
+}
+
+/**
+ * Demo accounts were made the day the site was set up: long after "their" first
+ * visits. The 24-hour days opened for a rehearsal (seed-demo-defense.ts) end once
+ * over, or they stretch the chair-use chart to midnight.
+ */
+async function staffFiles(tx: Tx, firstDay: number, today: number) {
+  await tx.scheduleOverride.updateMany({
+    where: {
+      reason: 'Ca demo bảo vệ đồ án',
+      deletedAt: null,
+      date: { lt: new Date(today * DAY) },
+    },
+    data: { deletedAt: new Date() },
+  });
+  // prettier-ignore
+  const FILES: Record<string, [hired: string, born: string, gender: 'MALE' | 'FEMALE', phone: string]> = {
+    'bacsi1@demo.gensmile.online': ['2019-03-04', '1985-05-12', 'MALE', '0903118246'],
+    'bacsi2@demo.gensmile.online': ['2020-07-01', '1990-09-27', 'FEMALE', '0918452307'],
+    'bacsi3@demo.gensmile.online': ['2021-02-22', '1992-01-15', 'MALE', '0937260581'],
+    'bacsi4@demo.gensmile.online': ['2022-05-16', '1994-11-03', 'FEMALE', '0976031864'],
+    'letan1@demo.gensmile.online': ['2022-09-05', '1998-04-20', 'FEMALE', '0389174625'],
+    'letan2@demo.gensmile.online': ['2024-03-11', '2000-08-08', 'MALE', '0357406918'],
+  };
+  const rows = await tx.employee.findMany({
+    where: { deletedAt: null, user: { email: { in: Object.keys(FILES) } } },
+    include: { user: { select: { email: true } } },
+  });
+  for (const e of rows) {
+    const [hired, born, gender, phone] = FILES[e.user!.email];
+    await tx.employee.update({
+      where: { id: e.id },
+      data: {
+        ...(e.hireDate.getTime() / DAY > firstDay ? { hireDate: new Date(hired) } : {}),
+        dob: e.dob ?? new Date(born),
+        gender: e.gender ?? gender,
+        phone: e.phone ?? phone,
+        email: e.email ?? e.user!.email,
+      },
+    });
+  }
 }
 
 // ---------------------------------------------------------------- stock and running costs
@@ -1267,7 +1696,8 @@ async function stockAndExpenses(
     for (let d = firstDay; d < today; d++) {
       if (weekday(d) === 6) {
         week++;
-        const use = Math.min(qty, Math.max(1, weekly + q.int(-1, 1)));
+        // A shelf runs low, it is not left empty.
+        const use = Math.min(qty - Math.ceil(min * 0.35), Math.max(1, weekly + q.int(-1, 1)));
         if (week % pace === 0 && use > 0)
           move('STOCK_OUT', -use, `${USE} ${week}`, atDay(d, 18 * 60 + q.int(0, 45)));
       }
@@ -1298,11 +1728,11 @@ async function stockAndExpenses(
   const byText = await tx.expense.findMany({
     where: {
       OR: [
-        'Tiền thuê mặt bằng tháng',
-        'Tiền điện',
-        'Tiền nước, internet',
-        'Mua vật tư tiêu hao',
-        'Quảng cáo Facebook/Google',
+        ...['Tiền thuê mặt bằng tháng', 'Tiền điện', 'Tiền nước, internet', 'Mua vật tư tiêu hao'],
+        ...['Quảng cáo Facebook', 'Lương nhân viên và thù lao bác sĩ', 'Thanh toán labo răng sứ'],
+        ...['Đóng BHXH, BHYT', 'Internet, điện thoại, tổng đài', 'Thu gom rác thải y tế, giặt là'],
+        ...['Phí ngân hàng', 'Giấy in, văn phòng phẩm', 'Vật tư, thuốc, vật liệu nhập kho'],
+        'Bảo trì ghế nha, máy nén khí',
       ].map(s => ({ description: { startsWith: s } })),
     },
     select: { id: true, code: true },
@@ -1401,7 +1831,6 @@ async function stockAndExpenses(
       expenseDate: new Date(x.day * DAY),
       status: 'APPROVED' as const,
       categoryId: cats.get(x.cat)!,
-      notes: NOTE,
       createdBy: admin,
       createdAt: atDay(x.day, 16 * 60 + (i % 50)),
     })),

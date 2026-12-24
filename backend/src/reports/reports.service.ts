@@ -701,14 +701,25 @@ export class ReportsService {
         select: { patientId: true, startAt: true, status: true },
       });
 
-    const [current, previous, revenue, prevRevenue, collected, prevCollected] = await Promise.all([
-      appts(fromDate, toDate),
-      appts(prevFrom, prevTo),
-      this.revenueTotal(fromDate, toDate),
-      this.revenueTotal(prevFrom, prevTo),
-      this.collectedTotal(fromDate, toDate),
-      this.collectedTotal(prevFrom, prevTo),
-    ]);
+    const [current, previous, revenue, prevRevenue, collected, prevCollected, first] =
+      await Promise.all([
+        appts(fromDate, toDate),
+        appts(prevFrom, prevTo),
+        this.revenueTotal(fromDate, toDate),
+        this.revenueTotal(prevFrom, prevTo),
+        this.collectedTotal(fromDate, toDate),
+        this.collectedTotal(prevFrom, prevTo),
+        this.prisma.appointment.findFirst({
+          where: { deletedAt: null },
+          orderBy: { startAt: 'asc' },
+          select: { startAt: true },
+        }),
+      ]);
+    // The clinic started using the system partway through the previous period:
+    // half a period against a whole one would read as +500%.
+    const comparable = !first || first.startAt <= new Date(prevFrom.getTime() + 24 * 60 * 60_000);
+    const change = (now: number, before: number) =>
+      comparable ? this.pctChange(now, before) : null;
 
     const arrived = (rows: typeof current) => rows.filter(a => ARRIVED_STATUSES.includes(a.status));
     const notCancelled = (rows: typeof current) =>
@@ -750,22 +761,22 @@ export class ReportsService {
         total: patientIds.size,
         newCount,
         returningCount: Math.max(patientIds.size - newCount, 0),
-        pctChange: this.pctChange(patientIds.size, prevPatientIds.size),
+        pctChange: change(patientIds.size, prevPatientIds.size),
         sparkline,
       },
       appointments: {
         total: apptTotal,
         arrived: arrivedNow.length,
         cancelled: current.length - apptTotal,
-        pctChange: this.pctChange(apptTotal, prevApptTotal),
+        pctChange: change(apptTotal, prevApptTotal),
       },
       treatmentRevenue: {
         total: revenue,
-        pctChange: this.pctChange(revenue, prevRevenue),
+        pctChange: change(revenue, prevRevenue),
       },
       collected: {
         total: collected,
-        pctChange: this.pctChange(collected, prevCollected),
+        pctChange: change(collected, prevCollected),
       },
     };
   }

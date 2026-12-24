@@ -3,8 +3,12 @@
 # liệu mẫu, sửa các lịch hẹn mẫu đã qua còn treo hoặc bị tự đánh "vắng", lấp
 # lịch tháng 10/2026–01/2027 trong giờ làm của từng bác sĩ (đã qua: khám
 # xong, có hóa đơn, thanh toán; sắp tới: đã xác nhận/đã đặt), kế hoạch điều
-# trị, chi phí tháng; in tổng kết theo tháng. Chỉ đụng bệnh nhân "Dữ liệu
-# mẫu (demo)", không đụng bệnh nhân demo của buổi bảo vệ. Chạy lại an toàn.
+# trị, chi phí tháng; in tổng kết theo tháng. Sau đó viết lại nội dung dữ liệu
+# mẫu theo ca điều trị thật (backend/prisma/seed-demo-realism.ts): lý do khám,
+# chẩn đoán, điều trị, đơn thuốc, kế hoạch, hóa đơn, trả góp, thông tin bệnh
+# nhân, kho, chi phí, nhắc tái khám, danh sách chờ, yêu cầu đặt lịch.
+# Chỉ đụng bệnh nhân "Dữ liệu mẫu (demo)"; bệnh nhân demo của buổi bảo vệ giữ
+# nguyên tên, SĐT, mã, dị ứng. Chạy lại an toàn.
 #
 #   cd /opt/dental-clinic/production
 #   DEMO_CHECK=1 bash scripts/demo-months-vps.sh                  # chỉ kiểm tra, không đổi gì
@@ -12,6 +16,7 @@
 #
 #   DEMO_FROM / DEMO_TO   khoảng tháng (mặc định 2026-10-01 → 2027-01-31)
 #   DEMO_FREE             bác sĩ demo (email hoặc một phần họ tên) để trống lịch ngày DEMO_FREE_DATE
+#   DEMO_REALISM=0        chỉ thêm lịch theo tháng, không viết lại nội dung
 #   DEMO_PATIENT          SĐT bệnh nhân demo được giữ nguyên (mặc định 0909869678)
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
@@ -38,3 +43,10 @@ compose build migrate
 compose run --rm -e DEMO_FROM="${DEMO_FROM:-}" -e DEMO_TO="${DEMO_TO:-}" -e DEMO_CHECK="${DEMO_CHECK:-}" \
   -e DEMO_FREE="${DEMO_FREE:-}" -e DEMO_FREE_DATE="${DEMO_FREE_DATE:-}" -e DEMO_PATIENT="${DEMO_PATIENT:-}" migrate \
   node node_modules/ts-node/dist/bin.js --transpile-only prisma/seed-demo-months.ts
+
+if [ "${DEMO_CHECK:-}" != "1" ] && [ "${DEMO_REALISM:-1}" != "0" ]; then
+  # Addresses of the patients follow the city of the clinic.
+  ADDRESS="$(sed -n 's/^CLINIC_ADDRESS=//p' "$ENV_FILE" | tail -1 | tr -d '"'"'"'\r')"
+  compose run --rm -e DEMO_PATIENT="${DEMO_PATIENT:-}" -e CLINIC_ADDRESS="$ADDRESS" migrate \
+    node node_modules/ts-node/dist/bin.js --transpile-only prisma/seed-demo-realism.ts
+fi

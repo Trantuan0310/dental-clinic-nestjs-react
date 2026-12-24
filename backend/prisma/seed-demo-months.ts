@@ -338,7 +338,9 @@ async function main() {
         notes: NOTE,
         deletedAt: null,
         status: { in: ['SCHEDULED', 'CONFIRMED'] },
-        startAt: { gte: later(at(freeDay, 0), now), lt: at(nextDay(freeDay), 0) },
+        // A sample visit running right now would block "in 5 minutes" as well.
+        startAt: { gte: at(freeDay, 0), lt: at(nextDay(freeDay), 0) },
+        endAt: { gt: now },
       },
       data: { deletedAt: now },
     });

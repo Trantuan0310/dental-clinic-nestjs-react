@@ -135,3 +135,15 @@
 - `HUONG_DAN_THUYET_TRINH_DEMO.md` (Word/PDF): chọn thẻ **Chưa đến** trước khi gõ SĐT, không F5 cửa sổ Dashboard, giới hạn đăng nhập, xử lý rớt wifi, câu hỏi về phiên bị đánh cắp.
 - Kiểm tra: 1.829/1.829 unit test; test API qua ở 29/12/2026 và 4/1/2027; typecheck, lint, build frontend.
 - Còn lại: PR vào main (chờ người dùng), deploy trước buổi tập.
+
+## 2026-12-24 — Dữ liệu mẫu giống phòng khám thật
+
+- Người dùng báo nhiều trường hiển thị dữ liệu quá ảo. Kiểm tra bằng 23 câu SQL và ảnh chụp 18 trang trên bản sao CSDL demo. Trước khi sửa: nghề trái tuổi/giới (119), răng điều trị sau khi đã nhổ (28), cùng việc trên cùng răng hai lần (38), người lớn có răng sữa (26), một bệnh nhân tới 25 lượt không liên quan, chỉ 3 mẫu ghi chú, email `khachN@example.com`, mã sai thứ tự (hàng trăm), kho không có phiếu, chi phí không có lương.
+- `backend/prisma/demo-cases.ts` (phác đồ các ca) và `seed-demo-realism.ts` (viết lại nội dung, một transaction, chạy lại an toàn, ~30 giây); `scripts/demo-months-vps.sh` tự chạy bước này sau cùng (`DEMO_REALISM=0` để bỏ).
+  - Có thêm: nhắc tái khám 6 tháng sau cạo vôi (đặt chu kỳ cho dịch vụ CAO_VOI nếu chưa dịch vụ nào có), danh sách chờ, yêu cầu đặt lịch (dấu nhận biết: `access_token_hash` bắt đầu bằng `demo-`), cuộc gọi về kế hoạch, hồ sơ nhân sự demo, gỡ ca 24/24 đã qua.
+  - Giữ ghi chú "Dữ liệu mẫu (demo)" ở bệnh nhân và email `@example.com`: để nhận biết trung thực và không gửi thư cho người lạ.
+- Sau khi sửa: các mục kiểm tra về 0 (trừ 3 bệnh nhân đăng ký ngoài 6h–23h và 1 mã lệch thứ tự). Dashboard 6 tháng: vắng 6,9%, hẹn tiếp 71,5%, chấp nhận kế hoạch 74,4%, thu tiền 90,4%.
+- Sửa ứng dụng: Dashboard và nhận xét AI không còn in % so với kỳ trước khi kỳ trước bắt đầu trước ngày phòng khám có lịch đầu tiên (trước đây +282%, +557%).
+- Sửa lệnh dữ liệu tháng: ca mẫu đang diễn ra lúc chạy lệnh vẫn chiếm lịch bác sĩ demo, nên `demo-appointment` báo "Bác sĩ đã có lịch hẹn"; nay gỡ cả ca đó.
+- Kiểm tra: 1.830/1.830 unit test; tsc; typecheck và lint frontend; giả lập 9:05 ngày 29/12: nạp dữ liệu → viết lại → đặt lịch → cả chuỗi bấm D1–D3 chạy hết 11,6 giây, không lỗi.
+- Còn lại: PR vào main (chờ người dùng) gồm cả 9 lỗi ngày 23/12; deploy; chạy lệnh 3 và 4 ở mục 1.1; tính lại lương nếu đã có kỳ lương.
