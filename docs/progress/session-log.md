@@ -112,3 +112,47 @@
   - PR vào main (chờ người dùng đồng ý), chờ 10 check;
   - deploy;
   - người dùng tập theo mục 5.
+
+## 2026-12-23 — PR #125 đã merge
+
+- PR #125 squash vào main (251d723), 10/10 check xanh trên b1877ad; nhánh đã merge lại main.
+- Việc tiếp theo (người dùng chạy trên VPS):
+  - deploy từ main; `ls scripts/demo-pay-vps.sh` phải có file;
+  - chạy lệnh dữ liệu demo (`DEMO_CHECK=1`, rồi `DEMO_FREE=... DEMO_FREE_DATE=<ngày bảo vệ>`) nếu chưa chạy;
+  - tập theo mục 5 của `HUONG_DAN_THUYET_TRINH_DEMO.md`, dùng bệnh nhân tập.
+
+## 2026-12-23 — Rà lỗi trước buổi bảo vệ (giả lập ngày 29/12 và tháng 1/2027)
+
+- Cách thử: PostgreSQL và backend chạy với đồng hồ giả (libfaketime), giao diện là bản build production, giới hạn request như VPS, mạng trễ 120 ms. Chạy cả chuỗi demo ở 6 thời điểm (sáng, trưa, chiều, tối Chủ nhật 3/1/2027), 171 lượt trang × 3 lần, bộ test API ở 29/12 và 4/1/2027.
+- Lỗi tìm được và đã sửa (nhánh `claude/trusting-gauss-8544yk`, chưa merge):
+  - **F5 hai lần liền hoặc hai tab tải cùng lúc bị đăng xuất mọi nơi** (tái hiện 4/4 và 6/6): token làm mới vừa đổi bị coi là bị trộm. Nay chấp nhận trong 30 giây qua `replaced_by_token` (cột có sẵn, không cần migration).
+  - Mất mạng lúc làm mới phiên bị đẩy ra trang đăng nhập; nay chỉ kết thúc phiên khi máy chủ từ chối.
+  - Mất wifi lúc bấm menu ra trang trắng; nay báo "đang chờ mạng" rồi tự mở, và tải sẵn 10 trang hay dùng.
+  - Bấm đúp làm hộp thoại vừa mở đã đóng.
+  - Chuông thông báo dồn 99+ "hóa đơn nháp chờ phát hành" dù đã thu tiền; tác vụ 2 phút nay tự khép.
+  - Thông báo "Tạo kỳ lương mới" sau khi tạo xong; nay "Đã tạo kỳ lương" (và 4 chỗ tương tự).
+  - Lệnh đặt lịch demo: tự bỏ lượt tập làm dở. Lệnh dữ liệu tháng: nghỉ Tết Dương lịch 1/1/2027; bác sĩ demo chưa có lịch mẫu không làm dừng lệnh.
+- `HUONG_DAN_THUYET_TRINH_DEMO.md` (Word/PDF): chọn thẻ **Chưa đến** trước khi gõ SĐT, không F5 cửa sổ Dashboard, giới hạn đăng nhập, xử lý rớt wifi, câu hỏi về phiên bị đánh cắp.
+- Kiểm tra: 1.829/1.829 unit test; test API qua ở 29/12/2026 và 4/1/2027; typecheck, lint, build frontend.
+- Còn lại: PR vào main (chờ người dùng), deploy trước buổi tập.
+
+## 2026-12-24 — Dữ liệu mẫu giống phòng khám thật
+
+- Người dùng báo nhiều trường hiển thị dữ liệu quá ảo. Kiểm tra bằng 23 câu SQL và ảnh chụp 18 trang trên bản sao CSDL demo. Trước khi sửa: nghề trái tuổi/giới (119), răng điều trị sau khi đã nhổ (28), cùng việc trên cùng răng hai lần (38), người lớn có răng sữa (26), một bệnh nhân tới 25 lượt không liên quan, chỉ 3 mẫu ghi chú, email `khachN@example.com`, mã sai thứ tự (hàng trăm), kho không có phiếu, chi phí không có lương.
+- `backend/prisma/demo-cases.ts` (phác đồ các ca) và `seed-demo-realism.ts` (viết lại nội dung, một transaction, chạy lại an toàn, ~30 giây); `scripts/demo-months-vps.sh` tự chạy bước này sau cùng (`DEMO_REALISM=0` để bỏ).
+  - Có thêm: nhắc tái khám 6 tháng sau cạo vôi (đặt chu kỳ cho dịch vụ CAO_VOI nếu chưa dịch vụ nào có), danh sách chờ, yêu cầu đặt lịch (dấu nhận biết: `access_token_hash` bắt đầu bằng `demo-`), cuộc gọi về kế hoạch, hồ sơ nhân sự demo, gỡ ca 24/24 đã qua.
+  - Giữ ghi chú "Dữ liệu mẫu (demo)" ở bệnh nhân và email `@example.com`: để nhận biết trung thực và không gửi thư cho người lạ.
+- Sau khi sửa: các mục kiểm tra về 0 (trừ 3 bệnh nhân đăng ký ngoài 6h–23h và 1 mã lệch thứ tự). Dashboard 6 tháng: vắng 6,9%, hẹn tiếp 71,5%, chấp nhận kế hoạch 74,4%, thu tiền 90,4%.
+- Sửa ứng dụng: Dashboard và nhận xét AI không còn in % so với kỳ trước khi kỳ trước bắt đầu trước ngày phòng khám có lịch đầu tiên (trước đây +282%, +557%).
+- Sửa lệnh dữ liệu tháng: ca mẫu đang diễn ra lúc chạy lệnh vẫn chiếm lịch bác sĩ demo, nên `demo-appointment` báo "Bác sĩ đã có lịch hẹn"; nay gỡ cả ca đó.
+- Kiểm tra: 1.830/1.830 unit test; tsc; typecheck và lint frontend; giả lập 9:05 ngày 29/12: nạp dữ liệu → viết lại → đặt lịch → cả chuỗi bấm D1–D3 chạy hết 11,6 giây, không lỗi.
+- Còn lại: PR vào main (chờ người dùng) gồm cả 9 lỗi ngày 23/12; deploy; chạy lệnh 3 và 4 ở mục 1.1; tính lại lương nếu đã có kỳ lương.
+
+## 2026-12-25 — Thuế TNCN theo quy định 2026
+
+- Trước: giảm trừ 11 triệu, 7 bậc, không trừ bảo hiểm trước thuế. Nay: giảm trừ 15,5 triệu, 5 bậc (10/30/60/100 triệu), trừ BHXH/BHYT/BHTN trước thuế.
+- Cờ `deductInsurance` nằm trong cấu hình thuế, nên kỳ lương đã chụp quy định cũ không bị tính khác đi.
+- Migration `069_pit_2026` đổi cấu hình mặc định cũ và kỳ DRAFT/REVIEWING từ 2026; kỳ đã duyệt/trả/khóa giữ nguyên. Đã thử trên CSDL trống.
+- Kiểm tra: 1.833/1.833 unit test, tsc, eslint phần sửa.
+- Chưa làm: giảm trừ người phụ thuộc; trần bảo hiểm đang là 93,6 triệu (20 × 4,68) trong khi SPEC ghi 20 × lương cơ sở.
+- Còn lại: PR vào main (chờ người dùng); sau deploy bấm "Tính lương" lại cho kỳ đang nháp.

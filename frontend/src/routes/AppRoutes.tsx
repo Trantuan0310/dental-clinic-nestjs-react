@@ -1,7 +1,8 @@
-import { lazy, Suspense, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { isAdminHost } from '@/config/sites';
 import { createBrowserRouter, createRoutesFromElements, RouterProvider, Outlet, Route, Navigate, useLocation } from 'react-router-dom';
 import { RouteError } from '@/components/RouteError';
+import { preloadPages } from '@/lib/staleChunk';
 import { useAuthStore } from '@/stores/authStore';
 import { AppShell } from '@/layouts/AppShell';
 import { ProtectedRoute } from '@/features/auth/ProtectedRoute';
@@ -96,6 +97,23 @@ const MyAccountPage = lazy(() => import('@/features/auth/MyAccountPage'));
 const BrandPreviewPage = lazy(() => import('@/features/brand/BrandPreviewPage'));
 
 /**
+ * The pages of a normal visit, fetched right after sign-in: opening one is then
+ * instant and does not depend on the network at that moment.
+ */
+const DAILY_PAGES = [
+  () => import('@/features/medical-records/MyQueuePage'),
+  () => import('@/features/medical-records/EncounterDetailPage'),
+  () => import('@/features/appointments/AppointmentsListPage'),
+  () => import('@/features/billing/InvoiceListPage'),
+  () => import('@/features/billing/InvoiceDetailPage'),
+  () => import('@/features/appointments/AppointmentCalendarPage'),
+  () => import('@/features/patients/PatientListPage'),
+  () => import('@/features/patients/PatientDetailPage'),
+  () => import('@/features/medical-records/TodayPage'),
+  () => import('@/features/DashboardPage'),
+];
+
+/**
  * Parent paths with no page of their own (the breadcrumb links to every
  * parent, e.g. "Hóa đơn" on /billing/invoices/:id): open the first listed
  * page the user may see. An entry without a permission always matches.
@@ -141,6 +159,12 @@ function StaffLayout() {
   const { pathname } = useLocation();
   const hadSession = useRef(signedIn);
   if (signedIn) hadSession.current = true;
+  useEffect(() => {
+    // Built app only: the dev server would compile every page on each load.
+    if (!signedIn || !import.meta.env.PROD) return undefined;
+    const timer = window.setTimeout(() => void preloadPages(DAILY_PAGES), 1500);
+    return () => window.clearTimeout(timer);
+  }, [signedIn]);
   // The management host has no landing page: its root is the sign-in screen.
   if (!signedIn && !hadSession.current && pathname === '/' && !isAdminHost()) return <LandingPage />;
   return (

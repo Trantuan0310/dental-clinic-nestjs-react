@@ -141,7 +141,7 @@ export function KpiRow({kpis, range, isLoading, isError, onRetry}: KpiRowProps) 
       <KpiCard
         label={t('uiEntry.dashboard.patients')}
         value={formatNumber(kpis.patients.total)}
-        delta={kpis.patients.pctChange}
+        delta={kpis.patients.pctChange ?? undefined}
         icon={<Users className="h-5 w-5" />}
         iconBgClass="bg-sky-100 dark:bg-sky-400/15"
         iconFgClass="text-sky-600 dark:text-sky-300"
@@ -179,7 +179,7 @@ export function KpiRow({kpis, range, isLoading, isError, onRetry}: KpiRowProps) 
       <KpiCard
         label={t('uiEntry.dashboard.appointmentsExcludingCancelled')}
         value={formatNumber(kpis.appointments.total)}
-        delta={kpis.appointments.pctChange}
+        delta={kpis.appointments.pctChange ?? undefined}
         icon={<Calendar className="h-5 w-5" />}
         iconBgClass="bg-indigo-100 dark:bg-indigo-400/15"
         iconFgClass="text-indigo-600 dark:text-indigo-300"
@@ -188,7 +188,7 @@ export function KpiRow({kpis, range, isLoading, isError, onRetry}: KpiRowProps) 
       <KpiCard
         label={t('uiEntry.dashboard.treatmentRevenue')}
         value={formatCurrency(kpis.treatmentRevenue.total)}
-        delta={kpis.treatmentRevenue.pctChange}
+        delta={kpis.treatmentRevenue.pctChange ?? undefined}
         icon={<DollarSign className="h-5 w-5" />}
         iconBgClass="bg-emerald-100 dark:bg-emerald-400/15"
         iconFgClass="text-emerald-600 dark:text-emerald-300"
@@ -197,7 +197,7 @@ export function KpiRow({kpis, range, isLoading, isError, onRetry}: KpiRowProps) 
       <KpiCard
         label={t('uiEntry.dashboard.collected')}
         value={formatCurrency(kpis.collected.total)}
-        delta={kpis.collected.pctChange}
+        delta={kpis.collected.pctChange ?? undefined}
         icon={<Wallet className="h-5 w-5" />}
         iconBgClass="bg-teal-100 dark:bg-teal-400/15"
         iconFgClass="text-teal-600 dark:text-teal-300"

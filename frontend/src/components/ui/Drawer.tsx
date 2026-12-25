@@ -1,6 +1,7 @@
 import { type ReactNode, useRef, useId } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { backdropClick } from '@/lib/backdrop';
 import { useBodyScrollLock } from '@/lib/useBodyScrollLock';
 import { useFocusTrap } from '@/lib/useFocusTrap';
 import { useTranslation } from 'react-i18next';
@@ -41,7 +42,7 @@ export function Drawer({
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-black/40" onClick={onClose}>
+    <div className="fixed inset-0 z-40 flex justify-end bg-black/40" onClick={backdropClick(onClose)}>
       <div
         ref={panelRef}
         role="dialog"

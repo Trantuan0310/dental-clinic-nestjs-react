@@ -1,5 +1,5 @@
 import { PayrollPeriodStatus, Prisma } from '@prisma/client';
-import { PayrollService } from './payroll.service';
+import { PayrollService, payrollDeductions } from './payroll.service';
 import { PayrollEventListener } from './payroll.listener';
 import {
   PayrollForbiddenException,
@@ -12,6 +12,8 @@ import {
  * H4 (who gets a payslip), H5 (commission on issued invoices, clawback),
  * no self-approval.
  */
+import { DEFAULT_TAX_BRACKETS } from './domain/tax-calculator';
+
 const snapshot = {
   payrollCycle: 'MONTHLY',
   overtimeMultiplier: '1.5',
@@ -1172,5 +1174,29 @@ describe('PayrollService — business flow review 2026-10-21 (section 4)', () =>
         netPayVnd: -2_000_000,
       });
     });
+  });
+});
+
+describe('payrollDeductions (BR-PAY-009/010)', () => {
+  const config = {
+    bhxhPct: new Prisma.Decimal(0.08),
+    bhytPct: new Prisma.Decimal(0.015),
+    bhtnPct: new Prisma.Decimal(0.01),
+    minGrossForBhxh: new Prisma.Decimal(4_680_000),
+  };
+
+  it('takes insurance off before tax under the 2026 rules', () => {
+    const d = payrollDeductions(30_000_000, config, DEFAULT_TAX_BRACKETS);
+    expect(d.bhxhVnd).toBe(3_150_000);
+    expect(d.taxResult.taxableIncomeVnd).toBe(11_350_000);
+    expect(d.taxResult.totalTaxVnd).toBe(635_000);
+  });
+
+  it('keeps the frozen rule of a period saved without deductInsurance', () => {
+    const d = payrollDeductions(30_000_000, config, {
+      personalDeductionVnd: 11_000_000,
+      brackets: [{ min: 0, rate: 0.1 }],
+    });
+    expect(d.taxResult.taxableIncomeVnd).toBe(19_000_000);
   });
 });

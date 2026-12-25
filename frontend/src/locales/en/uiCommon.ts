@@ -136,6 +136,8 @@ export const en = {
   yes: 'Yes', no: 'No',
   appError: {
     title: 'This page could not be loaded',
+    offlineTitle: 'No network connection',
+    offline: 'Waiting for the network. The page opens by itself once the connection is back.',
     staleVersion: 'The system has just been updated. Reload the page to use the new version.',
     generic: 'Something went wrong while opening this page. Reload it; if the error persists, tell an administrator.',
     reload: 'Reload page',

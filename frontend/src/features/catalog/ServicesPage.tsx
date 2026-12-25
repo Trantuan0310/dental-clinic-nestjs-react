@@ -415,7 +415,7 @@ export default function ServicesPage() {
                         { id: category.id, isActive: !category.isActive },
                         {
                           onSuccess: () =>
-                            notify.success(category.isActive ? t('uiWorkforce.stopGroup') : t('uiWorkforce.reopenGroup')),
+                            notify.success(category.isActive ? t('uiWorkforce.groupStopped') : t('uiWorkforce.groupReopened')),
                           onError: (e) => notify.error(catalogErrorMessage(e, t('uiWorkforce.groupStatusError'))),
                         },
                       )

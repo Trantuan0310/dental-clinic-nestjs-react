@@ -312,6 +312,23 @@ describe('ReportsService', () => {
         in: ['CHECKED_IN', 'IN_PROGRESS', 'COMPLETED', 'LEFT'],
       });
     });
+
+    it('gives no trend when the clinic had not started before the previous period', async () => {
+      const visit = { patientId: 'p1', startAt: new Date('2026-10-01T02:00:00Z') };
+      const day = { from: '2026-10-01', to: '2026-10-01' };
+      const run = async (first: string) => {
+        prisma.appointment.findMany
+          .mockResolvedValueOnce([{ ...visit, status: 'COMPLETED' }])
+          .mockResolvedValueOnce([]);
+        prisma.appointment.groupBy.mockResolvedValue([
+          { patientId: 'p1', _min: { startAt: visit.startAt } },
+        ]);
+        prisma.appointment.findFirst.mockResolvedValueOnce({ startAt: new Date(first) });
+        return service.dashboardKpis(day);
+      };
+      expect((await run('2026-10-01T02:00:00Z')).patients.pctChange).toBeNull();
+      expect((await run('2026-01-05T02:00:00Z')).patients.pctChange).toBe(100);
+    });
   });
 
   describe('appointmentStats (A6-12)', () => {

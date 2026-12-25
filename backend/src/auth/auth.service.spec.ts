@@ -286,7 +286,16 @@ describe('AuthService', () => {
       expect(prisma.refreshToken.updateMany).toHaveBeenCalledTimes(1);
       expect(prisma.refreshToken.updateMany).toHaveBeenCalledWith({
         where: { id: 'rt-1', revokedAt: null },
-        data: { revokedAt: expect.any(Date) as unknown as Date },
+        data: {
+          revokedAt: expect.any(Date) as unknown as Date,
+          replacedByToken: expect.any(String) as unknown as string,
+        },
+      });
+      // The new token carries the id the spent one points to.
+      const { replacedByToken } = (prisma.refreshToken.updateMany as jest.Mock).mock.calls[0][0]
+        .data as { replacedByToken: string };
+      expect(prisma.refreshToken.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ id: replacedByToken }) as unknown,
       });
       expect(audit.log).not.toHaveBeenCalledWith(
         expect.objectContaining({ action: 'REFRESH_REUSE_DETECTED' }),
@@ -313,6 +322,65 @@ describe('AuthService', () => {
       );
       // Must not have proceeded to issue a fresh session.
       expect(prisma.user.findUniqueOrThrow).not.toHaveBeenCalled();
+    });
+
+    /** The token row as claimRefreshToken reads it, then the chain it was rotated into. */
+    const rotationChain = (
+      ...chain: Array<{ revokedAt: Date | null; replacedByToken: string | null } | null>
+    ) => {
+      const find = prisma.refreshToken.findUnique as jest.Mock;
+      find.mockReset();
+      find.mockResolvedValueOnce(validRefreshToken({ revokedAt: null, expiresAt: futureExpiry }));
+      chain.forEach(row => find.mockResolvedValueOnce(row));
+      (prisma.refreshToken.updateMany as jest.Mock).mockResolvedValue({ count: 0 });
+      (prisma.user.findUniqueOrThrow as jest.Mock).mockResolvedValue(buildUserWithRoles());
+      (prisma.refreshToken.create as jest.Mock).mockResolvedValue({});
+    };
+    const secondsAgo = (n: number) => new Date(Date.now() - n * 1000);
+
+    it.each([
+      ['two tabs loading together', [{ revokedAt: null, replacedByToken: null }]],
+      ['the winner still creating the new token', [null]],
+      [
+        'several reloads in a row',
+        [
+          { revokedAt: secondsAgo(1), replacedByToken: 'rt-3' },
+          { revokedAt: null, replacedByToken: null },
+        ],
+      ],
+    ])('accepts a token rotated moments ago: %s', async (_name, successors) => {
+      rotationChain({ revokedAt: secondsAgo(2), replacedByToken: 'rt-2' }, ...successors);
+
+      const result = await service.refresh(req);
+
+      expect(result.accessToken).toBe('signed-access-token');
+      // Nobody is signed out, and nothing is reported as theft.
+      expect(prisma.refreshToken.updateMany).toHaveBeenCalledTimes(1);
+      expect(audit.log).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      [
+        'rotated longer ago than the grace',
+        [{ revokedAt: secondsAgo(31), replacedByToken: 'rt-2' }],
+      ],
+      ['ended by a sign-out', [{ revokedAt: secondsAgo(1), replacedByToken: null }]],
+      [
+        'rotated, then the new session was revoked (password change, admin)',
+        [
+          { revokedAt: secondsAgo(2), replacedByToken: 'rt-2' },
+          { revokedAt: secondsAgo(1), replacedByToken: null },
+        ],
+      ],
+    ])('still treats a spent token as reuse: %s', async (_name, chain) => {
+      rotationChain(...chain);
+
+      await expect(service.refresh(req)).rejects.toThrow(TokenReuseDetectedException);
+      expect(prisma.refreshToken.updateMany).toHaveBeenNthCalledWith(2, {
+        where: { userId: 'user-1', revokedAt: null },
+        data: { revokedAt: expect.any(Date) as unknown as Date },
+      });
+      expect(prisma.refreshToken.create).not.toHaveBeenCalled();
     });
 
     it('never lets two concurrent refreshes on the same token both win (race simulation)', async () => {

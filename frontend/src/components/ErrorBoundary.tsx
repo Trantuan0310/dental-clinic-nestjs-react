@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { isStaleChunkError } from '@/lib/staleChunk';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -38,6 +39,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   render() {
     const { error } = this.state;
     if (!error) return this.props.children;
+    // The page's code did not arrive: retrying here cannot help, the router's
+    // error page reloads or waits for the network.
+    if (isStaleChunkError(error)) throw error;
 
     if (this.props.fallback) {
       return this.props.fallback(error, this.reset);

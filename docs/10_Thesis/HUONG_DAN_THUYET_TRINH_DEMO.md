@@ -48,14 +48,18 @@ DEMO_FREE=tuanstyle0310@gmail.com DEMO_FREE_DATE=2026-12-29 bash scripts/demo-mo
 - Có thêm kế hoạch điều trị (khoảng 4/5 được đồng ý) để trang **Điều trị chờ đặt lịch** và chỉ số "Chấp nhận kế hoạch" có số liệu.
 - Hóa đơn nháp bị bỏ quên được phát hành; chi phí tháng 12 được thêm.
 - Bác sĩ demo **ThS. BS Trần Tuấn Anh** để trống cả ngày bảo vệ, để lịch của anh Sơn tạo được đúng giờ.
-- Bệnh nhân demo (SĐT 0909869678) được giữ nguyên.
+- Bệnh nhân demo (SĐT 0909869678) giữ nguyên tên, SĐT, mã, ngày sinh, dị ứng. Lịch sử khám gồm 3 lần dẫn tới răng 37: cạo vôi và phát hiện sâu răng 37 → trám tạm GIC → kiểm tra thấy miếng trám mòn.
+- Bước cuối (khoảng 1 phút) viết lại nội dung dữ liệu mẫu theo ca điều trị thật: lý do khám, chẩn đoán, điều trị, đơn thuốc, kế hoạch, hóa đơn và trả góp của cùng một ca khớp nhau qua các lần hẹn. Nghề nghiệp, địa chỉ, bệnh mạn tính hợp với tuổi. Kho có nhập/xuất hằng tuần, chi phí đủ tiền lương, mặt bằng, labo. Trang **Nhắc tái khám**, **Danh sách chờ**, **Yêu cầu đặt lịch** có dữ liệu.
+- **Mã bệnh nhân mẫu được đánh lại theo ngày đến khám**, nên mã chép từ trước không còn đúng (trừ anh Sơn). Kỳ lương đã tính theo dữ liệu cũ thì bấm **Tính lương** lại.
 
 Cuối lệnh in bảng tổng kết theo tháng (số ca khám xong, vắng, hủy, sắp tới, doanh thu) và phần "Kiểm tra sau khi sửa" phải toàn số 0.
 
-**Bản deploy phải có hai thay đổi ngày 23/12** (kiểm tra: `ls scripts/demo-pay-vps.sh` có file):
+**Bản deploy phải có các thay đổi ngày 24/12** (kiểm tra: `ls backend/prisma/seed-demo-realism.ts` thấy file):
 
 - lý do khám lúc đặt lịch tự vào hồ sơ khi bác sĩ bấm **Bắt đầu khám** ở hàng chờ; bản cũ bắt phải gõ lại mới đóng được phiên;
-- lệnh `scripts/demo-pay-vps.sh` báo tiền về cho hóa đơn mới nhất hôm nay của anh Sơn. Lệnh tự lấy mã hóa đơn, số tiền và khóa, không phải sửa gì.
+- lệnh `scripts/demo-pay-vps.sh` báo tiền về cho hóa đơn mới nhất hôm nay của anh Sơn. Lệnh tự lấy mã hóa đơn, số tiền và khóa, không phải sửa gì;
+- bấm F5 hai lần liền, mở nhiều tab cùng lúc hay rớt wifi không còn bị đăng xuất hoặc ra trang trắng;
+- chuông thông báo tự khép các việc đã xong (bản cũ dồn tới 99+).
 
 **Thông tin demo (chép ra giấy):**
 
@@ -96,7 +100,8 @@ Cuối lệnh in bảng tổng kết theo tháng (số ca khám xong, vắng, h�
 4. Điện thoại có app ngân hàng để quét QR. **Không chuyển tiền.**
 5. Phóng to trình duyệt 125%, tắt thông báo của hệ điều hành, đóng các tab khác, cắm sạc. Có sẵn mạng 4G dự phòng. Dùng chuột rời, không dùng bàn di chuột.
 6. PowerPoint mở ở slide 1, chế độ trình chiếu (F5). Nếu có hai màn hình, dùng Presenter View để đọc ghi chú.
-7. Kiểm tra cuối:
+7. Đăng nhập lần lượt từng cửa sổ. Hệ thống chỉ cho 5 lần đăng nhập mỗi phút, và khóa tài khoản 15 phút nếu sai mật khẩu 5 lần.
+8. Kiểm tra cuối:
    - [ ] `https://gensmile.online/health` hiện `"status":"ok"`.
    - [ ] Ba cửa sổ 2, 3, 4 đã đăng nhập đúng vai.
    - [ ] Terminal đã SSH, lệnh đã gõ sẵn.
@@ -111,7 +116,7 @@ DEMO_APPT_AT=now DEMO_DENTIST="tuanstyle0310@gmail.com" DEMO_PATIENT=0909869678 
 - Lệnh tạo lịch hẹn **đã xác nhận**, dịch vụ "Khám tổng quát & tư vấn", vào mốc 5 phút kế tiếp cách hiện tại ít nhất 5 phút. Kết quả in giờ hẹn; ghi lại giờ này.
 - Check-in được trong khoảng từ 15 phút trước đến 30 phút sau giờ hẹn. Phần slide mất khoảng 8 phút 30, nên chạy lệnh ngay trước khi lên nói (hoặc nhờ người hỗ trợ chạy) là vừa.
 - Nếu buổi bảo vệ bị lùi quá 20 phút so với lúc chạy lệnh, chạy lại lệnh; lịch cũ do script tạo sẽ được thay.
-- Chạy xong, bấm F5 ở **cửa sổ 2 – Lễ tân**, rồi **gõ sẵn** `0909869678` vào ô **Tìm theo tên, số điện thoại hoặc mã bệnh nhân**. Trên bảng chỉ còn dòng của anh Sơn.
+- Chạy xong, bấm F5 ở **cửa sổ 2 – Lễ tân**, chọn thẻ **Chưa đến**, rồi **gõ sẵn** `0909869678` vào ô **Tìm theo tên, số điện thoại hoặc mã bệnh nhân**. Trên bảng chỉ còn đúng một dòng của anh Sơn (thẻ **Tất cả** còn hiện cả các lịch cũ đã hủy, dễ bấm nhầm).
 - Ở Terminal, gõ lại `bash scripts/demo-pay-vps.sh` (chưa Enter) nếu đã dùng Terminal để chạy lệnh trên.
 - Muốn dùng **bản 90 giây** (mục 3.6): check-in anh Sơn luôn lúc này.
 
@@ -375,7 +380,7 @@ Nhìn đồng hồ góc màn hình, hoặc nhờ người ngồi dưới giơ ta
 
 ### 3.3. D2. Bác sĩ khám (1:30) — Win+3
 
-Hàng chờ tự cập nhật khi chuyển sang cửa sổ. Không thấy anh Sơn thì bấm F5.
+Hàng chờ tự cập nhật khi chuyển sang cửa sổ. Không thấy anh Sơn thì bấm F5. Riêng cửa sổ 4 đừng F5: Dashboard sẽ quay về **Hôm nay**, phải chọn lại **6 tháng**.
 
 1. **Bấm:** thẻ anh Sơn → **Bắt đầu khám** → **Bắt đầu khám**.
 
@@ -415,6 +420,7 @@ Chỉ **Tên thuốc** là bắt buộc nên liều, số ngày để trống ch
 
 **Nếu lỗi:**
 
+- Rớt wifi: màn hình báo **Mất kết nối mạng** và tự mở lại khi có mạng; đừng đóng cửa sổ, bật 4G của điện thoại.
 - Terminal in `LỖI: …`: đọc lý do, thường là chưa bấm **Phát hành hóa đơn**. Bấm xong rồi Enter lại.
 - Lệnh không chạy được: ở hóa đơn bấm **Thu tiền** → chuyển khoản → xác nhận, và nói "khi đã nối ngân hàng, bước này hệ thống tự làm".
 
@@ -463,7 +469,7 @@ Máy chạy cả chuỗi bấm D1 → D3 chỉ mất khoảng 10 giây (đo trê
 
 ### 5.1. Không tập trên hồ sơ anh Sơn
 
-Mỗi lượt tập thêm một lần trám răng 37 vào lịch sử khám thật. Nếu tập trên hồ sơ anh Sơn, ngày bảo vệ bấm răng 37 sẽ thấy cả chục lần trám tập. Hãy chọn một bệnh nhân mẫu khác cũng dị ứng Penicillin:
+Mỗi lượt tập thêm một lần trám răng 37 vào lịch sử khám thật. Nếu tập trên hồ sơ anh Sơn, ngày bảo vệ bấm răng 37 sẽ thấy cả chục lần trám tập. Hãy chọn một bệnh nhân mẫu khác cũng dị ứng Penicillin. Tra lại **sau** mỗi lần chạy lệnh đầu buổi (mục 5.2), vì mã bệnh nhân mẫu có thể đổi:
 
 ```bash
 cd /opt/dental-clinic/production
@@ -491,7 +497,7 @@ DEMO_PATIENT=<BN tập> bash scripts/demo-pay-vps.sh
 ```
 
 - Không chạy lệnh đầu buổi thì lịch bác sĩ demo hôm đó đã kín dữ liệu mẫu, và lệnh đặt lịch báo "Bác sĩ đã có lịch hẹn … chọn giờ khác".
-- Lượt trước phải đóng phiên khám xong thì mới tạo lượt sau được. Một lượt cả đặt lại mất khoảng 5 phút.
+- Lượt tập dở (đã check-in hoặc đang khám) không cần đóng: lệnh đặt lịch của lượt sau tự bỏ lượt đó. Một lượt cả đặt lại mất khoảng 5 phút.
 
 ### 5.3. Năm lượt, bấm giờ bằng điện thoại
 
@@ -563,11 +569,12 @@ Trả lời theo khuôn: **một câu kết luận → một chi tiết kỹ thu
 | Sao không chỉ dùng ràng buộc duy nhất? | Trùng lịch là trùng **khoảng thời gian** (có thời gian đệm), không phải trùng một giá trị, nên ràng buộc duy nhất không diễn đạt được. |
 | Webhook bị giả mạo thì sao? | Phải có khóa bí mật chung với dịch vụ ngân hàng (sai khóa là lỗi 401); chỉ ghi khi khớp mã hóa đơn và số tiền không vượt nợ; mã giao dịch duy nhất chống ghi trùng. |
 | AI có làm lộ dữ liệu bệnh nhân? | Không gửi tên, SĐT, ngày sinh. Ghi chú chỉ gửi dòng bác sĩ gõ; trợ lý chat thay bệnh nhân bằng mã P1, P2. Mỗi lần dùng đều ghi nhật ký, theo Nghị định 13/2023. |
+| Phiên đăng nhập bị đánh cắp thì sao? | Token truy cập chỉ sống 15 phút; token làm mới nằm trong cookie HttpOnly, đổi mới sau mỗi lần dùng. Token cũ bị dùng lại sau hơn 30 giây thì thu hồi mọi phiên của tài khoản và ghi nhật ký. 30 giây đầu được chấp nhận vì hai tab của cùng một trình duyệt có thể gửi trùng. |
 | Bác sĩ A xem được bệnh nhân của bác sĩ B không? | Không. Giới hạn theo dòng dữ liệu kiểm ở máy chủ cho mọi truy vấn; có kiểm thử API riêng cho việc này. |
 | Sửa hồ sơ sau khi đóng phiên? | Không sửa được, chỉ ghi bổ sung trong 30 ngày và giữ nguyên bản gốc, đúng yêu cầu hồ sơ bệnh án. |
 | Vì sao NestJS + Prisma + PostgreSQL? | TypeScript cả hai đầu; NestJS có module, guard, DI hợp với 24 module nghiệp vụ; PostgreSQL có giao dịch, khóa tư vấn, kiểu số thập phân cho tiền. |
 | Hiệu năng thế nào? | Thao tác hằng ngày 12–15 ms trung vị, dashboard 46 ms (Bảng 5.8). Sau báo cáo, em còn gộp phần kiểm tra đăng nhập và quyền ở mỗi request từ 5 truy vấn xuống 1; API nhẹ nhanh khoảng 2,4 lần. Chưa kiểm thử tải nhiều người dùng, đã nêu ở phần hạn chế. |
-| Dữ liệu demo là thật? | Không. Đây là dữ liệu mẫu do script sinh từ tháng 6/2026 đến tháng 1/2027: 500 bệnh nhân, vài nghìn lượt khám, xếp đúng ca làm của từng bác sĩ, đánh dấu "Dữ liệu mẫu (demo)". Có quy tắc cho hợp chuyên môn: dịch vụ trẻ em chỉ cho trẻ, răng khớp dịch vụ, không kê nhóm Penicillin cho người dị ứng. |
+| Dữ liệu demo là thật? | Không. Đây là dữ liệu mẫu do script sinh từ tháng 6/2026 đến tháng 1/2027: gần 2.000 bệnh nhân, vài nghìn lượt khám, xếp đúng ca làm của từng bác sĩ, đánh dấu "Dữ liệu mẫu (demo)". Mỗi ca đi theo phác đồ thật (ví dụ điều trị tủy 3 lần hẹn rồi bọc sứ), có quy tắc cho hợp chuyên môn: dịch vụ trẻ em chỉ cho trẻ, răng khớp dịch vụ, không kê nhóm Penicillin cho người dị ứng. |
 | Còn thiếu gì? | Phim X-quang/DICOM, kiểm thử tải, thử nghiệm tại phòng khám thật, nhiều chi nhánh, liên thông đơn thuốc điện tử. |
 
 ## Phụ lục 5. Sau buổi bảo vệ

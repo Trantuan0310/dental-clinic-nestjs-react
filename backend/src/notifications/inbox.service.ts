@@ -251,6 +251,27 @@ export class InboxService {
   }
 
   /**
+   * Marks as read the notices whose work is done, whoever did it: an invoice
+   * issued, a booking request answered, a shift decided. Without this the bell
+   * kept counting "waiting to be issued" for invoices paid long ago.
+   */
+  async settleHandled(now = new Date()): Promise<number> {
+    return this.prisma.$executeRaw`
+      UPDATE notifications n SET read_at = ${now}
+      WHERE n.read_at IS NULL AND (
+        (n.type = 'draftInvoice' AND EXISTS (
+          SELECT 1 FROM invoices i
+          WHERE i.id = n.target_id AND (i.status <> 'DRAFT' OR i.deleted_at IS NOT NULL)))
+        OR (n.type = 'bookingRequest' AND EXISTS (
+          SELECT 1 FROM booking_requests b
+          WHERE b.id = n.target_id AND b.status <> 'PENDING_REVIEW'))
+        OR (n.type = 'shiftRegistration' AND EXISTS (
+          SELECT 1 FROM shift_registrations s
+          WHERE s.id = n.target_id AND (s.status <> 'PENDING' OR s.deleted_at IS NOT NULL)))
+      )`;
+  }
+
+  /**
    * Morning digest, one per kind per day: recalls to call, low-stock items,
    * encounters left open from an earlier day (each dentist their own, the
    * clinic-wide readers all of them).

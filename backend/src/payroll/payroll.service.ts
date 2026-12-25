@@ -96,7 +96,8 @@ export function sumAdjustments(rows: Array<{ type: string; amountVnd: Prisma.Dec
 
 /**
  * Tax and insurance withheld from a gross (BR-PAY-009/010): one rule for the
- * compute and for a bonus / penalty added afterwards. The insurance base is
+ * compute and for a bonus / penalty added afterwards. Tax is on what is left
+ * after insurance when the config says so (deductInsurance). The insurance base is
  * the gross clamped to [0, 20 × minGrossForBhxh]: a penalty larger than the
  * gross never turns the contribution negative (which would raise net pay).
  */
@@ -113,12 +114,14 @@ export function payrollDeductions(
   const cap = config.minGrossForBhxh.mul(20).toNumber();
   const bhxhBase = Math.min(Math.max(grossVnd, 0), cap);
   const bhxhRate = config.bhxhPct.add(config.bhytPct).add(config.bhtnPct);
+  const bhxhVnd = Math.round(bhxhBase * bhxhRate.toNumber());
+  const taxBase = Math.max(grossVnd, 0) - (taxConfig.deductInsurance ? bhxhVnd : 0);
   return {
-    taxResult: computeProgressiveTax(Math.max(grossVnd, 0), taxConfig),
+    taxResult: computeProgressiveTax(Math.max(taxBase, 0), taxConfig),
     bhxhCap: cap,
     bhxhBase,
     bhxhRate: bhxhRate.toNumber(),
-    bhxhVnd: Math.round(bhxhBase * bhxhRate.toNumber()),
+    bhxhVnd,
   };
 }
 

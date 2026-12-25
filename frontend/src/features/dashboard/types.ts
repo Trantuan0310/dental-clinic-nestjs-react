@@ -16,15 +16,15 @@ export interface DateRange {
 export interface DashboardKpis {
   patients: {
     total: number;
-    pctChange: number;
+    pctChange: number | null;
     newCount?: number;
     returningCount?: number;
     sparkline?: Array<{ date: string; value: number }>;
   };
   /** total excludes cancellations; arrived = patient came (final status). */
-  appointments: { total: number; pctChange: number; arrived?: number; cancelled?: number };
-  treatmentRevenue: { total: number; pctChange: number };
-  collected: { total: number; pctChange: number };
+  appointments: { total: number; pctChange: number | null; arrived?: number; cancelled?: number };
+  treatmentRevenue: { total: number; pctChange: number | null };
+  collected: { total: number; pctChange: number | null };
 }
 
 export interface DailyRevenuePoint {
