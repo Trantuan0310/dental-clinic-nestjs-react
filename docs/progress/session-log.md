@@ -156,3 +156,11 @@
 - Kiểm tra: 1.833/1.833 unit test, tsc, eslint phần sửa.
 - Chưa làm: giảm trừ người phụ thuộc; trần bảo hiểm đang là 93,6 triệu (20 × 4,68) trong khi SPEC ghi 20 × lương cơ sở.
 - Còn lại: PR vào main (chờ người dùng); sau deploy bấm "Tính lương" lại cho kỳ đang nháp.
+
+## 2026-12-25 — PR #126 đã merge
+
+- PR #126 squash vào main (ad1e03d), 10/10 check xanh trên 1c14e72; nhánh đã merge lại main.
+- Việc tiếp theo (người dùng chạy trên VPS):
+  - deploy từ main (migration 069 chạy trong bước này);
+  - `DEMO_CHECK=1 bash scripts/demo-months-vps.sh`, rồi `DEMO_FREE=... DEMO_FREE_DATE=<ngày bảo vệ> bash scripts/demo-months-vps.sh`;
+  - bấm **Tính lương** lại cho kỳ đang nháp; tra lại mã bệnh nhân tập (mục 5.1).
