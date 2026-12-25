@@ -145,16 +145,19 @@ erDiagram
 
 ```json
 {
-  "personalDeductionVnd": 11000000,
+  "personalDeductionVnd": 15500000,
+  "deductInsurance": true,
   "brackets": [
-    { "thresholdVnd": 5000000,  "rate": 0.05 },
-    { "thresholdVnd": 10000000, "rate": 0.10 },
-    { "thresholdVnd": 18000000, "rate": 0.15 },
-    { "thresholdVnd": 32000000, "rate": 0.20 },
-    { "thresholdVnd": null,      "rate": 0.25 }
+    { "min": 0,         "max": 10000000,  "rate": 0.05 },
+    { "min": 10000000,  "max": 30000000,  "rate": 0.10 },
+    { "min": 30000000,  "max": 60000000,  "rate": 0.20 },
+    { "min": 60000000,  "max": 100000000, "rate": 0.30 },
+    { "min": 100000000, "rate": 0.35 }
   ]
 }
 ```
+
+`deductInsurance`: trừ BHXH/BHYT/BHTN trước khi tính thuế. Kỳ lương lưu bản chụp cũ (không có cờ này) vẫn tính như cũ. Migration `069_pit_2026` đổi cấu hình mặc định cũ và các kỳ đang nháp/rà soát từ 2026.
 
 ### Indexes
 
@@ -401,4 +404,4 @@ CREATE INDEX idx_shift_registrations_pending
 
 - Spec: [`../../03_Specification/Payroll/SPEC.md`](../../03_Specification/Payroll/SPEC.md)
 - BD: [`../../01_Architecture/business-decisions.md`](../../01_Architecture/business-decisions.md) §BD-0009, §BD-0010
-- Migration SQL: [`../migrations/009_payroll.sql`](../migrations/009_payroll.sql), [`../migrations/010_appointments_shift_registration.sql`](../migrations/010_appointments_shift_registration.sql)
+- Migration SQL: [`../migrations/009_payroll.sql`](../migrations/009_payroll.sql), [`../migrations/010_appointments_shift_registration.sql`](../migrations/010_appointments_shift_registration.sql)

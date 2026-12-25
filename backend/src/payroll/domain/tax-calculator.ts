@@ -12,19 +12,28 @@ export interface StoredTaxBracket {
 export interface TaxBracketsConfig {
   brackets: TaxBracket[] | StoredTaxBracket[];
   personalDeductionVnd?: number;
+  /**
+   * Social, health and unemployment insurance come off the gross before tax.
+   * Part of the config, so a period frozen without it is not recalculated
+   * differently (BR-PAY-023).
+   */
+  deductInsurance?: boolean;
 }
 
+/**
+ * Monthly salary income of a resident from the 2026 tax year: PIT Law
+ * 109/2025/QH15 art. 9 (5 brackets) and Resolution 110/2025/UBTVQH15 (personal
+ * deduction 15.5 million).
+ */
 export const DEFAULT_TAX_BRACKETS: TaxBracketsConfig = {
-  // Vietnam PIT (Thuế TNCN) personal deduction — current statutory amount.
-  personalDeductionVnd: 11_000_000,
+  personalDeductionVnd: 15_500_000,
+  deductInsurance: true,
   brackets: [
-    { min: 0, max: 5000000, rate: 0.05 },
-    { min: 5000000, max: 10000000, rate: 0.1 },
-    { min: 10000000, max: 18000000, rate: 0.15 },
-    { min: 18000000, max: 32000000, rate: 0.2 },
-    { min: 32000000, max: 52000000, rate: 0.25 },
-    { min: 52000000, max: 80000000, rate: 0.3 },
-    { min: 80000000, rate: 0.35 },
+    { min: 0, max: 10_000_000, rate: 0.05 },
+    { min: 10_000_000, max: 30_000_000, rate: 0.1 },
+    { min: 30_000_000, max: 60_000_000, rate: 0.2 },
+    { min: 60_000_000, max: 100_000_000, rate: 0.3 },
+    { min: 100_000_000, rate: 0.35 },
   ],
 };
 

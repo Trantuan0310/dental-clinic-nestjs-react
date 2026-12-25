@@ -147,3 +147,12 @@
 - Sửa lệnh dữ liệu tháng: ca mẫu đang diễn ra lúc chạy lệnh vẫn chiếm lịch bác sĩ demo, nên `demo-appointment` báo "Bác sĩ đã có lịch hẹn"; nay gỡ cả ca đó.
 - Kiểm tra: 1.830/1.830 unit test; tsc; typecheck và lint frontend; giả lập 9:05 ngày 29/12: nạp dữ liệu → viết lại → đặt lịch → cả chuỗi bấm D1–D3 chạy hết 11,6 giây, không lỗi.
 - Còn lại: PR vào main (chờ người dùng) gồm cả 9 lỗi ngày 23/12; deploy; chạy lệnh 3 và 4 ở mục 1.1; tính lại lương nếu đã có kỳ lương.
+
+## 2026-12-25 — Thuế TNCN theo quy định 2026
+
+- Trước: giảm trừ 11 triệu, 7 bậc, không trừ bảo hiểm trước thuế. Nay: giảm trừ 15,5 triệu, 5 bậc (10/30/60/100 triệu), trừ BHXH/BHYT/BHTN trước thuế.
+- Cờ `deductInsurance` nằm trong cấu hình thuế, nên kỳ lương đã chụp quy định cũ không bị tính khác đi.
+- Migration `069_pit_2026` đổi cấu hình mặc định cũ và kỳ DRAFT/REVIEWING từ 2026; kỳ đã duyệt/trả/khóa giữ nguyên. Đã thử trên CSDL trống.
+- Kiểm tra: 1.833/1.833 unit test, tsc, eslint phần sửa.
+- Chưa làm: giảm trừ người phụ thuộc; trần bảo hiểm đang là 93,6 triệu (20 × 4,68) trong khi SPEC ghi 20 × lương cơ sở.
+- Còn lại: PR vào main (chờ người dùng); sau deploy bấm "Tính lương" lại cho kỳ đang nháp.

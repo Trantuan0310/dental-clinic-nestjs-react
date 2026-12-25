@@ -388,7 +388,7 @@ PayrollAdjustment.type ∈ {
 | BR-PAY-006 | Effective dating | Compensation lấy theo version có `effective_from <= encounter.closedAt < effective_to`. Hóa đơn phát hành trong kỳ cho lần khám **trước** ngày đổi chế độ dùng chế độ cũ phủ ngày khám đó (không tính hoa hồng 0). |
 | BR-PAY-007 | Pro-rate compensation | Nếu nhiều compensation version trong kỳ → pro-rate theo số ngày áp dụng (BR-PAY-013). |
 | BR-PAY-008 | Pro-rate base salary | BS nghỉ việc giữa kỳ (deactivate date != period_start) → base_salary × `(days_worked / days_in_period)`. |
-| BR-PAY-009 | Thuế TNCN lũy tiến | Áp dụng bậc lũy tiến VN (giảm trừ gia cảnh 11 triệu/người/tháng). Bậc: 5% (≤5tr), 10% (5-10tr), 15% (10-18tr), 20% (18-32tr), 25% (>32tr). Snapshot trong `PayrollConfig.tax_brackets_json` để update theo NĐ. |
+| BR-PAY-009 | Thuế TNCN lũy tiến | Theo Luật Thuế TNCN 109/2025/QH15 (Điều 9) và Nghị quyết 110/2025/UBTVQH15, từ kỳ tính thuế 2026: thu nhập tính thuế = gross − BHXH/BHYT/BHTN − 15,5 triệu. Bậc tháng: 5% (≤10tr), 10% (10-30tr), 20% (30-60tr), 30% (60-100tr), 35% (>100tr). Chưa tính giảm trừ người phụ thuộc (6,2 triệu/người). Lưu trong `PayrollConfig.tax_brackets`; kỳ lương giữ bản chụp khi tạo (kỳ đã duyệt/trả/khóa không tính lại theo quy định mới). |
 | BR-PAY-010 | BHXH + BHYT + BHTN | Tổng 10.5% trên `min(gross_pay, 20 × lương cơ sở)` (trần đóng). Lương cơ sở cập nhật theo NĐ. Nền đóng kẹp trong `[0, trần]`: phạt lớn hơn gross không làm BHXH âm. Tính kỳ và thêm thưởng/phạt dùng chung hàm `payrollDeductions`. |
 | BR-PAY-011 | Overtime | Worked hours > `standard_hours_per_week × weeks_in_period` × `overtime_multiplier` → OT pay. |
 | BR-PAY-012 | Net pay formula | `net_pay = gross_pay - tax_tncn - bhxh_total - other_deductions + adjustments`. |
@@ -484,13 +484,14 @@ PayrollAdjustment.type ∈ {
   "minGrossForBhxh": 4680000,
   "probationSalaryPct": 0.85,
   "taxBrackets": {
-    "personalDeductionVnd": 11000000,
+    "personalDeductionVnd": 15500000,
+    "deductInsurance": true,
     "brackets": [
-      { "thresholdVnd": 5000000, "rate": 0.05 },
-      { "thresholdVnd": 10000000, "rate": 0.10 },
-      { "thresholdVnd": 18000000, "rate": 0.15 },
-      { "thresholdVnd": 32000000, "rate": 0.20 },
-      { "thresholdVnd": null, "rate": 0.25 }
+      { "min": 0, "max": 10000000, "rate": 0.05 },
+      { "min": 10000000, "max": 30000000, "rate": 0.10 },
+      { "min": 30000000, "max": 60000000, "rate": 0.20 },
+      { "min": 60000000, "max": 100000000, "rate": 0.30 },
+      { "min": 100000000, "rate": 0.35 }
     ]
   }
 }

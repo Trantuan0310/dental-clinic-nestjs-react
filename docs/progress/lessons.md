@@ -143,3 +143,6 @@ Cập nhật lần cuối: 08/11/2026 (sau các PR #87 đến #95).
 - Thông báo dạng "việc cần làm" phải có bước tự khép khi việc xong, không thì chuông mất ý nghĩa.
 - Dữ liệu demo sinh ngẫu nhiên từng trường nhìn "ảo" dù từng bản ghi hợp lệ: phải sinh theo câu chuyện điều trị (một ca nhiều lần hẹn) rồi suy ra ghi chú, đơn thuốc, hóa đơn; và có bộ câu SQL đếm điều vô lý (răng trám sau khi nhổ, nghề trái tuổi, mã sai thứ tự) để kiểm sau mỗi lần sinh.
 - So sánh với kỳ trước chỉ có nghĩa khi kỳ trước đủ dữ liệu: phòng khám mới dùng 6 tháng mà so "6 tháng trước" ra +557%. Trả `null` và ẩn mũi tên thay vì in con số.
+- Đổi quy tắc tính tiền khi kỳ cũ đã chụp cấu hình: đưa quy tắc mới thành trường trong cấu hình (không sửa cứng trong code), nếu không điều chỉnh kỳ đã trả sẽ tự "hoàn thuế".
+- Sửa `docs/**/*.md` bằng Python chế độ văn bản làm mất CRLF, diff cả file; kiểm `git diff --stat` trước khi commit.
+- Không chèn lệnh git làm đổi cây làm việc (`stash`, `checkout`) vào lệnh kiểm tra: chạy song song với test sẽ cho kết quả sai.
