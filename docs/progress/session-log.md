@@ -176,3 +176,11 @@
 
 - Squash vào main: d81b90b. Lúc merge các check CI còn đang chạy (chưa check nào đỏ); đã kiểm tra tại máy: unit, API, E2E 123/123, typecheck, build. Chưa thử build image Docker.
 - Việc tiếp theo (người dùng chạy trên VPS): deploy, rồi `DEMO_CHECK=1 bash scripts/demo-months-vps.sh` và lệnh có `DEMO_FREE`/`DEMO_FREE_DATE`; chạy lại đổi mã bệnh nhân mẫu nên tra lại mã bệnh nhân tập.
+
+## 2026-12-28 — Kiểm tra gensmile.online sau deploy
+
+- Chuyển mạng phiên sang môi trường `dental-clinic-nestjs-react` (cho phép gensmile.online). Chỉ đọc, không gửi gì.
+- `/health` = d81b90bd, ready ok; gói giao diện có đủ chữ đã sửa; trang chủ, đặt lịch, tra cứu tải được (máy tính, điện thoại), không lỗi; CI main 11/11 xanh.
+- Ngày 1/1/2027 đóng "Tết Dương lịch"; 29/12 bác sĩ demo còn trống (lệnh DEMO_FREE đã chạy).
+- Dữ liệu trên VPS cần người dùng sửa: lịch T3 của BS. Lê Quang Huy bắt đầu 00:00 (29/12 mời đặt 00:00); T2 chiều của BS. Huy và BS. Tuấn Anh tới 23:00; bác sĩ tên "Bs1"; nhóm dịch vụ thừa "Điều Trị" (Cạo vôi răng 100.000 đ).
+- Chưa kiểm: các trang cần đăng nhập (admin.gensmile.online không nằm trong danh sách mạng, không có mật khẩu).
