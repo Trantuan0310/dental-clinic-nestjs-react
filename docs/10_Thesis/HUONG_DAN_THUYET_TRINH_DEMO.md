@@ -39,6 +39,8 @@ DEMO_CLEANUP=1 bash scripts/demo-defense-vps.sh
 DEMO_CHECK=1 bash scripts/demo-months-vps.sh
 # 4. Nạp dữ liệu tháng 10/2026 – 01/2027, giữ trống bác sĩ demo ngày bảo vệ (thay ngày)
 DEMO_FREE=tuanstyle0310@gmail.com DEMO_FREE_DATE=2026-12-29 bash scripts/demo-months-vps.sh
+# 5. Dọn trang đặt lịch: giờ làm ngoài 08–19h, bác sĩ tên tạm, dịch vụ lạc nhóm, ảnh bác sĩ
+bash scripts/demo-polish-vps.sh
 ```
 
 **Lệnh 4 làm gì** (tự sao lưu CSDL trước, chạy lại an toàn):

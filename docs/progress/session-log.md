@@ -184,3 +184,9 @@
 - Ngày 1/1/2027 đóng "Tết Dương lịch"; 29/12 bác sĩ demo còn trống (lệnh DEMO_FREE đã chạy).
 - Dữ liệu trên VPS cần người dùng sửa: lịch T3 của BS. Lê Quang Huy bắt đầu 00:00 (29/12 mời đặt 00:00); T2 chiều của BS. Huy và BS. Tuấn Anh tới 23:00; bác sĩ tên "Bs1"; nhóm dịch vụ thừa "Điều Trị" (Cạo vôi răng 100.000 đ).
 - Chưa kiểm: các trang cần đăng nhập (admin.gensmile.online không nằm trong danh sách mạng, không có mật khẩu).
+
+## 2026-12-28 — Lệnh dọn trang đặt lịch và chân dung bác sĩ
+
+- `scripts/demo-polish-vps.sh` (`backend/prisma/seed-demo-polish.ts`): cắt giờ làm về 08:00–19:00 từ hôm nay, đổi "Bs1" thành BS. Trần Thu Hà, đưa cạo vôi về "Dự phòng & nha chu" 450.000 đ, gắn 4 chân dung vẽ (`backend/prisma/demo-portraits/`).
+- Thử trên bản sao DB demo có tạo lại đúng các lỗi: DEMO_CHECK, chạy, chạy lại (không đổi gì); trang chủ và đặt lịch hiện đúng, không lỗi. eslint, tsc ok.
+- Chưa chạy trên VPS: script cần lên `main` rồi deploy (chờ người dùng đồng ý tạo PR/merge).
