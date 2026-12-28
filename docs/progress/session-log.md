@@ -190,3 +190,7 @@
 - `scripts/demo-polish-vps.sh` (`backend/prisma/seed-demo-polish.ts`): cắt giờ làm về 08:00–19:00 từ hôm nay, đổi "Bs1" thành BS. Trần Thu Hà, đưa cạo vôi về "Dự phòng & nha chu" 450.000 đ, gắn 4 chân dung vẽ (`backend/prisma/demo-portraits/`).
 - Thử trên bản sao DB demo có tạo lại đúng các lỗi: DEMO_CHECK, chạy, chạy lại (không đổi gì); trang chủ và đặt lịch hiện đúng, không lỗi. eslint, tsc ok.
 - Chưa chạy trên VPS: script cần lên `main` rồi deploy (chờ người dùng đồng ý tạo PR/merge).
+
+## 2026-12-28 — PR #128 đã merge
+
+- CI 10/10 xanh, squash vào `main` = 1f38d4a. Người dùng cần chạy trên VPS: deploy, rồi `DEMO_CHECK=1 bash scripts/demo-polish-vps.sh`, rồi `bash scripts/demo-polish-vps.sh`; sau đó nhờ kiểm tra lại gensmile.online.
