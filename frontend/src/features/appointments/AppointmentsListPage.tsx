@@ -111,7 +111,7 @@ export default function AppointmentsListPage() {
     { header: t('uiScheduling.reason'), accessor: (r) => r.reason ?? '' },
     { header: t('uiScheduling.symptoms'), accessor: (r) => r.chiefComplaint ?? '' },
     { header: t('uiScheduling.status'), accessor: (r) => t(`uiScheduling.status${r.status.replace(/(^|_)([a-z])/g, (_, __, letter: string) => letter.toUpperCase())}`) },
-    { header: t('uiScheduling.checkInAt'), accessor: (r) => r.checkInAt ? formatDateTime(r.checkInAt) : '' },
+    { header: t('uiScheduling.checkInColumn'), accessor: (r) => r.checkInAt ? formatDateTime(r.checkInAt) : '' },
   ];
   const VIEW_OPTIONS: { id: AppointmentViewMode; label: string }[] = [
     { id: 'day', label: t('uiScheduling.day') },

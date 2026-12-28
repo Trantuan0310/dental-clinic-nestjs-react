@@ -904,7 +904,7 @@ function describeSlotIssue(
     (b) => busyFrom < timeStringToMinutes(b.endTime) && timeStringToMinutes(b.startTime) < busyTo,
   );
   if (clash) {
-    return t('uiScheduling.timeSlotUnavailable', { start: minutesToTime(startMin), end: minutesToTime(endMin), withBuffers: buffers.before || buffers.after ? t('uiScheduling.includingBuffers') : '' });
+    return t('uiScheduling.timeSlotUnavailable', { start: minutesToTime(startMin), end: minutesToTime(endMin), withBuffers: buffers.before || buffers.after ? ` ${t('uiScheduling.includingBuffers')}` : '' });
   }
   return null;
 }
