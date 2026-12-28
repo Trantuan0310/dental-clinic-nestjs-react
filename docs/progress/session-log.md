@@ -199,3 +199,4 @@
 
 - `docs/10_Thesis/KICH_BAN_10_PHUT.{md,docx,pdf}` (3 trang): slide 6:30, demo 3:00, kết 0:20; chuẩn bị sáng mai, phương án khi trễ/hỏng, 5 câu hỏi hay gặp.
 - Kiểm tra lại lúc 16:39 giờ VN: gensmile.online vẫn chạy d81b90bd, người dùng chưa deploy 1f38d4a; lệnh deploy và demo-polish đã đưa vào mục chuẩn bị.
+- 29/12: thêm vào kịch bản 10 phút tên kỹ thuật ở slide 9 và 3 câu hỏi về thuật toán, dữ liệu dị ứng (slide 9 tăng lên 55s, bớt ở slide 10–14).

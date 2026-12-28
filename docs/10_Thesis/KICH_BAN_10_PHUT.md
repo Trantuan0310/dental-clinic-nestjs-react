@@ -40,20 +40,20 @@ Hệ thống có ba lớp: giao diện React dùng tốt trên điện thoại, 
 
 Cơ sở dữ liệu có 71 bảng, chia 9 nhóm nghiệp vụ, lớn nhất là khám và điều trị. Bốn quyết định chính: khóa chính UUID phiên bản 7; tiền dùng kiểu decimal để không sai số; thời gian lưu kèm múi giờ; xóa mềm, và lịch sử khám chỉ ghi thêm chứ không ghi đè.
 
-**Slide 9 · Thuật toán · đến 3:50** (→) — *slide quan trọng, nói chậm*
+**Slide 9 · Thuật toán · đến 4:00** (→) — *slide quan trọng, nói chậm*
 
-Có ba thuật toán cốt lõi. Thứ nhất, tính giờ trống: hệ thống lấy lịch làm việc của bác sĩ, trừ nghỉ phép, ngày đóng cửa và giờ đã đặt, kể cả thời gian đệm. Thứ hai, chống đặt trùng: máy chủ mở giao dịch, lấy khóa tư vấn của PostgreSQL theo bác sĩ rồi mới kiểm tra và ghi, nên hai lễ tân bấm cùng lúc cũng chỉ một lịch được tạo. Thứ ba, cảnh báo dị ứng theo nhóm thuốc, bằng quy tắc cố định, không giao cho AI.
+Có ba bài toán xử lý quan trọng nhất. Một, tính giờ trống: em kiểm tra chồng lấn khoảng thời gian trên lưới 15 phút, trừ nghỉ phép, ngày đóng cửa, lịch đã đặt và thời gian đệm. Hai, chống đặt trùng: em dùng khóa bi quan, là advisory lock của PostgreSQL theo bác sĩ rồi theo bệnh nhân, trong cùng giao dịch, nên hai lễ tân bấm cùng lúc cũng chỉ một lịch được tạo. Ba, cảnh báo dị ứng bằng đối chiếu dựa trên luật: dị ứng lấy từ hồ sơ bệnh nhân, so với danh mục 9 nhóm thuốc em lập sẵn, không giao cho AI.
 
-**Slide 10 · Bảo mật, AI · đến 4:25** (→)
+**Slide 10 · Bảo mật, AI · đến 4:30** (→)
 
-Về bảo mật, phân quyền có hai lớp: theo vai trò và theo từng dòng dữ liệu, nên bác sĩ chỉ thấy bệnh nhân của mình. Phiên đăng nhập dùng JWT ngắn hạn, mã làm mới xoay vòng, thao tác nhạy cảm đều ghi nhật ký. Về AI, nguyên tắc là AI đề xuất, con người quyết định: không gửi tên hay số điện thoại bệnh nhân, mọi thay đổi phải được xác nhận.
+Phân quyền hai lớp: theo vai trò và theo từng dòng dữ liệu, nên bác sĩ chỉ thấy bệnh nhân của mình. Phiên đăng nhập dùng JWT ngắn hạn, thao tác nhạy cảm đều ghi nhật ký. AI đề xuất, con người quyết định, và không gửi tên hay số điện thoại bệnh nhân.
 
 **Slide 11 → 14 · Sản phẩm · đến 5:05** (→ từng slide, mỗi slide một câu)
 
-- **11:** Bệnh nhân đặt lịch bốn bước: chọn dịch vụ, bác sĩ, giờ trống và nhập thông tin, không cần tài khoản.
-- **12:** Bác sĩ bấm một răng là thấy tình trạng và các lần điều trị trước của đúng răng đó.
-- **13:** Đóng phiên khám thì hóa đơn tự sinh, mã QR mang sẵn số tiền và mã hóa đơn.
-- **14:** Bệnh nhân xem lịch sử khám qua đường dẫn bảo mật có hạn 7 ngày, quản lý xem bảng điều khiển. Phần này em sẽ demo trực tiếp.
+- **11:** Bệnh nhân đặt lịch bốn bước, không cần tài khoản.
+- **12:** Bấm một răng là thấy các lần điều trị của răng đó.
+- **13:** Đóng phiên khám thì hóa đơn tự sinh kèm mã QR.
+- **14:** Bệnh nhân tra cứu qua đường dẫn bảo mật hạn 7 ngày, quản lý xem bảng điều khiển. Phần này em sẽ demo trực tiếp.
 
 **Slide 15 · Triển khai · đến 5:30** (→)
 
@@ -144,5 +144,11 @@ Check-in được từ 15 phút trước đến 30 phút sau giờ hẹn. Bị l
 **Bác sĩ A xem được bệnh nhân của bác sĩ B?** Không. Máy chủ giới hạn theo dòng dữ liệu ở mọi truy vấn.
 
 **Dữ liệu demo có thật không?** Không, là dữ liệu mẫu do script sinh, đã đánh dấu rõ.
+
+**Thuật toán có gì đặc biệt?** Em không đề xuất thuật toán mới, mà chọn đúng kỹ thuật cho từng bài toán: chồng lấn khoảng thời gian, khóa bi quan, đối chiếu dựa trên luật. Luôn khóa bác sĩ trước, bệnh nhân sau để tránh deadlock.
+
+**Cảnh báo dị ứng so với dữ liệu nào?** Dị ứng trong hồ sơ bệnh nhân, so với danh mục 9 nhóm thuốc viết trong mã: Penicillin, Cephalosporin, NSAID, Macrolide, Metronidazole, Tetracycline, Sulfonamide, Paracetamol, thuốc tê Amide.
+
+**Danh mục đó có chuẩn không?** Em tự lập cho thuốc hay kê trong nha khoa, chưa phải cơ sở dữ liệu dược được thẩm định. Bác sĩ vẫn quyết định, muốn kê thì phải ghi lý do.
 
 **Không biết câu trả lời:** "Em chưa thử trường hợp đó, theo thiết kế thì…".
