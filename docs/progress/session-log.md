@@ -171,3 +171,22 @@
 - Rà 167 màn hình (3 vai trò, VI, EN, 390px) trên dữ liệu demo dựng như VPS: không lỗi API/console, không trang tràn ngang. Thử tính lương, xuất CSV/PDF, AI (trả lời theo mẫu khi không có khóa), Ctrl+K, chuỗi lệnh đặt lịch demo.
 - Đã sửa (684c127, chưa merge vào main): thời lượng bác sĩ chỉ hiện "phút"; hộp thoại xóa ngày nghỉ/lịch làm việc, cảnh báo bệnh nhân chờ, "Từ giờ", cột CSV check-in thiếu giá trị; tiêu đề hồ sơ khám trên điện thoại; lịch mẫu còn trong ngày 1/1/2027.
 - Còn lại (chờ người dùng quyết): PR + deploy; tab "Ước tính tháng này" còn ghi đang phát triển; dữ liệu demo làm bác sĩ có ~79 giờ làm thêm/tháng (lịch 57 giờ/tuần).
+
+## 2026-12-28 — PR #127 đã merge (người dùng bảo không chờ CI)
+
+- Squash vào main: d81b90b. Lúc merge các check CI còn đang chạy (chưa check nào đỏ); đã kiểm tra tại máy: unit, API, E2E 123/123, typecheck, build. Chưa thử build image Docker.
+- Việc tiếp theo (người dùng chạy trên VPS): deploy, rồi `DEMO_CHECK=1 bash scripts/demo-months-vps.sh` và lệnh có `DEMO_FREE`/`DEMO_FREE_DATE`; chạy lại đổi mã bệnh nhân mẫu nên tra lại mã bệnh nhân tập.
+
+## 2026-12-28 — Kiểm tra gensmile.online sau deploy
+
+- Chuyển mạng phiên sang môi trường `dental-clinic-nestjs-react` (cho phép gensmile.online). Chỉ đọc, không gửi gì.
+- `/health` = d81b90bd, ready ok; gói giao diện có đủ chữ đã sửa; trang chủ, đặt lịch, tra cứu tải được (máy tính, điện thoại), không lỗi; CI main 11/11 xanh.
+- Ngày 1/1/2027 đóng "Tết Dương lịch"; 29/12 bác sĩ demo còn trống (lệnh DEMO_FREE đã chạy).
+- Dữ liệu trên VPS cần người dùng sửa: lịch T3 của BS. Lê Quang Huy bắt đầu 00:00 (29/12 mời đặt 00:00); T2 chiều của BS. Huy và BS. Tuấn Anh tới 23:00; bác sĩ tên "Bs1"; nhóm dịch vụ thừa "Điều Trị" (Cạo vôi răng 100.000 đ).
+- Chưa kiểm: các trang cần đăng nhập (admin.gensmile.online không nằm trong danh sách mạng, không có mật khẩu).
+
+## 2026-12-28 — Lệnh dọn trang đặt lịch và chân dung bác sĩ
+
+- `scripts/demo-polish-vps.sh` (`backend/prisma/seed-demo-polish.ts`): cắt giờ làm về 08:00–19:00 từ hôm nay, đổi "Bs1" thành BS. Trần Thu Hà, đưa cạo vôi về "Dự phòng & nha chu" 450.000 đ, gắn 4 chân dung vẽ (`backend/prisma/demo-portraits/`).
+- Thử trên bản sao DB demo có tạo lại đúng các lỗi: DEMO_CHECK, chạy, chạy lại (không đổi gì); trang chủ và đặt lịch hiện đúng, không lỗi. eslint, tsc ok.
+- Chưa chạy trên VPS: script cần lên `main` rồi deploy (chờ người dùng đồng ý tạo PR/merge).
