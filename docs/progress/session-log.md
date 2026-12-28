@@ -194,3 +194,8 @@
 ## 2026-12-28 — PR #128 đã merge
 
 - CI 10/10 xanh, squash vào `main` = 1f38d4a. Người dùng cần chạy trên VPS: deploy, rồi `DEMO_CHECK=1 bash scripts/demo-polish-vps.sh`, rồi `bash scripts/demo-polish-vps.sh`; sau đó nhờ kiểm tra lại gensmile.online.
+
+## 2026-12-28 — Kịch bản bảo vệ 10 phút
+
+- `docs/10_Thesis/KICH_BAN_10_PHUT.{md,docx,pdf}` (3 trang): slide 6:30, demo 3:00, kết 0:20; chuẩn bị sáng mai, phương án khi trễ/hỏng, 5 câu hỏi hay gặp.
+- Kiểm tra lại lúc 16:39 giờ VN: gensmile.online vẫn chạy d81b90bd, người dùng chưa deploy 1f38d4a; lệnh deploy và demo-polish đã đưa vào mục chuẩn bị.
