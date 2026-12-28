@@ -171,3 +171,8 @@
 - Rà 167 màn hình (3 vai trò, VI, EN, 390px) trên dữ liệu demo dựng như VPS: không lỗi API/console, không trang tràn ngang. Thử tính lương, xuất CSV/PDF, AI (trả lời theo mẫu khi không có khóa), Ctrl+K, chuỗi lệnh đặt lịch demo.
 - Đã sửa (684c127, chưa merge vào main): thời lượng bác sĩ chỉ hiện "phút"; hộp thoại xóa ngày nghỉ/lịch làm việc, cảnh báo bệnh nhân chờ, "Từ giờ", cột CSV check-in thiếu giá trị; tiêu đề hồ sơ khám trên điện thoại; lịch mẫu còn trong ngày 1/1/2027.
 - Còn lại (chờ người dùng quyết): PR + deploy; tab "Ước tính tháng này" còn ghi đang phát triển; dữ liệu demo làm bác sĩ có ~79 giờ làm thêm/tháng (lịch 57 giờ/tuần).
+
+## 2026-12-28 — PR #127 đã merge (người dùng bảo không chờ CI)
+
+- Squash vào main: d81b90b. Lúc merge các check CI còn đang chạy (chưa check nào đỏ); đã kiểm tra tại máy: unit, API, E2E 123/123, typecheck, build. Chưa thử build image Docker.
+- Việc tiếp theo (người dùng chạy trên VPS): deploy, rồi `DEMO_CHECK=1 bash scripts/demo-months-vps.sh` và lệnh có `DEMO_FREE`/`DEMO_FREE_DATE`; chạy lại đổi mã bệnh nhân mẫu nên tra lại mã bệnh nhân tập.
