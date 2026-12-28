@@ -363,9 +363,11 @@ async function main() {
         data: { startDate: date, endDate: date, reason, createdBy: admin.id },
       });
     }
+    // Visits of the first load are tagged on the patient, not on the visit.
     const dropped = await prisma.appointment.updateMany({
       where: {
-        notes: NOTE,
+        patient: { notes: NOTE },
+        patientId: { notIn: keep },
         deletedAt: null,
         status: { in: ['SCHEDULED', 'CONFIRMED'] },
         startAt: { gte: later(at(date, 0), now), lt: at(nextDay(date), 0) },

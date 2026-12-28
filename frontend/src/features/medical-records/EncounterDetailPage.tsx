@@ -238,7 +238,7 @@ export default function EncounterDetailPage() {
         <Button variant="ghost" aria-label={t('uiClinical.backToPatients')} onClick={() => navigate(-1)}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[14rem] flex-1">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="break-words text-2xl font-semibold text-gray-900 dark:text-surface-100">
               {t('uiClinical.encounterRecord', { name: encounter.patientName })}

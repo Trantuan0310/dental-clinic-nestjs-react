@@ -156,3 +156,18 @@
 - Kiểm tra: 1.833/1.833 unit test, tsc, eslint phần sửa.
 - Chưa làm: giảm trừ người phụ thuộc; trần bảo hiểm đang là 93,6 triệu (20 × 4,68) trong khi SPEC ghi 20 × lương cơ sở.
 - Còn lại: PR vào main (chờ người dùng); sau deploy bấm "Tính lương" lại cho kỳ đang nháp.
+
+## 2026-12-25 — PR #126 đã merge
+
+- PR #126 squash vào main (ad1e03d), 10/10 check xanh trên 1c14e72; nhánh đã merge lại main.
+- Việc tiếp theo (người dùng chạy trên VPS):
+  - deploy từ main (migration 069 chạy trong bước này);
+  - `DEMO_CHECK=1 bash scripts/demo-months-vps.sh`, rồi `DEMO_FREE=... DEMO_FREE_DATE=<ngày bảo vệ> bash scripts/demo-months-vps.sh`;
+  - bấm **Tính lương** lại cho kỳ đang nháp; tra lại mã bệnh nhân tập (mục 5.1).
+
+## 2026-12-28 — Kiểm tra lại toàn bộ chức năng
+
+- Kết quả: unit 1.833/1.833; test API PostgreSQL đạt; E2E 123/123; typecheck, build, lint frontend đạt (lint backend chỉ còn lỗi prettier có sẵn, CI chạy `--fix`).
+- Rà 167 màn hình (3 vai trò, VI, EN, 390px) trên dữ liệu demo dựng như VPS: không lỗi API/console, không trang tràn ngang. Thử tính lương, xuất CSV/PDF, AI (trả lời theo mẫu khi không có khóa), Ctrl+K, chuỗi lệnh đặt lịch demo.
+- Đã sửa (684c127, chưa merge vào main): thời lượng bác sĩ chỉ hiện "phút"; hộp thoại xóa ngày nghỉ/lịch làm việc, cảnh báo bệnh nhân chờ, "Từ giờ", cột CSV check-in thiếu giá trị; tiêu đề hồ sơ khám trên điện thoại; lịch mẫu còn trong ngày 1/1/2027.
+- Còn lại (chờ người dùng quyết): PR + deploy; tab "Ước tính tháng này" còn ghi đang phát triển; dữ liệu demo làm bác sĩ có ~79 giờ làm thêm/tháng (lịch 57 giờ/tuần).
