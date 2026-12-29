@@ -200,3 +200,10 @@
 - `docs/10_Thesis/KICH_BAN_10_PHUT.{md,docx,pdf}` (3 trang): slide 6:30, demo 3:00, kết 0:20; chuẩn bị sáng mai, phương án khi trễ/hỏng, 5 câu hỏi hay gặp.
 - Kiểm tra lại lúc 16:39 giờ VN: gensmile.online vẫn chạy d81b90bd, người dùng chưa deploy 1f38d4a; lệnh deploy và demo-polish đã đưa vào mục chuẩn bị.
 - 29/12: thêm vào kịch bản 10 phút tên kỹ thuật ở slide 9 và 3 câu hỏi về thuật toán, dữ liệu dị ứng (slide 9 tăng lên 55s, bớt ở slide 10–14).
+
+## 2026-12-29 — Ca và lương cho bác sĩ demo
+
+- `scripts/demo-doctor-vps.sh` (`backend/prisma/seed-demo-doctor.ts`): chuyển ca mẫu đã hoàn thành sang tuanstyle0310 (đủ 8 ca/ngày làm, từ 01/10 đến hôm qua), tính lương T10–12, T10 và T11 đánh dấu đã trả.
+- Thử trên bản sao DB demo: chuyển 111 ca, chạy lại chuyển 0, không trùng giờ. Chưa chạy trên VPS; chưa lên `main` (lệnh VPS lấy file từ nhánh rồi xóa).
+- Không chạy lại `demo-months-vps.sh` sau lệnh này (bước realism xóa chi tiết kỳ lương đã tính).
+- AI lỗi trên VPS: cổng AI trả 401, khóa sai hoặc bị tắt.
