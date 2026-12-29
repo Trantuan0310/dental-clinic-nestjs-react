@@ -218,3 +218,7 @@
 - Người dùng chạy `ai-key-vps.sh`: khóa cổng mới được nhận, mọi mô hình thử đều không dùng được (tài khoản chưa nạp tiền). Không đổi gì trên VPS.
 - Lệnh đã nhận thêm khóa Google AI Studio (khóa không bắt đầu bằng `sk-`): gọi thẳng Gemini, tắt `AI_BASE_URL`. Thử bằng Google giả; chưa chạy trên VPS.
 - Muốn quay lại cổng AI: bỏ dấu `#` trước `AI_BASE_URL` trong `.env.production` rồi chạy lại lệnh.
+
+## 2026-12-29 — AI: ưu tiên mô hình Qwen
+
+- `ai-key-vps.sh` in danh sách Qwen cổng liệt kê và thử Qwen trước (`WANT=<tên>` để ép một mô hình). Lần chạy trước không thử phần lớn Qwen vì chỉ lọc flash/mini/free. Thử bằng cổng giả; chờ người dùng chạy trên VPS.
