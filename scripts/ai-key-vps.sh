@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Thay khóa cổng AI (AI_API_KEY, và AI_MODEL nếu mô hình cũ không dùng được): hỏi khóa (không hiện,
+# Thay khóa AI: khóa cổng (sk-…) hoặc khóa Google AI Studio (gọi thẳng Gemini): hỏi khóa (không hiện,
 # không vào lịch sử lệnh), thử bằng đúng đoạn mã ứng dụng dùng, chỉ lưu khi
 # cổng trả lời được, rồi tạo lại backend.
 #
@@ -19,6 +19,13 @@ echo
 KEY="$(printf '%s' "$KEY" | tr -d '[:space:]')"
 [ -n "$KEY" ] || die "chưa nhập khóa, không đổi gì"
 
+if [[ "$KEY" == sk-* ]]; then
+  PROVIDER=gateway
+else
+  PROVIDER=gemini
+fi
+
+if [ "$PROVIDER" = gateway ]; then
 OUT="$(compose exec -T -e "NEW_KEY=$KEY" backend node -e '
 const { createCompatibleLlm } = require("./dist/ai/compatible-llm");
 const key = process.env.NEW_KEY;
@@ -50,10 +57,46 @@ const llm = model => createCompatibleLlm(k => (k === "AI_API_KEY" ? key : k === 
 printf '%s\n' "$OUT"
 MODEL="$(printf '%s\n' "$OUT" | tr -d '\r' | sed -n 's/^MODEL=//p' | tail -1)"
 [[ "$MODEL" =~ ^[A-Za-z0-9._/:-]+$ ]] || die "không đọc được tên mô hình, không đổi gì"
+else
+OUT="$(compose exec -T -e "NEW_KEY=$KEY" backend node -e '
+const { GoogleGenerativeAI } = require("@google/generative-ai");
+const key = process.env.NEW_KEY;
+(async () => {
+  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": key } });
+  const j = await r.json();
+  if (!r.ok) { console.log("Google " + r.status + ": " + ((j.error || {}).message || "").slice(0, 200)); process.exit(1); }
+  const flash = (j.models || [])
+    .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+    .map(m => m.name.replace("models/", ""))
+    .filter(id => /^gemini-([0-9.]+-)?flash(-lite)?(-latest)?$/.test(id))
+    .sort().reverse();
+  for (const model of [...new Set([process.env.GEMINI_MODEL, ...flash])].filter(Boolean).slice(0, 10)) {
+    try {
+      const m = new GoogleGenerativeAI(key).getGenerativeModel({ model, generationConfig: { maxOutputTokens: 1000, responseMimeType: "application/json" } });
+      if (!(await m.generateContent("Trả về JSON {\"ok\": true}")).response.text()) throw new Error("trả lời rỗng");
+      console.log("MODEL=" + model);
+      return;
+    } catch (e) {
+      console.log(model + ": " + e.message.slice(0, 160));
+    }
+  }
+  process.exit(1);
+})();
+')" || { printf '%s\n' "$OUT"; die "khóa Google chưa dùng được (xem các dòng trên), không đổi gì"; }
+printf '%s\n' "$OUT"
+MODEL="$(printf '%s\n' "$OUT" | tr -d '\r' | sed -n 's/^MODEL=//p' | tail -1)"
+[[ "$MODEL" =~ ^[A-Za-z0-9._/:-]+$ ]] || die "không đọc được tên mô hình, không đổi gì"
+fi
 
 cp -p "$ENV_FILE" "$ENV_FILE.bak-ai"
-sed -i -e '/^AI_API_KEY=/d' -e '/^AI_MODEL=/d' "$ENV_FILE"
-printf "\nAI_API_KEY='%s'\nAI_MODEL=%s\n" "$KEY" "$MODEL" >> "$ENV_FILE"
+if [ "$PROVIDER" = gateway ]; then
+  sed -i -e '/^AI_API_KEY=/d' -e '/^AI_MODEL=/d' "$ENV_FILE"
+  printf "\nAI_API_KEY='%s'\nAI_MODEL=%s\n" "$KEY" "$MODEL" >> "$ENV_FILE"
+else
+  # A set AI_BASE_URL would keep the gateway in front of Gemini.
+  sed -i -e 's/^AI_BASE_URL=/#AI_BASE_URL=/' -e '/^GEMINI_API_KEY=/d' -e '/^GEMINI_MODEL=/d' "$ENV_FILE"
+  printf "\nGEMINI_API_KEY='%s'\nGEMINI_MODEL=%s\n" "$KEY" "$MODEL" >> "$ENV_FILE"
+fi
 unset KEY
 
 GIT_SHA="$(git rev-parse --short HEAD)"
