@@ -5,6 +5,7 @@
 #
 #   cd /opt/dental-clinic/production
 #   bash scripts/ai-key-vps.sh
+#   WANT=<tên mô hình> bash scripts/ai-key-vps.sh   # thử mô hình này trước
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 ENV_FILE="${ENV_FILE:-.env.production}"
@@ -25,23 +26,27 @@ else
   PROVIDER=gemini
 fi
 
+echo "Đang thử các mô hình, chờ một chút..."
 if [ "$PROVIDER" = gateway ]; then
-OUT="$(compose exec -T -e "NEW_KEY=$KEY" backend node -e '
+OUT="$(compose exec -T -e "NEW_KEY=$KEY" -e "WANT=${WANT:-}" backend node -e '
 const { createCompatibleLlm } = require("./dist/ai/compatible-llm");
 const key = process.env.NEW_KEY;
 const base = (process.env.AI_BASE_URL || "").replace(/\/+$/, "").replace(/\/(chat\/completions|messages)$/, "");
 const llm = model => createCompatibleLlm(k => (k === "AI_API_KEY" ? key : k === "AI_MODEL" ? model : process.env[k]));
 (async () => {
   if (!llm(process.env.AI_MODEL)) { console.log("Chưa cấu hình AI_BASE_URL hoặc AI_MODEL"); process.exit(1); }
-  // The configured model first; then the cheap ones the gateway lists, for
-  // accounts without a paid balance.
+  // Qwen models first (or WANT=<name>), then the configured one, then other
+  // small models, for accounts without a paid balance.
   let ids = [];
   try {
     const r = await fetch(base + "/models", { headers: { authorization: "Bearer " + key } });
     ids = ((await r.json()).data || []).map(m => m.id);
   } catch {}
-  const cheap = ids.filter(id => /free|flash|mini|lite|nano/i.test(id) && !/^anthropic\/|image|audio|embed|tts|video/i.test(id));
-  for (const model of [...new Set([process.env.AI_MODEL, ...cheap])].slice(0, 30)) {
+  const chat = ids.filter(id => !/^anthropic\/|image|audio|embed|rerank|tts|asr|ocr|video|omni|[-_]vl\b/i.test(id));
+  const qwen = chat.filter(id => /qwen/i.test(id));
+  console.log("Mô hình Qwen cổng liệt kê: " + (qwen.join(", ") || "(không có)"));
+  const small = chat.filter(id => /free|flash|mini|lite|nano/i.test(id));
+  for (const model of [...new Set([process.env.WANT, ...qwen, process.env.AI_MODEL, ...small])].filter(Boolean).slice(0, 40)) {
     try {
       await llm(model).complete("Trả lời một từ.", "chào", 1000);
       console.log("MODEL=" + model);
