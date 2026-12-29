@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Thay khóa cổng AI (AI_API_KEY trong .env.production): hỏi khóa (không hiện,
+# Thay khóa cổng AI (AI_API_KEY, và AI_MODEL nếu mô hình cũ không dùng được): hỏi khóa (không hiện,
 # không vào lịch sử lệnh), thử bằng đúng đoạn mã ứng dụng dùng, chỉ lưu khi
 # cổng trả lời được, rồi tạo lại backend.
 #
@@ -19,22 +19,41 @@ echo
 KEY="$(printf '%s' "$KEY" | tr -d '[:space:]')"
 [ -n "$KEY" ] || die "chưa nhập khóa, không đổi gì"
 
-compose exec -T -e "NEW_KEY=$KEY" backend node -e '
+OUT="$(compose exec -T -e "NEW_KEY=$KEY" backend node -e '
 const { createCompatibleLlm } = require("./dist/ai/compatible-llm");
-const llm = createCompatibleLlm(k => (k === "AI_API_KEY" ? process.env.NEW_KEY : process.env[k]));
-if (!llm) { console.log("Chưa cấu hình AI_BASE_URL hoặc AI_MODEL"); process.exit(1); }
-const ok = () => console.log("Khóa dùng được, mô hình:", llm.model);
-llm.complete("Trả lời một từ.", "chào", 1000).then(ok, e => {
-  // An empty answer still means the gateway accepted the key (HTTP 200).
-  if (e.message === "Empty AI gateway response") return ok();
-  console.log(e.message.slice(0, 250));
+const key = process.env.NEW_KEY;
+const base = (process.env.AI_BASE_URL || "").replace(/\/+$/, "").replace(/\/(chat\/completions|messages)$/, "");
+const llm = model => createCompatibleLlm(k => (k === "AI_API_KEY" ? key : k === "AI_MODEL" ? model : process.env[k]));
+(async () => {
+  if (!llm(process.env.AI_MODEL)) { console.log("Chưa cấu hình AI_BASE_URL hoặc AI_MODEL"); process.exit(1); }
+  // The configured model first; then the cheap ones the gateway lists, for
+  // accounts without a paid balance.
+  let ids = [];
+  try {
+    const r = await fetch(base + "/models", { headers: { authorization: "Bearer " + key } });
+    ids = ((await r.json()).data || []).map(m => m.id);
+  } catch {}
+  const cheap = ids.filter(id => /free|flash|mini|lite|nano/i.test(id) && !/^anthropic\/|image|audio|embed|tts|video/i.test(id));
+  for (const model of [...new Set([process.env.AI_MODEL, ...cheap])].slice(0, 30)) {
+    try {
+      await llm(model).complete("Trả lời một từ.", "chào", 1000);
+      console.log("MODEL=" + model);
+      return;
+    } catch (e) {
+      console.log(model + ": " + e.message.slice(0, 160));
+      if (/ 401:/.test(e.message)) break;
+    }
+  }
   process.exit(1);
-});
-' || die "khóa chưa dùng được (xem dòng trên), không đổi gì"
+})();
+')" || { printf '%s\n' "$OUT"; die "không mô hình nào dùng được với khóa này (xem các dòng trên), không đổi gì"; }
+printf '%s\n' "$OUT"
+MODEL="$(printf '%s\n' "$OUT" | tr -d '\r' | sed -n 's/^MODEL=//p' | tail -1)"
+[[ "$MODEL" =~ ^[A-Za-z0-9._/:-]+$ ]] || die "không đọc được tên mô hình, không đổi gì"
 
 cp -p "$ENV_FILE" "$ENV_FILE.bak-ai"
-sed -i '/^AI_API_KEY=/d' "$ENV_FILE"
-printf "\nAI_API_KEY='%s'\n" "$KEY" >> "$ENV_FILE"
+sed -i -e '/^AI_API_KEY=/d' -e '/^AI_MODEL=/d' "$ENV_FILE"
+printf "\nAI_API_KEY='%s'\nAI_MODEL=%s\n" "$KEY" "$MODEL" >> "$ENV_FILE"
 unset KEY
 
 GIT_SHA="$(git rev-parse --short HEAD)"
@@ -46,7 +65,7 @@ compose restart web
 SITE="${SITE:-https://gensmile.online}"
 for _ in $(seq 1 30); do
   if curl -fsS -m5 "$SITE/health" >/dev/null 2>&1; then
-    echo "XONG: trang chạy bình thường, AI đã có khóa mới."
+    echo "XONG: trang chạy bình thường, AI dùng mô hình $MODEL."
     exit 0
   fi
   sleep 2
