@@ -207,3 +207,8 @@
 - Thử trên bản sao DB demo: chuyển 111 ca, chạy lại chuyển 0, không trùng giờ. Chưa chạy trên VPS; chưa lên `main` (lệnh VPS lấy file từ nhánh rồi xóa).
 - Không chạy lại `demo-months-vps.sh` sau lệnh này (bước realism xóa chi tiết kỳ lương đã tính).
 - AI lỗi trên VPS: cổng AI trả 401, khóa sai hoặc bị tắt.
+
+## 2026-12-29 — Lệnh thay khóa cổng AI
+
+- `scripts/ai-key-vps.sh`: hỏi khóa trên VPS, thử bằng đúng mã ứng dụng, chỉ lưu khi cổng nhận, tạo lại backend và restart web. Thử bằng cổng giả và docker giả (khóa sai không đổi gì, khóa đúng được lưu); chưa chạy trên VPS.
+- Phiếu lương bác sĩ: "Đã thanh toán" chỉ hiện kỳ đã duyệt/đã trả; người dùng duyệt tay trên trang quản trị thì hiện.
