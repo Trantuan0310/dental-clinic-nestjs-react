@@ -77,9 +77,9 @@ Sau đây em xin demo trên hệ thống đang chạy.
 
 | Đến | Bấm | Nói |
 |:--|:----------|:----------|
-| 6:50 | **Win+2** Lễ tân: dòng **Dương Văn Sơn** → **Check-in** | Anh Sơn dị ứng Penicillin, đau răng 37. Lễ tân check-in. |
+| 6:50 | **Win+2** Lễ tân: dòng **Dương Văn Sơn** → **Xem** → cuộn khung bên phải xuống → **Check-in** | Anh Sơn dị ứng Penicillin, đau răng 37. Lễ tân check-in. |
 | 7:10 | **Win+3** Bác sĩ: thẻ anh Sơn → **Bắt đầu khám** → **Bắt đầu khám** | Dị ứng hiện đỏ đầu hồ sơ, lý do khám đã tự điền. |
-| 7:30 | **Điều trị & sơ đồ răng** → **răng 37** → **Thêm điều trị cho răng này** → **Trám răng composite** → **Thêm** | Bấm một răng là thấy lịch sử của đúng răng đó. |
+| 7:30 | **Điều trị & sơ đồ răng** → **răng 37** → **Thêm điều trị cho răng này** → ô **Dịch vụ từ danh mục**: **Trám răng composite** (không chọn "xoang lớn") → **Thêm** | Bấm một răng là thấy lịch sử của đúng răng đó. |
 | 7:55 | **Đơn thuốc** → **Tạo đơn thuốc** → **Thêm thuốc** → gõ `Amoxicillin` → **Tạo đơn thuốc** | **Amoxicillin không có chữ Penicillin nhưng vẫn bị chặn, vì so theo nhóm thuốc.** |
 | 8:15 | **Quay lại sửa đơn** → đổi `Clindamycin` → **Tạo đơn thuốc** | Đổi sang kháng sinh an toàn. |
 | 8:35 | **Tổng quan** → tóm tắt `Trám 37` → tích 3 ô → **Đóng phiên khám** | Đóng phiên thì khóa hồ sơ và tự lập hóa đơn. |
@@ -98,28 +98,20 @@ Vừa rồi là trọn một vòng nghiệp vụ trên hệ thống đang chạy
 - **Lệnh tiền về lỗi:** ở hóa đơn bấm **Thu tiền** → chuyển khoản, nói "khi nối ngân hàng, bước này tự động".
 - **Mất mạng:** bật 4G điện thoại; không được thì mở video dự phòng.
 
-# Chuẩn bị sáng mai (trước 30 phút)
+# Chuẩn bị chiều nay (trước 13:00)
 
-**1. Trên VPS**
-
-```bash
-cd /opt/dental-clinic/production
-git fetch origin
-git show origin/main:scripts/deploy-vps.sh > /tmp/deploy-vps.sh
-bash /tmp/deploy-vps.sh
-DEMO_FREE=tuanstyle0310@gmail.com DEMO_FREE_DATE=2026-12-29 \
-  bash scripts/demo-months-vps.sh
-bash scripts/demo-polish-vps.sh
-```
-
-**2. Ngay trước khi lên nói** (ghi lại giờ hẹn lệnh in ra)
+**1. Trên VPS, một lệnh** (dọn lượt tập thử, hẹn anh Sơn 13:25, kiểm tra)
 
 ```bash
-DEMO_APPT_AT=now DEMO_DENTIST="tuanstyle0310@gmail.com" \
-  DEMO_PATIENT=0909869678 bash scripts/demo-appointment-vps.sh
+cd /opt/dental-clinic/production && git fetch -q origin claude/trusting-gauss-8544yk
+git show FETCH_HEAD:backend/prisma/seed-demo-ready.ts > /tmp/seed-demo-ready.ts
+git show FETCH_HEAD:scripts/demo-ready-vps.sh > /tmp/demo-ready-vps.sh
+bash /tmp/demo-ready-vps.sh
 ```
 
-Check-in được từ 15 phút trước đến 30 phút sau giờ hẹn. Bị lùi giờ thì chạy lại.
+Phải thấy **TẤT CẢ ĐẠT**, các dòng sau đó cũng **ĐẠT**. Tập thử xong thì chạy lại lệnh cuối.
+
+**2. Check-in được từ 13:10 đến 13:55.** Lên trễ hơn: `DEMO_APPT_AT=now bash /tmp/demo-ready-vps.sh`. Lên sớm hơn: dùng **Check-in sớm**, ghi lý do.
 
 **3. Gõ sẵn ở Terminal, chưa Enter:** `bash scripts/demo-pay-vps.sh`
 
@@ -130,7 +122,7 @@ Check-in được từ 15 phút trước đến 30 phút sau giờ hẹn. Bị l
 | Win+1 | PowerPoint | Slide 1, trình chiếu |
 | Win+2 | Lễ tân (profile Chrome riêng) | admin.gensmile.online/appointments/list, F5, gõ sẵn `0909869678` |
 | Win+3 | Bác sĩ (profile Chrome riêng) | admin.gensmile.online/my-queue |
-| Win+4 | Quản trị (profile Chrome riêng) | Dashboard, 6 tháng |
+| Win+4 | Quản trị (profile Chrome riêng) | Dashboard, chọn **6 tháng** ở ô góc phải (mặc định là Hôm nay) |
 | Win+5 | Terminal (SSH vào VPS, chữ to) | Lệnh đã gõ |
 
 # Câu hỏi hay gặp (trả lời 2 câu rồi dừng)

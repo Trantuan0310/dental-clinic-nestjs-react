@@ -222,3 +222,10 @@
 ## 2026-12-29 — AI: ưu tiên mô hình Qwen
 
 - `ai-key-vps.sh` in danh sách Qwen cổng liệt kê và thử Qwen trước (`WANT=<tên>` để ép một mô hình). Lần chạy trước không thử phần lớn Qwen vì chỉ lọc flash/mini/free. Thử bằng cổng giả; chờ người dùng chạy trên VPS.
+
+## 2026-12-29 — Lệnh chuẩn bị demo (bảo vệ buổi chiều)
+
+- `scripts/demo-ready-vps.sh` (`seed-demo-ready.ts`): dọn lượt tập của Dương Văn Sơn, rác dữ liệu mẫu, chuyển implant khỏi răng 37, hẹn 13:25, in ĐẠT/LỖI từng bước demo; không build lại image.
+- Đã chạy cả kịch bản demo trên trình duyệt với bản sao dữ liệu (check-in → tiền về), dọn rồi chạy lại được. Chưa chạy trên VPS.
+- Sửa kịch bản 10 phút: check-in nằm trong khung **Xem**; chọn "Trám răng composite" ở ô danh mục.
+- Cần kiểm trên VPS: `BANK_WEBHOOK_ACTOR_EMAIL` trống thì tiền về không tự ghi.
