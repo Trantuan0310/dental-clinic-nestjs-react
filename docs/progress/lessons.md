@@ -148,3 +148,4 @@ Cập nhật lần cuối: 08/11/2026 (sau các PR #87 đến #95).
 - Không chèn lệnh git làm đổi cây làm việc (`stash`, `checkout`) vào lệnh kiểm tra: chạy song song với test sẽ cho kết quả sai.
 - Chuỗi dịch mất chỗ điền `{{...}}` không bị tsc, lint hay E2E bắt: khi rà soát, đối chiếu tham số của mọi lời gọi `t()` với bản dịch (lần này lộ 9 câu).
 - Trang đặt lịch công khai là nơi lộ dữ liệu thử (giờ 00:00, tên "Bs1"): soát bằng API slots cho cả một tuần trước buổi demo, không chỉ một ngày.
+- Trước khi hứa AI chạy được trên VPS, hỏi tài khoản cổng AI đã nạp tiền chưa: khóa đúng vẫn bị 403 ở mô hình trả phí.

@@ -212,3 +212,9 @@
 
 - `scripts/ai-key-vps.sh`: hỏi khóa trên VPS, thử bằng đúng mã ứng dụng, chỉ lưu khi cổng nhận, tạo lại backend và restart web. Thử bằng cổng giả và docker giả (khóa sai không đổi gì, khóa đúng được lưu); chưa chạy trên VPS.
 - Phiếu lương bác sĩ: "Đã thanh toán" chỉ hiện kỳ đã duyệt/đã trả; người dùng duyệt tay trên trang quản trị thì hiện.
+
+## 2026-12-29 — AI trên VPS: khóa cổng mới đúng nhưng không có mô hình miễn phí
+
+- Người dùng chạy `ai-key-vps.sh`: khóa cổng mới được nhận, mọi mô hình thử đều không dùng được (tài khoản chưa nạp tiền). Không đổi gì trên VPS.
+- Lệnh đã nhận thêm khóa Google AI Studio (khóa không bắt đầu bằng `sk-`): gọi thẳng Gemini, tắt `AI_BASE_URL`. Thử bằng Google giả; chưa chạy trên VPS.
+- Muốn quay lại cổng AI: bỏ dấu `#` trước `AI_BASE_URL` trong `.env.production` rồi chạy lại lệnh.
